@@ -113127,16 +113127,18 @@ noncomputable def deltaMode (p : PSpace) (m : Mode) : Matrix4 :=
 
 include hl in
 theorem deltaMode_measurable :
-    Measurable (fun z : PSpace × Mode => deltaMode G θ l P z.1 z.2) :=
-  by
-    have hA : Measurable (modeDensity G θ l P - FHTN3JointMomentum.referenceDensity G) :=
-      (modeDensity_measurable G θ l hl P).sub (FHTN3JointMomentum.reference_measurable_joint G)
-    have hB : Measurable (fun z : PSpace × Momentum =>
-        plainMode (modeDensity G θ l P - FHTN3JointMomentum.referenceDensity G) z.1 z.2) :=
-      plainMode_measurable _ hA
-    have hC : Measurable (fun z : PSpace × Mode => (z.1, sampleVector θ l z.2)) :=
-      measurable_fst.prodMk ((show Measurable (sampleVector θ l) from measurable_from_top).comp measurable_snd)
-    exact hB.comp hC
+    Measurable (fun z : PSpace × Mode => deltaMode G θ l P z.1 z.2) := by
+  let A : FHTN3JointMomentum.Domain → Matrix4 :=
+    modeDensity G θ l P - FHTN3JointMomentum.referenceDensity G
+  have hA : Measurable A := by
+    apply Measurable.sub
+    · exact modeDensity_measurable G θ l hl P
+    · exact FHTN3JointMomentum.reference_measurable_joint G
+  have hs : Measurable (sampleVector θ l) := measurable_from_top
+  have hc : Measurable (fun z : PSpace × Mode => (z.1, sampleVector θ l z.2)) :=
+    measurable_fst.prodMk (hs.comp measurable_snd)
+  change Measurable (fun z : PSpace × Mode => plainMode A z.1 (sampleVector θ l z.2))
+  exact (plainMode_measurable A hA).comp hc
 
 include hl in
 theorem deltaMode_entry (p : PSpace) (m : Mode) (i j : FHTNKernel.S) :
@@ -114860,7 +114862,14 @@ theorem om_fifth {k m : ℝ} (hk : k ≠ 0) (hm : 0 ≤ m) :
   have e : a ^ 3 * (3 * m ^ 4 * k ^ 2 * a * (om k m a)⁻¹ ^ 5)
       = 3 * ((m * a) ^ 2 * (om k m a)⁻¹ ^ 2 *
         (a ^ 2 * (m ^ 2 * k ^ 2 * (om k m a)⁻¹ ^ 3))) := by ring
-  rw [e, abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 3), abs_mul, abs_of_nonneg h2]
+  rw [e]
+  have hab : |3 * ((m * a) ^ 2 * (om k m a)⁻¹ ^ 2 *
+      (a ^ 2 * (m ^ 2 * k ^ 2 * (om k m a)⁻¹ ^ 3)))| =
+      3 * (((m * a) ^ 2 * (om k m a)⁻¹ ^ 2) *
+      |a ^ 2 * (m ^ 2 * k ^ 2 * (om k m a)⁻¹ ^ 3)|) :=
+    (abs_mul _ _).trans (congrArg₂ (· * ·) (abs_of_nonneg (by norm_num : (0:ℝ) ≤ 3))
+      ((abs_mul _ _).trans (congrArg (· * |a ^ 2 * (m ^ 2 * k ^ 2 * (om k m a)⁻¹ ^ 3)|) (abs_of_nonneg h2))))
+  rw [hab]
   have h4 := mul_le_mul_of_nonneg_right h3
     (abs_nonneg (a ^ 2 * (m ^ 2 * k ^ 2 * (om k m a)⁻¹ ^ 3)))
   have h5 := ha.1

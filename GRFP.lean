@@ -305,3 +305,91 @@ end GRFP
 #print axioms GRFP.invisible_mass_amplitude
 #print axioms GRFP.mixed_mode_pole
 #print axioms GRFP.pole_no_cancellation
+
+namespace GRFP.Dynamics
+
+-- Exact Bloch work identity, rebuilt locally.
+theorem bloch_work (k : ℝ) (M M1 x y z : ℝ → ℝ) (t : ℝ)
+    (hM : HasDerivAt M (M1 t) t)
+    (hx : HasDerivAt x (-2*k*y t) t)
+    (hz : HasDerivAt z (2*M t*y t) t) :
+    HasDerivAt (fun u => k*z u + M u*x u) (M1 t*x t) t := by
+  have h := (hz.const_mul k).add (hM.fun_mul hx)
+  refine h.congr_deriv ?_
+  ring
+
+theorem bloch_purity (k M x y z : ℝ) :
+    2*x*(-2*k*y)+2*y*(2*k*x-2*M*z)+2*z*(2*M*y)=0 := by ring
+
+theorem bloch_mirror_x (k y : ℝ) : -(-2*k*y)=2*k*y := by ring
+
+theorem bloch_mirror_y (k M x z : ℝ) :
+    2*k*(-x)-2*(-M)*z= -(2*k*x-2*M*z) := by ring
+
+theorem bloch_mirror_z (M y : ℝ) : 2*(-M)*y= -(2*M*y) := by ring
+
+theorem mode_energy_square (k M x z : ℝ) :
+    (k^2+M^2)*(x^2+z^2)-(k*z+M*x)^2=(k*x-M*z)^2 := by ring
+
+theorem mode_energy_nonnegative (k M x z E : ℝ) (hE : 0 ≤ E)
+    (he : E^2=k^2+M^2) (hp : x^2+z^2≤1) : 0≤E+k*z+M*x := by
+  have h := mode_energy_square k M x z
+  have h1 := mul_nonneg (show 0≤k^2+M^2 by positivity) (show 0≤1-(x^2+z^2) by linarith)
+  have h2 : (k*z+M*x)^2≤E^2 := by nlinarith [sq_nonneg (k*x-M*z)]
+  by_contra! hn
+  have hh : 0 < (- (k*z+M*x)-E)*(- (k*z+M*x)+E) := mul_pos (by linarith) (by linarith)
+  nlinarith
+
+-- A positive invariant quadratic form rules out a real expanding eigenmode.
+theorem invariant_covariance (q l : ℝ) (hq : 0<q) (h : l^2*q=q) : l^2=1 := by
+  have he : (l^2-1)*q=0 := by linarith
+  exact sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_right (ne_of_gt hq))
+
+theorem hyperbolic_exclusion (q l : ℝ) (hq : 0<q) (hl : 1<l) : l^2*q≠q := by
+  intro h
+  have he := invariant_covariance q l hq h
+  nlinarith [sq_nonneg (l-1)]
+
+theorem hyperbolic_negative_exclusion (q l : ℝ) (hq : 0<q) (hl : l < -1) : l^2*q≠q := by
+  intro h
+  have he := invariant_covariance q l hq h
+  nlinarith [sq_nonneg (l+1)]
+
+theorem wronskian (u v du dv q : ℝ) : du*dv+u*(-q*v)-(-q*u)*v-du*dv=0 := by ring
+
+theorem monodromy_characteristic (a b c d l : ℝ) (h : a*d-b*c=1) :
+    (a-l)*(d-l)-b*c=l^2-(a+d)*l+1 := by nlinarith
+
+theorem trace_discriminant (tr : ℝ) (h : 2<tr) : 0<tr^2-4 := by nlinarith [sq_nonneg (tr-2)]
+
+theorem trace_discriminant_negative (tr : ℝ) (h : tr < -2) : 0<tr^2-4 := by nlinarith [sq_nonneg (tr+2)]
+
+theorem vector_lame_reduction (h A m j : ℝ) (hh : h≠0) (hA : A≠0)
+    (hm : m^2=h^2*j*(j+1)) : m^2*A^2/(2*(h*A)^2)=j*(j+1)/2 := by
+  apply (div_eq_iff (mul_ne_zero (by norm_num) (pow_ne_zero 2 (mul_ne_zero hh hA)))).2
+  rw [hm]
+  ring
+
+theorem radial_lame_reduction (h m j : ℝ) (hh : h≠0)
+    (hm : m^2+2*h^2=h^2*j*(j+1)) : m^2/h^2=j*(j+1)-2 := by
+  apply (div_eq_iff (pow_ne_zero 2 hh)).2
+  nlinarith
+
+end GRFP.Dynamics
+
+#print axioms GRFP.Dynamics.bloch_work
+#print axioms GRFP.Dynamics.bloch_purity
+#print axioms GRFP.Dynamics.bloch_mirror_x
+#print axioms GRFP.Dynamics.bloch_mirror_y
+#print axioms GRFP.Dynamics.bloch_mirror_z
+#print axioms GRFP.Dynamics.mode_energy_square
+#print axioms GRFP.Dynamics.mode_energy_nonnegative
+#print axioms GRFP.Dynamics.invariant_covariance
+#print axioms GRFP.Dynamics.hyperbolic_exclusion
+#print axioms GRFP.Dynamics.hyperbolic_negative_exclusion
+#print axioms GRFP.Dynamics.wronskian
+#print axioms GRFP.Dynamics.monodromy_characteristic
+#print axioms GRFP.Dynamics.trace_discriminant
+#print axioms GRFP.Dynamics.trace_discriminant_negative
+#print axioms GRFP.Dynamics.vector_lame_reduction
+#print axioms GRFP.Dynamics.radial_lame_reduction

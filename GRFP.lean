@@ -112994,13 +112994,23 @@ theorem density_measurable (F : FHTKClosure.FlowCertificate N T)
     continuous_iff_continuousAt.mpr fun t => (F.ode ‖k‖ t 0).continuousAt
   have hc : ∀ k : Momentum, Continuous fun ts : ℝ × ℝ => density F Q (ts, k) := by
     intro k
+    have h1 : Continuous (fun ts : ℝ × ℝ => F.U ‖k‖ ts.1 0) := (hU k).comp continuous_fst
+    have h2 : Continuous (fun ts : ℝ × ℝ => F.U ‖k‖ ts.2 0) := (hU k).comp continuous_snd
+    have h3 : Continuous (fun ts : ℝ × ℝ => F.U ‖k‖ ts.1 0 * Q k) := h1.mul continuous_const
+    have h4 : Continuous (fun ts : ℝ × ℝ => star (F.U ‖k‖ ts.2 0)) := h2.star
+    have h5 : Continuous (fun ts : ℝ × ℝ => F.U ‖k‖ ts.1 0 * Q k * star (F.U ‖k‖ ts.2 0)) := h3.mul h4
+    change Continuous (fun ts : ℝ × ℝ => FHTNPhysical.physicalCLM (FHTNKernel.direction k).1
+      (FHTNKernel.direction k).2.1 (FHTNKernel.direction k).2.2
+      (F.U ‖k‖ ts.1 0 * Q k * star (F.U ‖k‖ ts.2 0)))
     exact (FHTNPhysical.physicalCLM (FHTNKernel.direction k).1 (FHTNKernel.direction k).2.1
-      (FHTNKernel.direction k).2.2).continuous.comp
-      ((((hU k).comp continuous_fst).mul continuous_const).mul ((hU k).comp continuous_snd).star)
+      (FHTNKernel.direction k).2.2).continuous.comp h5
   have hm : ∀ ts : ℝ × ℝ, Measurable fun k : Momentum => density F Q (ts, k) := by
     intro ts
-    have hA := entry_mul_measurable
-      (entry_mul_measurable (flow_entry_measurable F ts.1) hQ) (flow_star_measurable F ts.2)
+    have hB : ∀ i j : Fin 2, Measurable (fun k : Momentum => (F.U ‖k‖ ts.1 0 * Q k) i j) :=
+      entry_mul_measurable (flow_entry_measurable F ts.1) hQ
+    have hA : ∀ i j : Fin 2, Measurable (fun k : Momentum =>
+        (F.U ‖k‖ ts.1 0 * Q k * star (F.U ‖k‖ ts.2 0)) i j) :=
+      entry_mul_measurable hB (flow_star_measurable F ts.2)
     apply Measurable.of_eval
     intro i
     apply Measurable.of_eval
@@ -113019,9 +113029,10 @@ theorem density_measurable (F : FHTKClosure.FlowCertificate N T)
       ((FHTNKernel.coeff_continuous i j u v).measurable.comp FHTNKernel.direction_measurable).mul
         (hA u v)
     exact ((hv 0 0).add (hv 0 1)).add ((hv 1 0).add (hv 1 1))
-  have h : Measurable (Function.uncurry fun (ts : ℝ × ℝ) (k : Momentum) => density F Q (ts, k)) :=
+  let g : (ℝ × ℝ) → Momentum → Matrix4 := fun ts k => density F Q (ts, k)
+  have hg : Measurable (Function.uncurry g) :=
     measurable_uncurry_of_continuous_of_measurable hc hm
-  exact h
+  exact hg
 
 theorem density_bound (F : FHTKClosure.FlowCertificate N T) {Q : Momentum → FHTMResonance.Mat}
     (hQ : ∀ k, Q k * Q k = Q k ∧ star (Q k) = Q k) (z : FHTN3JointMomentum.Domain) :
@@ -113117,10 +113128,15 @@ noncomputable def deltaMode (p : PSpace) (m : Mode) : Matrix4 :=
 include hl in
 theorem deltaMode_measurable :
     Measurable (fun z : PSpace × Mode => deltaMode G θ l P z.1 z.2) :=
-  (plainMode_measurable _ ((modeDensity_measurable G θ l hl P).sub
-    (FHTN3JointMomentum.reference_measurable_joint G))).comp
-    (measurable_fst.prodMk ((show Measurable (sampleVector θ l) from measurable_from_top).comp
-      measurable_snd))
+  by
+    have hA : Measurable (modeDensity G θ l P - FHTN3JointMomentum.referenceDensity G) :=
+      (modeDensity_measurable G θ l hl P).sub (FHTN3JointMomentum.reference_measurable_joint G)
+    have hB : Measurable (fun z : PSpace × Momentum =>
+        plainMode (modeDensity G θ l P - FHTN3JointMomentum.referenceDensity G) z.1 z.2) :=
+      plainMode_measurable _ hA
+    have hC : Measurable (fun z : PSpace × Mode => (z.1, sampleVector θ l z.2)) :=
+      measurable_fst.prodMk ((show Measurable (sampleVector θ l) from measurable_from_top).comp measurable_snd)
+    exact hB.comp hC
 
 include hl in
 theorem deltaMode_entry (p : PSpace) (m : Mode) (i j : FHTNKernel.S) :
@@ -114061,13 +114077,18 @@ theorem fld_bound {P : Cosmos ι} (hP : Good P) (A : ℝ) :
     (fun i _ => hterm i) (Finset.mem_univ i)
 
 theorem fld_field {P : Cosmos ι} (hP : Good P) : Field (fld P) := by
-  have hs := fld_smooth hP
+  let g : ℝ × (ι → Fin 3 → ℝ) → (ι → Fin 3 → ℝ) := fun p => fld P p.1 p.2
+  have hs : ContDiff ℝ 1 g := fld_smooth hP
+  have hc : Continuous g := hs.continuous
   refine ⟨fun x => ?_, fun A R => ?_, fld_bound hP⟩
   · have h : Continuous fun t : ℝ => ((t, x) : ℝ × (ι → Fin 3 → ℝ)) := by fun_prop
-    exact hs.continuous.comp h
-  · obtain ⟨K, hK⟩ := (hs.contDiffOn (s := Icc (-A) A ×ˢ closedBall (0 : ι → Fin 3 → ℝ) R)
-      ).exists_lipschitzOnWith one_ne_zero ((convex_Icc _ _).prod (convex_closedBall _ _))
-      (isCompact_Icc.prod (isCompact_closedBall _ _))
+    change Continuous (fun t : ℝ => g (t, x))
+    exact hc.comp h
+  · let S : Set (ℝ × (ι → Fin 3 → ℝ)) := Icc (-A) A ×ˢ closedBall 0 R
+    have hS : ContDiffOn ℝ 1 g S := hs.contDiffOn
+    have hv : Convex ℝ S := (convex_Icc _ _).prod (convex_closedBall _ _)
+    have hk : IsCompact S := isCompact_Icc.prod (isCompact_closedBall _ _)
+    obtain ⟨K, hK⟩ := hS.exists_lipschitzOnWith one_ne_zero hv hk
     refine ⟨K, fun t ht => LipschitzOnWith.of_dist_le_mul fun x hx y hy => ?_⟩
     have h := hK.dist_le_mul (t, x) ⟨ht, hx⟩ (t, y) ⟨ht, hy⟩
     have e : dist ((t, x) : ℝ × (ι → Fin 3 → ℝ)) (t, y) = dist x y := by
@@ -114839,7 +114860,7 @@ theorem om_fifth {k m : ℝ} (hk : k ≠ 0) (hm : 0 ≤ m) :
   have e : a ^ 3 * (3 * m ^ 4 * k ^ 2 * a * (om k m a)⁻¹ ^ 5)
       = 3 * ((m * a) ^ 2 * (om k m a)⁻¹ ^ 2 *
         (a ^ 2 * (m ^ 2 * k ^ 2 * (om k m a)⁻¹ ^ 3))) := by ring
-  rw [e, abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 3), abs_of_nonneg h2]
+  rw [e, abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 3), abs_mul, abs_of_nonneg h2]
   have h4 := mul_le_mul_of_nonneg_right h3
     (abs_nonneg (a ^ 2 * (m ^ 2 * k ^ 2 * (om k m a)⁻¹ ^ 3)))
   have h5 := ha.1
@@ -115943,7 +115964,7 @@ theorem portal_obstruction (k f : ℝ) (hf : f ≠ 0) (h : k*f^2=0) : k=0 := by
 /-- Radial Higgs spectral equation implies a conditional quartic/gauge ratio. -/
 theorem higgs_coupling_ratio (l g w J : ℝ) (hg : g ≠ 0) (hw : w ≠ 0)
     (h : 8*w*l=g^2*(J-2)) : l/g^2=(J-2)/(8*w) := by
-  field_simp [hg, hw] <;> nlinarith
+  field_simp [hg, hw]; nlinarith
 
 /-- A positive radial mass excludes the lowest triangular levels. -/
 theorem radial_level_minimum (j : ℕ) (h : 2 < j*(j+1)) : 2 ≤ j := by
@@ -115954,7 +115975,7 @@ theorem radial_level_minimum (j : ℕ) (h : 2 < j*(j+1)) : 2 ≤ j := by
 /-- Conditional electroweak/Planck hierarchy identity. -/
 theorem hierarchy_relation (v P J : ℝ) (hP : P ≠ 0) (hJ : J ≠ 2)
     (h : v^2*(J-2)=24*P^2) : v^2/P^2=24/(J-2) := by
-  field_simp [hP, sub_ne_zero.mpr hJ] <;> nlinarith
+  field_simp [hP, sub_ne_zero.mpr hJ]; nlinarith
 
 /-- Vacuum offset can absorb any change of the gravitational energy term. -/
 theorem vacuum_offset_freedom (E G : ℝ) : ∃ V : ℝ, E-V=G := by

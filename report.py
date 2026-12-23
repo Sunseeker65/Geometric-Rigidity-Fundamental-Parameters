@@ -13,7 +13,31 @@ num=json.loads(read('numerical.json') or '{}'); python_ok=read('python.exit').st
 nanoda=read('nanoda.status').strip() or 'not run'; requested=os.getenv('NANODA_REQUESTED')=='true'
 result={'commit':os.getenv('GITHUB_SHA'),'source_sha256':hashlib.sha256(Path('GRFP.lean').read_bytes()).hexdigest(),'lean':{'passed':lean_ok,'expected':len(expected),'received':len(pairs),'accepted':sum(counts[n]==1 and n not in bad for n in set(expected)),'missing':missing,'unexpected':unexpected,'duplicates':duplicates,'disallowed':bad,'errors':errors,'warnings':warnings,'exit':read('lean.exit').strip()},'python':num,'python_passed':python_ok,'nanoda':nanoda,'nanoda_requested':requested,'passed':lean_ok and python_ok and (not requested or nanoda=='pass'),'scientific_scope':'Conditional algebraic seed results only. No physical parameter determined.','next_targets':['Derive vector and Higgs spectral admissibility from field equations.','Prove or disprove simultaneous sector selection with shared geometry.','Control running couplings and interaction-dependent mixing.']}
 (p/'verification.json').write_text(json.dumps(result,indent=2)+'\n')
-md='# GRFP research report\n\n'+f"Overall: {result['passed']}\n\nLean accepted: {result['lean']['accepted']} / {len(expected)}; exit: {result['lean']['exit']}\n\nPython: {python_ok}\n\nNanoda: {nanoda}\n\n"+result['scientific_scope']+'\n\n## Next targets\n'+'\n'.join('- '+x for x in result['next_targets'])+'\n\n## Full data\n```json\n'+json.dumps(result,indent=2)+'\n```\n'
+L = result['lean']
+lines = [
+    '# GRFP verification',
+    '',
+    f"Overall: {'PASS' if result['passed'] else 'FAIL'}",
+    f"Reports: {L['received']} / {L['expected']}",
+    f"Accepted reports: {L['accepted']} / {L['expected']}",
+    f"Active Lean exit status: {L['exit'] or 'missing'}",
+    f"Missing reports: {L['missing']}",
+    f"Unexpected reports: {L['unexpected']}",
+    f"Duplicate reports: {L['duplicates']}",
+    f"Error locations: {L['errors']}",
+    f"Disallowed dependencies: {L['disallowed']}",
+    f"Warnings: {len(L['warnings'])} (details in verification.json and lean.log)",
+    f"Python: {'PASS' if python_ok else 'FAIL'}",
+    f"Parameter pairs: {num.get('pairs', 'not reported')}",
+    f"Nanoda: {nanoda}",
+    '',
+    result['scientific_scope'],
+    'Full data: GRFP-research-report / reports/verification.json',
+]
+if not python_ok:
+    lines.append(f"Python exit status: {read('python.exit').strip() or 'missing'}")
+    lines.append(f"Python checks: {num.get('checks', {})}")
+md = '\n'.join(lines) + '\n'
 (p/'research_report.md').write_text(md); print(md)
 if os.getenv('GITHUB_STEP_SUMMARY'):
     with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(md)

@@ -5,7 +5,7 @@ namespace GRFP
 /-- Common geometric scale cancels from two triangular spectral levels. -/
 theorem triangular_ratio (w z s : ℝ) (hw : w > 0) (hz : z > 0)
     (hs : s > 0) : (s * w) / (s * z) = w / z := by
-  field_simp [ne_of_gt hs, ne_of_gt hz] <;> ring
+  field_simp [ne_of_gt hs, ne_of_gt hz]
 
 /-- A common mass lattice imposes a cross-multiplication relation. -/
 theorem mass_lattice_relation (m₁ m₂ q : ℝ) (n₁ n₂ : ℕ)
@@ -40,7 +40,7 @@ theorem triangular_not_square (j n : ℕ) (hj : 0 < j) :
     omega
 
 /-- Conditional Lame lower bound gives a finite-level inequality. -/
-theorem spectral_level_bound (j r : ℝ) (hj : 0 ≤ j)
+theorem spectral_level_bound (j r : ℝ) (_hj : 0 ≤ j)
     (hr : r < 1) (ha : j - 1/2 ≤ r*(j+1)) :
     j ≤ (r+1/2)/(1-r) := by
   apply (le_div_iff₀ (sub_pos.mpr hr)).2
@@ -78,17 +78,184 @@ theorem electron_shift_bound (j r : ℝ) (hj : 157279 ≤ j)
 /-- Rescaling lattice indices and the common scale leaves masses unchanged. -/
 theorem lattice_scale_degeneracy (n q c : ℝ) (hc : c ≠ 0) :
     (c*n)*(q/c) = n*q := by
-  field_simp [hc] <;> ring
+  field_simp [hc]
 
 /-- Tree-level coupling ratio follows from the two spectral mass equations. -/
 theorem coupling_relation (g gp w z : ℝ) (hg : g ≠ 0) (hw : w ≠ 0)
     (h : (g*g+gp*gp)*w = g*g*z) :
     gp*gp/(g*g) = z/w-1 := by
-  field_simp [hg, hw] <;> nlinarith
+  field_simp [hg, hw]; nlinarith
 
 /-- Exact arithmetic for the initial numerical candidate. -/
 theorem candidate_angle : (1 : ℚ) - (59*60)/(67*68) = 254/1139 := by
   norm_num
+
+
+/-- Necessary and sufficient algebraic form of the lower spectral estimate. -/
+theorem lower_estimate_iff (j r : ℝ) :
+    j - 1/2 ≤ r*(j+1) ↔ (1-r)*j ≤ r+1/2 := by
+  constructor <;> intro h <;> linarith
+
+/-- Lower spectral envelope increases strictly with the level. -/
+theorem lower_envelope_strict (i j : ℝ) (hi : 0 ≤ i) (hij : i < j) :
+    (i-1/2)/(i+1) < (j-1/2)/(j+1) := by
+  apply (div_lt_div_iff₀ (by linarith : 0 < i+1) (by linarith : 0 < j+1)).2
+  nlinarith
+
+/-- Upper spectral envelope increases strictly with the level. -/
+theorem upper_envelope_strict (i j : ℝ) (hi : 0 ≤ i) (hij : i < j) :
+    i/(i+1) < j/(j+1) := by
+  apply (div_lt_div_iff₀ (by linarith : 0 < i+1) (by linarith : 0 < j+1)).2
+  nlinarith
+
+/-- All positive levels require a positive shift under the lower estimate. -/
+theorem positive_shift (j r : ℝ) (hj : 1 ≤ j)
+    (ha : j-1/2 ≤ r*(j+1)) : 0 < r := by
+  by_contra! h
+  have hh := mul_nonpos_of_nonpos_of_nonneg h (show 0 ≤ j+1 by linarith)
+  linarith
+
+/-- A uniform deficit from one imposes an explicit level cap. -/
+theorem uniform_deficit_cap (j r e : ℝ) (hj : 0 ≤ j) (he : 0 < e)
+    (hr : r ≤ 1-e) (ha : j-1/2 ≤ r*(j+1)) : e*(j+1) ≤ 3/2 := by
+  have hh := mul_nonneg (show 0 ≤ 1-e-r by linarith) (show 0 ≤ j+1 by linarith)
+  nlinarith
+
+/-- A fixed deficit can contradict a required large level. -/
+theorem deficit_incompatible (j r e L : ℝ) (hj : 0 ≤ j) (he : 0 < e)
+    (hL : L ≤ j) (hr : r ≤ 1-e) (ha : j-1/2 ≤ r*(j+1))
+    (hc : 3/2 < e*(L+1)) : False := by
+  have hh := uniform_deficit_cap j r e hj he hr ha
+  have hm := mul_nonneg (le_of_lt he) (sub_nonneg.mpr hL)
+  nlinarith
+
+/-- The exact low-level interval selects the pair if both levels are admissible. -/
+theorem joint_low_selection (w z : ℕ) (r : ℝ) (hw : 0 < w) (hwz : w < z)
+    (hr : r < 5/8) (hz : (z : ℝ)-1/2 ≤ r*((z : ℝ)+1)) : w=1 ∧ z=2 := by
+  have hcap : z ≤ 2 := by
+    by_contra! h
+    have h3 : (3 : ℝ) ≤ (z : ℝ) := by exact_mod_cast (show 3 ≤ z by omega)
+    exact low_shift_exclusion (z : ℝ) r h3 hr hz
+  exact low_level_selection w z hw hwz hcap
+
+/-- A common upper spectral envelope cannot select a unique pair at shift >= 1. -/
+theorem upper_envelope_two_pairs (r : ℝ) (hr : 1 ≤ r) :
+    (1 : ℝ) ≤ r*2 ∧ (2 : ℝ) ≤ r*3 ∧ (3 : ℝ) ≤ r*4 := by
+  constructor
+  · linarith
+  constructor <;> linarith
+
+/-- Two distinct conditional angles at the same sufficiently large shift. -/
+theorem distinct_angles : (1 : ℚ)-2/6 ≠ 1-6/12 := by norm_num
+
+/-- A common scale cannot distinguish an overall positive rescaling of indices. -/
+theorem two_mass_scale_degeneracy (a b h c : ℝ) (hc : c ≠ 0) :
+    (c*a)*(h/c)=a*h ∧ (c*b)*(h/c)=b*h := by
+  exact ⟨lattice_scale_degeneracy a h c hc, lattice_scale_degeneracy b h c hc⟩
+
+/-- A positive triangular mass ratio cannot equal an integer under common scale. -/
+theorem integer_boson_ratio_excluded (j n : ℕ) (hj : 0 < j)
+    (h : j*(j+1)=n*n) : False := triangular_not_square j n hj h
+
+/-- A boson level bounded by 200 contradicts the electron benchmark. -/
+theorem small_search_excluded (j n : ℕ) (hn : 1 ≤ n) (hj : j ≤ 200)
+    (h : 157279^2*n*n ≤ j*(j+1)) : False := by
+  have hh := electron_level_bound j n hn h
+  omega
+
+/-- Local logarithmic mass variation is at least one third for shift >= 1/2. -/
+theorem mass_variation_floor (r : ℝ) (hr : 1/2 ≤ r) :
+    (1 : ℝ)/3 ≤ r/(1+r) := by
+  apply (le_div_iff₀ (by linarith : 0 < 1+r)).2
+  linarith
+
+/-- The electron constraint strengthens the logarithmic variation floor. -/
+theorem electron_variation_floor (r : ℝ) (hr : (314557 : ℝ)/314560 ≤ r) :
+    (314557 : ℝ)/629117 ≤ r/(1+r) := by
+  apply (le_div_iff₀ (by linarith : 0 < 1+r)).2
+  linarith
+
+/-- Positive mass variation is stronger away from the maximum scale factor. -/
+theorem variation_away_from_max (x r : ℝ) (hx : 0 ≤ x) (hx1 : x ≤ 1)
+    (hr : 0 < r) : r/(1+r) ≤ r/(x+r) := by
+  apply (div_le_div_iff₀ (by linarith : 0 < 1+r) (by linarith : 0 < x+r)).2
+  nlinarith [mul_nonneg (le_of_lt hr) (sub_nonneg.mpr hx1)]
+
+/-- Constant conformal scalar profile: two distinct squared scale values force both coefficients to vanish. -/
+theorem constant_profile_coefficients (a b c d : ℝ) (hab : a ≠ b)
+    (ha : c*a+d=0) (hb : c*b+d=0) : c=0 ∧ d=0 := by
+  have hh : c*(a-b)=0 := by nlinarith
+  have hc : c=0 := (mul_eq_zero.mp hh).resolve_right (sub_ne_zero.mpr hab)
+  exact ⟨hc, by simpa [hc] using ha⟩
+
+/-- A nonzero constant conformal amplitude forces a vanishing quartic coefficient. -/
+theorem constant_profile_quartic (l f : ℝ) (hf : f ≠ 0) (h : l*f^3=0) : l=0 := by
+  exact (mul_eq_zero.mp h).resolve_right (pow_ne_zero 3 hf)
+
+/-- Robustness across distinct curvature scales forces conformal coupling and zero mass coefficient. -/
+theorem robust_scalar_coupling (x y mu xi : ℝ) (hxy : x ≠ y)
+    (hx : mu=12*x*(xi-1/6)) (hy : mu=12*y*(xi-1/6)) : xi=1/6 ∧ mu=0 := by
+  have hh : (xi-1/6)*(x-y)=0 := by nlinarith
+  have hz := (mul_eq_zero.mp hh).resolve_right (sub_ne_zero.mpr hxy)
+  have hxi : xi=1/6 := by linarith
+  exact ⟨hxi, by rw [hxi] at hx; linarith⟩
+
+/-- A nonzero portal coefficient cannot disappear from a constant profile without compensation. -/
+theorem portal_obstruction (k f : ℝ) (hf : f ≠ 0) (h : k*f^2=0) : k=0 := by
+  exact (mul_eq_zero.mp h).resolve_right (pow_ne_zero 2 hf)
+
+/-- Radial Higgs spectral equation implies a conditional quartic/gauge ratio. -/
+theorem higgs_coupling_ratio (l g w J : ℝ) (hg : g ≠ 0) (hw : w ≠ 0)
+    (h : 8*w*l=g^2*(J-2)) : l/g^2=(J-2)/(8*w) := by
+  field_simp [hg, hw] <;> nlinarith
+
+/-- A positive radial mass excludes the lowest triangular levels. -/
+theorem radial_level_minimum (j : ℕ) (h : 2 < j*(j+1)) : 2 ≤ j := by
+  by_contra! hj
+  have hh : j=0 ∨ j=1 := by omega
+  rcases hh with hh | hh <;> subst j <;> norm_num at h
+
+/-- Conditional electroweak/Planck hierarchy identity. -/
+theorem hierarchy_relation (v P J : ℝ) (hP : P ≠ 0) (hJ : J ≠ 2)
+    (h : v^2*(J-2)=24*P^2) : v^2/P^2=24/(J-2) := by
+  field_simp [hP, sub_ne_zero.mpr hJ] <;> nlinarith
+
+/-- Vacuum offset can absorb any change of the gravitational energy term. -/
+theorem vacuum_offset_freedom (E G : ℝ) : ∃ V : ℝ, E-V=G := by
+  exact ⟨E-G, by ring⟩
+
+/-- One-loop running numerator is positive for a nonzero gauge coupling. -/
+theorem running_positive (g gp : ℝ) (hg : g ≠ 0) :
+    0 < 41*gp^2+19*g^2 := by
+  have hh : 0 < g^2 := sq_pos_of_ne_zero hg
+  nlinarith [sq_nonneg gp]
+
+/-- Positive running is incompatible with a zero derivative. -/
+theorem running_constant_obstruction (g gp : ℝ) (hg : g ≠ 0)
+    (h : 41*gp^2+19*g^2=0) : False := by
+  have hh := running_positive g gp hg
+  linarith
+
+/-- A positive visible recurrence term cannot vanish. -/
+theorem visible_recurrence_obstruction (A s : ℝ) (hA : A ≠ 0) (hs : s ≠ 0) :
+    0 < 2*A^2*s^2 := by
+  exact mul_pos (mul_pos (by norm_num) (sq_pos_of_ne_zero hA)) (sq_pos_of_ne_zero hs)
+
+/-- Zero sum of two nonnegative recurrence contributions forces both to vanish. -/
+theorem recurrence_two_terms (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (h : a+b=0) : a=0 ∧ b=0 := by constructor <;> linarith
+
+/-- Opposite visible amplitudes cancel without selecting a mass. -/
+theorem invisible_mass_amplitude (A : ℝ) : A+(-A)=0 := by ring
+
+/-- A mixed massive mode with positive weight forces a positive pole contribution. -/
+theorem mixed_mode_pole (w m s x : ℝ) (hw : 0 < w) (hm : 0 < m)
+    (hs : s < 1) (hx : -s ≤ x) : 0 < w*m*(1+x) := by
+  exact mul_pos (mul_pos hw hm) (by linarith)
+
+/-- Positive pole contribution cannot be cancelled by a nonnegative remainder. -/
+theorem pole_no_cancellation (a b : ℝ) (ha : 0 < a) (hb : 0 ≤ b) :
+    0 < a+b := by linarith
 
 end GRFP
 
@@ -107,3 +274,34 @@ end GRFP
 #print axioms GRFP.lattice_scale_degeneracy
 #print axioms GRFP.coupling_relation
 #print axioms GRFP.candidate_angle
+
+#print axioms GRFP.lower_estimate_iff
+#print axioms GRFP.lower_envelope_strict
+#print axioms GRFP.upper_envelope_strict
+#print axioms GRFP.positive_shift
+#print axioms GRFP.uniform_deficit_cap
+#print axioms GRFP.deficit_incompatible
+#print axioms GRFP.joint_low_selection
+#print axioms GRFP.upper_envelope_two_pairs
+#print axioms GRFP.distinct_angles
+#print axioms GRFP.two_mass_scale_degeneracy
+#print axioms GRFP.integer_boson_ratio_excluded
+#print axioms GRFP.small_search_excluded
+#print axioms GRFP.mass_variation_floor
+#print axioms GRFP.electron_variation_floor
+#print axioms GRFP.variation_away_from_max
+#print axioms GRFP.constant_profile_coefficients
+#print axioms GRFP.constant_profile_quartic
+#print axioms GRFP.robust_scalar_coupling
+#print axioms GRFP.portal_obstruction
+#print axioms GRFP.higgs_coupling_ratio
+#print axioms GRFP.radial_level_minimum
+#print axioms GRFP.hierarchy_relation
+#print axioms GRFP.vacuum_offset_freedom
+#print axioms GRFP.running_positive
+#print axioms GRFP.running_constant_obstruction
+#print axioms GRFP.visible_recurrence_obstruction
+#print axioms GRFP.recurrence_two_terms
+#print axioms GRFP.invisible_mass_amplitude
+#print axioms GRFP.mixed_mode_pole
+#print axioms GRFP.pole_no_cancellation

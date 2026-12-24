@@ -2,7 +2,7 @@ name: GRFP sequential verification
 on:
   push:
     branches: [main]
-    paths: ['GRFP.lean', 'research.py', 'report.py', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'requirements.txt', '.github/workflows/verification.yml']
+    paths: ['GRFP*.lean', 'verify_modules.py', 'research.py', 'report.py', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'requirements.txt', '.github/workflows/verification.yml']
   workflow_dispatch:
     inputs:
       nanoda:
@@ -39,12 +39,25 @@ jobs:
           build: false
           test: false
           lint: false
-      - name: Lean verification
+      - name: Source identity
         run: |
-          set +e
-          timeout 210m lake env lean GRFP.lean > reports/lean.log 2>&1
-          echo "$?" > reports/lean.exit
-          cat reports/lean.log
+          git rev-parse HEAD
+          sha256sum GRFP*.lean lean-toolchain lake-manifest.json
+      - name: Restore certified module cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .grfp-cache
+          key: grfp-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'verify_modules.py', 'GRFPFoundation.lean', 'GRFPCore.lean') }}
+          restore-keys: |
+            grfp-v1-${{ runner.os }}-${{ runner.arch }}-
+      - name: Lean verification
+        run: lake env python3 verify_modules.py
+      - name: Save certified module cache
+        if: always() && hashFiles('reports/foundation.ok') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .grfp-cache
+          key: grfp-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'verify_modules.py', 'GRFPFoundation.lean', 'GRFPCore.lean') }}
       - name: Python research
         if: always()
         run: |
@@ -72,7 +85,7 @@ jobs:
           name: GRFP-research-report
           path: |
             reports/
-            GRFP.lean
+            GRFP*.lean
             lake-manifest.json
             lean-toolchain
           if-no-files-found: warn

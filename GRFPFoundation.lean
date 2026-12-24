@@ -21,35 +21,35 @@ namespace FHT
    This module does not formalize the analytic Hadamard existence theorem. -/
 
 -- Level 1: q = 1/1
-def l1x (k m w d nu : ℝ) : ℝ :=
+def l1x (k m _w _d _nu : ℝ) : ℝ :=
   k * m
 
-def l1y (k m w d nu : ℝ) : ℝ :=
+def l1y (_k _m w _d _nu : ℝ) : ℝ :=
   -(1 / 2) * w
 
-def l1z (k m w d nu : ℝ) : ℝ :=
+def l1z (k m _w _d nu : ℝ) : ℝ :=
   k ^ 2 - (1 / 2) * m ^ 2 - (1 / 4) * nu
 
-def l1dx (k m w d nu : ℝ) : ℝ :=
+def l1dx (k _m w _d _nu : ℝ) : ℝ :=
   k * w
 
-def l1dy (k m w d nu : ℝ) : ℝ :=
+def l1dy (_k m _w _d nu : ℝ) : ℝ :=
   m ^ 3 + (1 / 2) * m * nu
 
-def l1dz (k m w d nu : ℝ) : ℝ :=
+def l1dz (_k m w _d _nu : ℝ) : ℝ :=
   -m * w
 
-theorem level1_bloch_x (k m w d nu : ℝ) (h : w ^ 2 = -m ^ 4 - m ^ 2 * nu + d) :
+theorem level1_bloch_x (k m w d nu : ℝ) (_h : w ^ 2 = -m ^ 4 - m ^ 2 * nu + d) :
     l1dx k m w d nu = -2 * k * l1y k m w d nu := by
   unfold l1dx l1y
   ring
 
-theorem level1_bloch_y (k m w d nu : ℝ) (h : w ^ 2 = -m ^ 4 - m ^ 2 * nu + d) :
+theorem level1_bloch_y (k m w d nu : ℝ) (_h : w ^ 2 = -m ^ 4 - m ^ 2 * nu + d) :
     l1dy k m w d nu = 2 * k * l1x k m w d nu - 2 * m * l1z k m w d nu := by
   unfold l1dy l1x l1z
   ring
 
-theorem level1_bloch_z (k m w d nu : ℝ) (h : w ^ 2 = -m ^ 4 - m ^ 2 * nu + d) :
+theorem level1_bloch_z (k m w d nu : ℝ) (_h : w ^ 2 = -m ^ 4 - m ^ 2 * nu + d) :
     l1dz k m w d nu = 2 * m * l1y k m w d nu := by
   unfold l1dz l1y
   ring
@@ -65,25 +65,25 @@ theorem level1_norm_positive (k d nu : ℝ) (hd : 0 < d) :
   positivity
 
 -- Level 2: q = 1/4
-def l2x (k m w d nu : ℝ) : ℝ :=
+def l2x (k m _w _d nu : ℝ) : ℝ :=
   k ^ 3 * m - (3 / 8) * k * m ^ 3 - (9 / 4) * k * m * nu
 
-def l2y (k m w d nu : ℝ) : ℝ :=
+def l2y (k m w _d nu : ℝ) : ℝ :=
   -(1 / 2) * k ^ 2 * w + (9 / 16) * m ^ 2 * w + (9 / 8) * w * nu
 
-def l2z (k m w d nu : ℝ) : ℝ :=
+def l2z (k m _w d nu : ℝ) : ℝ :=
   k ^ 4 - (1 / 2) * k ^ 2 * m ^ 2 - (5 / 2) * k ^ 2 * nu + (9 / 32) * m ^ 4 + (9 / 8) * m ^ 2 * nu - (9 / 16) * d + (9 / 16) * nu ^ 2
 
-def l2dx (k m w d nu : ℝ) : ℝ :=
+def l2dx (k m w _d nu : ℝ) : ℝ :=
   k ^ 3 * w - (9 / 8) * k * m ^ 2 * w - (9 / 4) * k * w * nu
 
-def l2dy (k m w d nu : ℝ) : ℝ :=
+def l2dy (k m w _d nu : ℝ) : ℝ :=
   (1 / 4) * k ^ 2 * m ^ 3 + (1 / 2) * k ^ 2 * m * nu - (9 / 32) * m ^ 5 - (9 / 8) * m ^ 3 * nu + (9 / 8) * m * w ^ 2 - (9 / 8) * m * nu ^ 2
 
-def l2dz (k m w d nu : ℝ) : ℝ :=
+def l2dz (k m w _d nu : ℝ) : ℝ :=
   -k ^ 2 * m * w + (9 / 8) * m ^ 3 * w + (9 / 4) * m * w * nu
 
-theorem level2_bloch_x (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 4) * m ^ 4 - m ^ 2 * nu + d) :
+theorem level2_bloch_x (k m w d nu : ℝ) (_h : w ^ 2 = -(1 / 4) * m ^ 4 - m ^ 2 * nu + d) :
     l2dx k m w d nu = -2 * k * l2y k m w d nu := by
   unfold l2dx l2y
   ring
@@ -93,7 +93,7 @@ theorem level2_bloch_y (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 4) * m ^ 4 - m ^ 2 
   unfold l2dy l2x l2z
   linear_combination ((9 / 8) * m) * h
 
-theorem level2_bloch_z (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 4) * m ^ 4 - m ^ 2 * nu + d) :
+theorem level2_bloch_z (k m w d nu : ℝ) (_h : w ^ 2 = -(1 / 4) * m ^ 4 - m ^ 2 * nu + d) :
     l2dz k m w d nu = 2 * m * l2y k m w d nu := by
   unfold l2dz l2y
   ring
@@ -105,13 +105,13 @@ theorem level2_norm (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 4) * m ^ 4 - m ^ 2 * n
   linear_combination ((1 / 4) * k ^ 4 - (9 / 16) * k ^ 2 * m ^ 2 - (9 / 8) * k ^ 2 * nu + (81 / 256) * m ^ 4 + (81 / 64) * m ^ 2 * nu + (81 / 64) * nu ^ 2) * h
 
 -- Level 3: q = 1/9
-def l3x (k m w d nu : ℝ) : ℝ :=
+def l3x (k m _w d nu : ℝ) : ℝ :=
   k ^ 5 * m - (4 / 9) * k ^ 3 * m ^ 3 - (17 / 2) * k ^ 3 * m * nu + (5 / 27) * k * m ^ 5 + (25 / 9) * k * m ^ 3 * nu - (25 / 12) * k * m * d + (225 / 16) * k * m * nu ^ 2
 
 def l3y (k m w d nu : ℝ) : ℝ :=
   -(1 / 2) * k ^ 4 * w + (2 / 3) * k ^ 2 * m ^ 2 * w + (17 / 4) * k ^ 2 * w * nu - (25 / 54) * m ^ 4 * w - (25 / 6) * m ^ 2 * w * nu + (25 / 24) * w * d - (225 / 32) * w * nu ^ 2
 
-def l3z (k m w d nu : ℝ) : ℝ :=
+def l3z (k m _w d nu : ℝ) : ℝ :=
   k ^ 6 - (1 / 2) * k ^ 4 * m ^ 2 - (35 / 4) * k ^ 4 * nu + (1 / 3) * k ^ 2 * m ^ 4 + (17 / 4) * k ^ 2 * m ^ 2 * nu - (11 / 4) * k ^ 2 * d + (259 / 16) * k ^ 2 * nu ^ 2 - (25 / 162) * m ^ 6 - (25 / 12) * m ^ 4 * nu + (25 / 24) * m ^ 2 * d - (225 / 32) * m ^ 2 * nu ^ 2 + (75 / 16) * d * nu - (225 / 64) * nu ^ 3
 
 def l3dx (k m w d nu : ℝ) : ℝ :=
@@ -123,7 +123,7 @@ def l3dy (k m w d nu : ℝ) : ℝ :=
 def l3dz (k m w d nu : ℝ) : ℝ :=
   -k ^ 4 * m * w + (4 / 3) * k ^ 2 * m ^ 3 * w + (17 / 2) * k ^ 2 * m * w * nu - (25 / 27) * m ^ 5 * w - (25 / 3) * m ^ 3 * w * nu + (25 / 12) * m * w * d - (225 / 16) * m * w * nu ^ 2
 
-theorem level3_bloch_x (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 9) * m ^ 4 - m ^ 2 * nu + d) :
+theorem level3_bloch_x (k m w d nu : ℝ) (_h : w ^ 2 = -(1 / 9) * m ^ 4 - m ^ 2 * nu + d) :
     l3dx k m w d nu = -2 * k * l3y k m w d nu := by
   unfold l3dx l3y
   ring
@@ -133,7 +133,7 @@ theorem level3_bloch_y (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 9) * m ^ 4 - m ^ 2 
   unfold l3dy l3x l3z
   linear_combination ((4 / 3) * k ^ 2 * m - (50 / 27) * m ^ 3 - (25 / 3) * m * nu) * h
 
-theorem level3_bloch_z (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 9) * m ^ 4 - m ^ 2 * nu + d) :
+theorem level3_bloch_z (k m w d nu : ℝ) (_h : w ^ 2 = -(1 / 9) * m ^ 4 - m ^ 2 * nu + d) :
     l3dz k m w d nu = 2 * m * l3y k m w d nu := by
   unfold l3dz l3y
   ring
@@ -145,13 +145,13 @@ theorem level3_norm (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 9) * m ^ 4 - m ^ 2 * n
   linear_combination ((1 / 4) * k ^ 8 - (2 / 3) * k ^ 6 * m ^ 2 - (17 / 4) * k ^ 6 * nu + (49 / 54) * k ^ 4 * m ^ 4 + (59 / 6) * k ^ 4 * m ^ 2 * nu - (25 / 24) * k ^ 4 * d + (803 / 32) * k ^ 4 * nu ^ 2 - (50 / 81) * k ^ 2 * m ^ 6 - (1025 / 108) * k ^ 2 * m ^ 4 * nu + (25 / 18) * k ^ 2 * m ^ 2 * d - (1075 / 24) * k ^ 2 * m ^ 2 * nu ^ 2 + (425 / 48) * k ^ 2 * d * nu - (3825 / 64) * k ^ 2 * nu ^ 3 + (625 / 2916) * m ^ 8 + (625 / 162) * m ^ 6 * nu - (625 / 648) * m ^ 4 * d + (6875 / 288) * m ^ 4 * nu ^ 2 - (625 / 72) * m ^ 2 * d * nu + (1875 / 32) * m ^ 2 * nu ^ 3 + (625 / 576) * d ^ 2 - (1875 / 128) * d * nu ^ 2 + (50625 / 1024) * nu ^ 4) * h
 
 -- Level 4: q = 1/16
-def l4x (k m w d nu : ℝ) : ℝ :=
+def l4x (k m _w d nu : ℝ) : ℝ :=
   k ^ 7 * m - (15 / 32) * k ^ 5 * m ^ 3 - (83 / 4) * k ^ 5 * m * nu + (135 / 512) * k ^ 3 * m ^ 5 + (555 / 64) * k ^ 3 * m ^ 3 * nu - (425 / 64) * k ^ 3 * m * d + (1891 / 16) * k ^ 3 * m * nu ^ 2 - (1575 / 16384) * k * m ^ 7 - (6615 / 2048) * k * m ^ 5 * nu + (3675 / 2048) * k * m ^ 3 * d - (18375 / 512) * k * m ^ 3 * nu ^ 2 + (11025 / 256) * k * m * d * nu - (11025 / 64) * k * m * nu ^ 3
 
 def l4y (k m w d nu : ℝ) : ℝ :=
   -(1 / 2) * k ^ 6 * w + (45 / 64) * k ^ 4 * m ^ 2 * w + (83 / 8) * k ^ 4 * w * nu - (675 / 1024) * k ^ 2 * m ^ 4 * w - (1665 / 128) * k ^ 2 * m ^ 2 * w * nu + (425 / 128) * k ^ 2 * w * d - (1891 / 32) * k ^ 2 * w * nu ^ 2 + (11025 / 32768) * m ^ 6 * w + (33075 / 4096) * m ^ 4 * w * nu - (11025 / 4096) * m ^ 2 * w * d + (55125 / 1024) * m ^ 2 * w * nu ^ 2 - (11025 / 512) * w * d * nu + (11025 / 128) * w * nu ^ 3
 
-def l4z (k m w d nu : ℝ) : ℝ :=
+def l4z (k m _w d nu : ℝ) : ℝ :=
   k ^ 8 - (1 / 2) * k ^ 6 * m ^ 2 - 21 * k ^ 6 * nu + (45 / 128) * k ^ 4 * m ^ 4 + (83 / 8) * k ^ 4 * m ^ 2 * nu - (235 / 32) * k ^ 4 * d + (987 / 8) * k ^ 4 * nu ^ 2 - (225 / 1024) * k ^ 2 * m ^ 6 - (1665 / 256) * k ^ 2 * m ^ 4 * nu + (425 / 128) * k ^ 2 * m ^ 2 * d - (1891 / 32) * k ^ 2 * m ^ 2 * nu ^ 2 + (3695 / 64) * k ^ 2 * d * nu - (3229 / 16) * k ^ 2 * nu ^ 3 + (11025 / 131072) * m ^ 8 + (11025 / 4096) * m ^ 6 * nu - (11025 / 8192) * m ^ 4 * d + (55125 / 2048) * m ^ 4 * nu ^ 2 - (11025 / 512) * m ^ 2 * d * nu + (11025 / 128) * m ^ 2 * nu ^ 3 + (11025 / 4096) * d ^ 2 - (33075 / 512) * d * nu ^ 2 + (11025 / 256) * nu ^ 4
 
 def l4dx (k m w d nu : ℝ) : ℝ :=
@@ -163,7 +163,7 @@ def l4dy (k m w d nu : ℝ) : ℝ :=
 def l4dz (k m w d nu : ℝ) : ℝ :=
   -k ^ 6 * m * w + (45 / 32) * k ^ 4 * m ^ 3 * w + (83 / 4) * k ^ 4 * m * w * nu - (675 / 512) * k ^ 2 * m ^ 5 * w - (1665 / 64) * k ^ 2 * m ^ 3 * w * nu + (425 / 64) * k ^ 2 * m * w * d - (1891 / 16) * k ^ 2 * m * w * nu ^ 2 + (11025 / 16384) * m ^ 7 * w + (33075 / 2048) * m ^ 5 * w * nu - (11025 / 2048) * m ^ 3 * w * d + (55125 / 512) * m ^ 3 * w * nu ^ 2 - (11025 / 256) * m * w * d * nu + (11025 / 64) * m * w * nu ^ 3
 
-theorem level4_bloch_x (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 16) * m ^ 4 - m ^ 2 * nu + d) :
+theorem level4_bloch_x (k m w d nu : ℝ) (_h : w ^ 2 = -(1 / 16) * m ^ 4 - m ^ 2 * nu + d) :
     l4dx k m w d nu = -2 * k * l4y k m w d nu := by
   unfold l4dx l4y
   ring
@@ -173,7 +173,7 @@ theorem level4_bloch_y (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 16) * m ^ 4 - m ^ 2
   unfold l4dy l4x l4z
   linear_combination ((45 / 32) * k ^ 4 * m - (675 / 256) * k ^ 2 * m ^ 3 - (1665 / 64) * k ^ 2 * m * nu + (33075 / 16384) * m ^ 5 + (33075 / 1024) * m ^ 3 * nu - (11025 / 2048) * m * d + (55125 / 512) * m * nu ^ 2) * h
 
-theorem level4_bloch_z (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 16) * m ^ 4 - m ^ 2 * nu + d) :
+theorem level4_bloch_z (k m w d nu : ℝ) (_h : w ^ 2 = -(1 / 16) * m ^ 4 - m ^ 2 * nu + d) :
     l4dz k m w d nu = 2 * m * l4y k m w d nu := by
   unfold l4dz l4y
   ring
@@ -185,13 +185,13 @@ theorem level4_norm (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 16) * m ^ 4 - m ^ 2 * 
   linear_combination ((1 / 4) * k ^ 12 - (45 / 64) * k ^ 10 * m ^ 2 - (83 / 8) * k ^ 10 * nu + (4725 / 4096) * k ^ 8 * m ^ 4 + (7065 / 256) * k ^ 8 * m ^ 2 * nu - (425 / 128) * k ^ 8 * d + (10671 / 64) * k ^ 8 * nu ^ 2 - (5175 / 4096) * k ^ 6 * m ^ 6 - (164025 / 4096) * k ^ 6 * m ^ 4 * nu + (15075 / 2048) * k ^ 6 * m ^ 2 * d - (208305 / 512) * k ^ 6 * m ^ 2 * nu ^ 2 + (11575 / 128) * k ^ 6 * d * nu - (83989 / 64) * k ^ 6 * nu ^ 3 + (475875 / 524288) * k ^ 4 * m ^ 8 + (72675 / 2048) * k ^ 4 * m ^ 6 * nu - (1069875 / 131072) * k ^ 4 * m ^ 4 * d + (16068375 / 32768) * k ^ 4 * m ^ 4 * nu ^ 2 - (1413225 / 8192) * k ^ 4 * m ^ 2 * d * nu + (5684265 / 2048) * k ^ 4 * m ^ 2 * nu ^ 3 + (180625 / 16384) * k ^ 4 * d ^ 2 - (859375 / 1024) * k ^ 4 * d * nu ^ 2 + (5406031 / 1024) * k ^ 4 * nu ^ 4 - (7441875 / 16777216) * k ^ 2 * m ^ 10 - (20341125 / 1048576) * k ^ 2 * m ^ 8 * nu + (3031875 / 524288) * k ^ 2 * m ^ 6 * d - (21024675 / 65536) * k ^ 2 * m ^ 6 * nu ^ 2 + (39855375 / 262144) * k ^ 2 * m ^ 4 * d * nu - (161769825 / 65536) * k ^ 2 * m ^ 4 * nu ^ 3 - (4685625 / 262144) * k ^ 2 * m ^ 2 * d ^ 2 + (40494825 / 32768) * k ^ 2 * m ^ 2 * d * nu ^ 2 - (140954625 / 16384) * k ^ 2 * m ^ 2 * nu ^ 4 - (4685625 / 32768) * k ^ 2 * d ^ 2 * nu + (6383475 / 2048) * k ^ 2 * d * nu ^ 3 - (20848275 / 2048) * k ^ 2 * nu ^ 5 + (121550625 / 1073741824) * m ^ 12 + (364651875 / 67108864) * m ^ 10 * nu - (121550625 / 67108864) * m ^ 8 * d + (850854375 / 8388608) * m ^ 8 * nu ^ 2 - (121550625 / 2097152) * m ^ 6 * d * nu + (121550625 / 131072) * m ^ 6 * nu ^ 3 + (121550625 / 16777216) * m ^ 4 * d ^ 2 - (1337056875 / 2097152) * m ^ 4 * d * nu ^ 2 + (4497373125 / 1048576) * m ^ 4 * nu ^ 4 + (121550625 / 1048576) * m ^ 2 * d ^ 2 * nu - (364651875 / 131072) * m ^ 2 * d * nu ^ 3 + (607753125 / 65536) * m ^ 2 * nu ^ 5 + (121550625 / 262144) * d ^ 2 * nu ^ 2 - (121550625 / 32768) * d * nu ^ 4 + (121550625 / 16384) * nu ^ 6) * h
 
 -- Level 5: q = 1/25
-def l5x (k m w d nu : ℝ) : ℝ :=
+def l5x (k m _w d nu : ℝ) : ℝ :=
   k ^ 9 * m - (12 / 25) * k ^ 7 * m ^ 3 - 41 * k ^ 7 * m * nu + (189 / 625) * k ^ 5 * m ^ 5 + (93 / 5) * k ^ 5 * m ^ 3 * nu - (721 / 50) * k ^ 5 * m * d + (4307 / 8) * k ^ 5 * m * nu ^ 2 - (504 / 3125) * k ^ 3 * m ^ 7 - (2457 / 250) * k ^ 3 * m ^ 5 * nu + (3381 / 625) * k ^ 3 * m ^ 3 * d - (21657 / 100) * k ^ 3 * m ^ 3 * nu ^ 2 + (27657 / 100) * k ^ 3 * m * d * nu - (41049 / 16) * k ^ 3 * m * nu ^ 3 + (3969 / 78125) * k * m ^ 9 + (10206 / 3125) * k * m ^ 7 * nu - (107163 / 62500) * k * m ^ 5 * d + (750141 / 10000) * k * m ^ 5 * nu ^ 2 - (35721 / 500) * k * m ^ 3 * d * nu + (11907 / 16) * k * m ^ 3 * nu ^ 3 + (35721 / 2000) * k * m * d ^ 2 - (35721 / 32) * k * m * d * nu ^ 2 + (893025 / 256) * k * m * nu ^ 4
 
 def l5y (k m w d nu : ℝ) : ℝ :=
   -(1 / 2) * k ^ 8 * w + (18 / 25) * k ^ 6 * m ^ 2 * w + (41 / 2) * k ^ 6 * w * nu - (189 / 250) * k ^ 4 * m ^ 4 * w - (279 / 10) * k ^ 4 * m ^ 2 * w * nu + (721 / 100) * k ^ 4 * w * d - (4307 / 16) * k ^ 4 * w * nu ^ 2 + (1764 / 3125) * k ^ 2 * m ^ 6 * w + (2457 / 100) * k ^ 2 * m ^ 4 * w * nu - (10143 / 1250) * k ^ 2 * m ^ 2 * w * d + (64971 / 200) * k ^ 2 * m ^ 2 * w * nu ^ 2 - (27657 / 200) * k ^ 2 * w * d * nu + (41049 / 32) * k ^ 2 * w * nu ^ 3 - (35721 / 156250) * m ^ 8 * w - (35721 / 3125) * m ^ 6 * w * nu + (107163 / 25000) * m ^ 4 * w * d - (750141 / 4000) * m ^ 4 * w * nu ^ 2 + (107163 / 1000) * m ^ 2 * w * d * nu - (35721 / 32) * m ^ 2 * w * nu ^ 3 - (35721 / 4000) * w * d ^ 2 + (35721 / 64) * w * d * nu ^ 2 - (893025 / 512) * w * nu ^ 4
 
-def l5z (k m w d nu : ℝ) : ℝ :=
+def l5z (k m _w d nu : ℝ) : ℝ :=
   k ^ 10 - (1 / 2) * k ^ 8 * m ^ 2 - (165 / 4) * k ^ 8 * nu + (9 / 25) * k ^ 6 * m ^ 4 + (41 / 2) * k ^ 6 * m ^ 2 * nu - (757 / 50) * k ^ 6 * d + (4389 / 8) * k ^ 6 * nu ^ 2 - (63 / 250) * k ^ 4 * m ^ 6 - (279 / 20) * k ^ 4 * m ^ 4 * nu + (721 / 100) * k ^ 4 * m ^ 2 * d - (4307 / 16) * k ^ 4 * m ^ 2 * nu ^ 2 + (12323 / 40) * k ^ 4 * d * nu - (86405 / 32) * k ^ 4 * nu ^ 3 + (441 / 3125) * k ^ 2 * m ^ 8 + (819 / 100) * k ^ 2 * m ^ 6 * nu - (10143 / 2500) * k ^ 2 * m ^ 4 * d + (64971 / 400) * k ^ 2 * m ^ 4 * nu ^ 2 - (27657 / 200) * k ^ 2 * m ^ 2 * d * nu + (41049 / 32) * k ^ 2 * m ^ 2 * nu ^ 3 + (259749 / 10000) * k ^ 2 * d ^ 2 - (1208223 / 800) * k ^ 2 * d * nu ^ 2 + (1057221 / 256) * k ^ 2 * nu ^ 4 - (35721 / 781250) * m ^ 10 - (35721 / 12500) * m ^ 8 * nu + (35721 / 25000) * m ^ 6 * d - (250047 / 4000) * m ^ 6 * nu ^ 2 + (107163 / 2000) * m ^ 4 * d * nu - (35721 / 64) * m ^ 4 * nu ^ 3 - (35721 / 4000) * m ^ 2 * d ^ 2 + (35721 / 64) * m ^ 2 * d * nu ^ 2 - (893025 / 512) * m ^ 2 * nu ^ 4 - (35721 / 320) * d ^ 2 * nu + (178605 / 128) * d * nu ^ 3 - (893025 / 1024) * nu ^ 5
 
 def l5dx (k m w d nu : ℝ) : ℝ :=
@@ -203,7 +203,7 @@ def l5dy (k m w d nu : ℝ) : ℝ :=
 def l5dz (k m w d nu : ℝ) : ℝ :=
   -k ^ 8 * m * w + (36 / 25) * k ^ 6 * m ^ 3 * w + 41 * k ^ 6 * m * w * nu - (189 / 125) * k ^ 4 * m ^ 5 * w - (279 / 5) * k ^ 4 * m ^ 3 * w * nu + (721 / 50) * k ^ 4 * m * w * d - (4307 / 8) * k ^ 4 * m * w * nu ^ 2 + (3528 / 3125) * k ^ 2 * m ^ 7 * w + (2457 / 50) * k ^ 2 * m ^ 5 * w * nu - (10143 / 625) * k ^ 2 * m ^ 3 * w * d + (64971 / 100) * k ^ 2 * m ^ 3 * w * nu ^ 2 - (27657 / 100) * k ^ 2 * m * w * d * nu + (41049 / 16) * k ^ 2 * m * w * nu ^ 3 - (35721 / 78125) * m ^ 9 * w - (71442 / 3125) * m ^ 7 * w * nu + (107163 / 12500) * m ^ 5 * w * d - (750141 / 2000) * m ^ 5 * w * nu ^ 2 + (107163 / 500) * m ^ 3 * w * d * nu - (35721 / 16) * m ^ 3 * w * nu ^ 3 - (35721 / 2000) * m * w * d ^ 2 + (35721 / 32) * m * w * d * nu ^ 2 - (893025 / 256) * m * w * nu ^ 4
 
-theorem level5_bloch_x (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 25) * m ^ 4 - m ^ 2 * nu + d) :
+theorem level5_bloch_x (k m w d nu : ℝ) (_h : w ^ 2 = -(1 / 25) * m ^ 4 - m ^ 2 * nu + d) :
     l5dx k m w d nu = -2 * k * l5y k m w d nu := by
   unfold l5dx l5y
   ring
@@ -213,7 +213,7 @@ theorem level5_bloch_y (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 25) * m ^ 4 - m ^ 2
   unfold l5dy l5x l5z
   linear_combination ((36 / 25) * k ^ 6 * m - (378 / 125) * k ^ 4 * m ^ 3 - (279 / 5) * k ^ 4 * m * nu + (10584 / 3125) * k ^ 2 * m ^ 5 + (2457 / 25) * k ^ 2 * m ^ 3 * nu - (10143 / 625) * k ^ 2 * m * d + (64971 / 100) * k ^ 2 * m * nu ^ 2 - (142884 / 78125) * m ^ 7 - (214326 / 3125) * m ^ 5 * nu + (107163 / 6250) * m ^ 3 * d - (750141 / 1000) * m ^ 3 * nu ^ 2 + (107163 / 500) * m * d * nu - (35721 / 16) * m * nu ^ 3) * h
 
-theorem level5_bloch_z (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 25) * m ^ 4 - m ^ 2 * nu + d) :
+theorem level5_bloch_z (k m w d nu : ℝ) (_h : w ^ 2 = -(1 / 25) * m ^ 4 - m ^ 2 * nu + d) :
     l5dz k m w d nu = 2 * m * l5y k m w d nu := by
   unfold l5dz l5y
   ring
@@ -225,13 +225,13 @@ theorem level5_norm (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 25) * m ^ 4 - m ^ 2 * 
   linear_combination ((1 / 4) * k ^ 16 - (18 / 25) * k ^ 14 * m ^ 2 - (41 / 2) * k ^ 14 * nu + (1593 / 1250) * k ^ 12 * m ^ 4 + (2871 / 50) * k ^ 12 * m ^ 2 * nu - (721 / 100) * k ^ 12 * d + (11031 / 16) * k ^ 12 * nu ^ 2 - (5166 / 3125) * k ^ 10 * m ^ 6 - (47871 / 500) * k ^ 10 * m ^ 4 * nu + (23121 / 1250) * k ^ 10 * m ^ 2 * d - (371277 / 200) * k ^ 10 * m ^ 2 * nu ^ 2 + (86779 / 200) * k ^ 10 * d * nu - (394223 / 32) * k ^ 10 * nu ^ 3 + (504063 / 312500) * k ^ 8 * m ^ 8 + (5607 / 50) * k ^ 8 * m ^ 6 * nu - (3359097 / 125000) * k ^ 8 * m ^ 4 * d + (56962359 / 20000) * k ^ 8 * m ^ 4 * nu ^ 2 - (5206509 / 5000) * k ^ 8 * m ^ 2 * d * nu + (25042563 / 800) * k ^ 8 * m ^ 2 * nu ^ 3 + (1218287 / 20000) * k ^ 8 * d ^ 2 - (3235043 / 320) * k ^ 8 * d * nu ^ 2 + (64921667 / 512) * k ^ 8 * nu ^ 4 - (2309958 / 1953125) * k ^ 6 * m ^ 10 - (29525391 / 312500) * k ^ 6 * m ^ 8 * nu + (2076669 / 78125) * k ^ 6 * m ^ 6 * d - (36309987 / 12500) * k ^ 6 * m ^ 6 * nu ^ 2 + (33655797 / 25000) * k ^ 6 * m ^ 4 * d * nu - (170362953 / 4000) * k ^ 6 * m ^ 4 * nu ^ 3 - (16233651 / 125000) * k ^ 6 * m ^ 2 * d ^ 2 + (219667077 / 10000) * k ^ 6 * m ^ 2 * d * nu ^ 2 - (943206939 / 3200) * k ^ 6 * m ^ 2 * nu ^ 4 - (47204199 / 20000) * k ^ 6 * d ^ 2 * nu + (185329053 / 1600) * k ^ 6 * d * nu ^ 3 - (390210111 / 512) * k ^ 6 * nu ^ 5 + (12974661 / 19531250) * k ^ 4 * m ^ 12 + (45139437 / 781250) * k ^ 4 * m ^ 10 * nu - (295916733 / 15625000) * k ^ 4 * m ^ 8 * d + (5037252381 / 2500000) * k ^ 4 * m ^ 8 * nu ^ 2 - (70056819 / 62500) * k ^ 4 * m ^ 6 * d * nu + (71435763 / 2000) * k ^ 4 * m ^ 6 * nu ^ 3 + (1764470547 / 12500000) * k ^ 4 * m ^ 4 * d ^ 2 - (23902949259 / 1000000) * k ^ 4 * m ^ 4 * d * nu ^ 2 + (107026124823 / 320000) * k ^ 4 * m ^ 4 * nu ^ 4 + (2143899009 / 500000) * k ^ 4 * m ^ 2 * d ^ 2 * nu - (8623922013 / 40000) * k ^ 4 * m ^ 2 * d * nu ^ 3 + (19606265541 / 12800) * k ^ 4 * m ^ 2 * nu ^ 5 - (25754841 / 200000) * k ^ 4 * d ^ 3 + (5116632381 / 160000) * k ^ 4 * d ^ 2 * nu ^ 2 - (17418725919 / 25600) * k ^ 4 * d * nu ^ 4 + (10586340279 / 4096) * k ^ 4 * nu ^ 6 - (63011844 / 244140625) * k ^ 2 * m ^ 14 - (942927237 / 39062500) * k ^ 2 * m ^ 12 * nu + (834906933 / 97656250) * k ^ 2 * m ^ 10 * d - (14405600601 / 15625000) * k ^ 2 * m ^ 10 * nu ^ 2 + (18136158957 / 31250000) * k ^ 2 * m ^ 8 * d * nu - (92444483439 / 5000000) * k ^ 2 * m ^ 8 * nu ^ 3 - (1244483919 / 15625000) * k ^ 2 * m ^ 6 * d ^ 2 + (18607461831 / 1250000) * k ^ 2 * m ^ 6 * d * nu ^ 2 - (83197173843 / 400000) * k ^ 2 * m ^ 6 * nu ^ 4 - (16817411079 / 5000000) * k ^ 2 * m ^ 4 * d ^ 2 * nu + (71212706901 / 400000) * k ^ 2 * m ^ 4 * d * nu ^ 3 - (165389051583 / 128000) * k ^ 2 * m ^ 4 * nu ^ 5 + (362318103 / 2500000) * k ^ 2 * m ^ 2 * d ^ 3 - (3559847697 / 80000) * k ^ 2 * m ^ 2 * d ^ 2 * nu ^ 2 + (62374331313 / 64000) * k ^ 2 * m ^ 2 * d * nu ^ 4 - (8186074407 / 2048) * k ^ 2 * m ^ 2 * nu ^ 6 + (987935697 / 400000) * k ^ 2 * d ^ 3 * nu - (11345668299 / 64000) * k ^ 2 * d ^ 2 * nu ^ 3 + (3920558355 / 2048) * k ^ 2 * d * nu ^ 5 - (36657783225 / 8192) * k ^ 2 * nu ^ 7 + (1275989841 / 24414062500) * m ^ 16 + (1275989841 / 244140625) * m ^ 14 * nu - (3827969523 / 1953125000) * m ^ 12 * d + (67627461573 / 312500000) * m ^ 12 * nu ^ 2 - (11483908569 / 78125000) * m ^ 10 * d * nu + (59971522527 / 12500000) * m ^ 10 * nu ^ 3 + (14035888251 / 625000000) * m ^ 8 * d ^ 2 - (215642283129 / 50000000) * m ^ 8 * d * nu ^ 2 + (983788167411 / 16000000) * m ^ 8 * nu ^ 4 + (14035888251 / 12500000) * m ^ 6 * d ^ 2 * nu - (62523502209 / 1000000) * m ^ 6 * d * nu ^ 3 + (29347766343 / 64000) * m ^ 6 * nu ^ 5 - (3827969523 / 50000000) * m ^ 4 * d ^ 3 + (156946750443 / 8000000) * m ^ 4 * d ^ 2 * nu ^ 2 - (118667055213 / 256000) * m ^ 4 * d * nu ^ 4 + (77835380301 / 40960) * m ^ 4 * nu ^ 6 - (3827969523 / 2000000) * m ^ 2 * d ^ 3 * nu + (8931928887 / 64000) * m ^ 2 * d ^ 2 * nu ^ 3 - (16587867933 / 10240) * m ^ 2 * d * nu ^ 5 + (31899746025 / 8192) * m ^ 2 * nu ^ 7 + (1275989841 / 16000000) * d ^ 4 - (1275989841 / 128000) * d ^ 3 * nu ^ 2 + (14035888251 / 40960) * d ^ 2 * nu ^ 4 - (31899746025 / 16384) * d * nu ^ 6 + (797493650625 / 262144) * nu ^ 8) * h
 
 -- Level 6: q = 1/36
-def l6x (k m w d nu : ℝ) : ℝ :=
+def l6x (k m _w d nu : ℝ) : ℝ :=
   k ^ 11 * m - (35 / 72) * k ^ 9 * m ^ 3 - (285 / 4) * k ^ 9 * m * nu + (35 / 108) * k ^ 7 * m ^ 5 + (805 / 24) * k ^ 7 * m ^ 3 * nu - (629 / 24) * k ^ 7 * m * d + (14229 / 8) * k ^ 7 * m * nu ^ 2 - (175 / 864) * k ^ 5 * m ^ 7 - (8785 / 432) * k ^ 5 * m ^ 5 * nu + (2135 / 192) * k ^ 5 * m ^ 3 * d - (50505 / 64) * k ^ 5 * m ^ 3 * nu ^ 2 + (100927 / 96) * k ^ 5 * m * d * nu - (603245 / 32) * k ^ 5 * m * nu ^ 3 + (6125 / 62208) * k ^ 3 * m ^ 9 + (17675 / 1728) * k ^ 3 * m ^ 7 * nu - (1015 / 192) * k ^ 3 * m ^ 5 * d + (689465 / 1728) * k ^ 3 * m ^ 5 * nu ^ 2 - (147595 / 384) * k ^ 3 * m ^ 3 * d * nu + (8511335 / 1152) * k ^ 3 * m ^ 3 * nu ^ 3 + (26625 / 256) * k ^ 3 * m * d ^ 2 - (4660319 / 384) * k ^ 3 * m * d * nu ^ 2 + (20760741 / 256) * k ^ 3 * m * nu ^ 4 - (13475 / 497664) * k * m ^ 11 - (741125 / 248832) * k * m ^ 9 * nu + (21175 / 13824) * k * m ^ 7 * d - (63525 / 512) * k * m ^ 7 * nu ^ 2 + (29645 / 256) * k * m ^ 5 * d * nu - (622545 / 256) * k * m ^ 5 * nu ^ 3 - (148225 / 6144) * k * m ^ 3 * d ^ 2 + (3112725 / 1024) * k * m ^ 3 * d * nu ^ 2 - (46690875 / 2048) * k * m ^ 3 * nu ^ 4 - (1334025 / 1024) * k * m * d ^ 2 * nu + (20010375 / 512) * k * m * d * nu ^ 3 - (108056025 / 1024) * k * m * nu ^ 5
 
 def l6y (k m w d nu : ℝ) : ℝ :=
   -(1 / 2) * k ^ 10 * w + (35 / 48) * k ^ 8 * m ^ 2 * w + (285 / 8) * k ^ 8 * w * nu - (175 / 216) * k ^ 6 * m ^ 4 * w - (805 / 16) * k ^ 6 * m ^ 2 * w * nu + (629 / 48) * k ^ 6 * w * d - (14229 / 16) * k ^ 6 * w * nu ^ 2 + (1225 / 1728) * k ^ 4 * m ^ 6 * w + (43925 / 864) * k ^ 4 * m ^ 4 * w * nu - (2135 / 128) * k ^ 4 * m ^ 2 * w * d + (151515 / 128) * k ^ 4 * m ^ 2 * w * nu ^ 2 - (100927 / 192) * k ^ 4 * w * d * nu + (603245 / 64) * k ^ 4 * w * nu ^ 3 - (6125 / 13824) * k ^ 2 * m ^ 8 * w - (123725 / 3456) * k ^ 2 * m ^ 6 * w * nu + (5075 / 384) * k ^ 2 * m ^ 4 * w * d - (3447325 / 3456) * k ^ 2 * m ^ 4 * w * nu ^ 2 + (147595 / 256) * k ^ 2 * m ^ 2 * w * d * nu - (8511335 / 768) * k ^ 2 * m ^ 2 * w * nu ^ 3 - (26625 / 512) * k ^ 2 * w * d ^ 2 + (4660319 / 768) * k ^ 2 * w * d * nu ^ 2 - (20760741 / 512) * k ^ 2 * w * nu ^ 4 + (148225 / 995328) * m ^ 10 * w + (741125 / 55296) * m ^ 8 * w * nu - (148225 / 27648) * m ^ 6 * w * d + (444675 / 1024) * m ^ 6 * w * nu ^ 2 - (148225 / 512) * m ^ 4 * w * d * nu + (3112725 / 512) * m ^ 4 * w * nu ^ 3 + (148225 / 4096) * m ^ 2 * w * d ^ 2 - (9338175 / 2048) * m ^ 2 * w * d * nu ^ 2 + (140072625 / 4096) * m ^ 2 * w * nu ^ 4 + (1334025 / 2048) * w * d ^ 2 * nu - (20010375 / 1024) * w * d * nu ^ 3 + (108056025 / 2048) * w * nu ^ 5
 
-def l6z (k m w d nu : ℝ) : ℝ :=
+def l6z (k m _w d nu : ℝ) : ℝ :=
   k ^ 12 - (1 / 2) * k ^ 10 * m ^ 2 - (143 / 2) * k ^ 10 * nu + (35 / 96) * k ^ 8 * m ^ 4 + (285 / 8) * k ^ 8 * m ^ 2 * nu - (431 / 16) * k ^ 8 * d + (28743 / 16) * k ^ 8 * nu ^ 2 - (175 / 648) * k ^ 6 * m ^ 6 - (805 / 32) * k ^ 6 * m ^ 4 * nu + (629 / 48) * k ^ 6 * m ^ 2 * d - (14229 / 16) * k ^ 6 * m ^ 2 * nu ^ 2 + (17731 / 16) * k ^ 6 * d * nu - (308737 / 16) * k ^ 6 * nu ^ 3 + (1225 / 6912) * k ^ 4 * m ^ 8 + (43925 / 2592) * k ^ 4 * m ^ 6 * nu - (2135 / 256) * k ^ 4 * m ^ 4 * d + (151515 / 256) * k ^ 4 * m ^ 4 * nu ^ 2 - (100927 / 192) * k ^ 4 * m ^ 2 * d * nu + (603245 / 64) * k ^ 4 * m ^ 2 * nu ^ 3 + (30895 / 256) * k ^ 4 * d ^ 2 - (1738597 / 128) * k ^ 4 * d * nu ^ 2 + (21967231 / 256) * k ^ 4 * nu ^ 4 - (1225 / 13824) * k ^ 2 * m ^ 10 - (123725 / 13824) * k ^ 2 * m ^ 8 * nu + (5075 / 1152) * k ^ 2 * m ^ 6 * d - (3447325 / 10368) * k ^ 2 * m ^ 6 * nu ^ 2 + (147595 / 512) * k ^ 2 * m ^ 4 * d * nu - (8511335 / 1536) * k ^ 2 * m ^ 4 * nu ^ 3 - (26625 / 512) * k ^ 2 * m ^ 2 * d ^ 2 + (4660319 / 768) * k ^ 2 * m ^ 2 * d * nu ^ 2 - (20760741 / 512) * k ^ 2 * m ^ 2 * nu ^ 4 - (975515 / 512) * k ^ 2 * d ^ 2 * nu + (13619019 / 256) * k ^ 2 * d * nu ^ 3 - (64408383 / 512) * k ^ 2 * nu ^ 5 + (148225 / 5971968) * m ^ 12 + (148225 / 55296) * m ^ 10 * nu - (148225 / 110592) * m ^ 8 * d + (444675 / 4096) * m ^ 8 * nu ^ 2 - (148225 / 1536) * m ^ 6 * d * nu + (1037575 / 512) * m ^ 6 * nu ^ 3 + (148225 / 8192) * m ^ 4 * d ^ 2 - (9338175 / 4096) * m ^ 4 * d * nu ^ 2 + (140072625 / 8192) * m ^ 4 * nu ^ 4 + (1334025 / 2048) * m ^ 2 * d ^ 2 * nu - (20010375 / 1024) * m ^ 2 * d * nu ^ 3 + (108056025 / 2048) * m ^ 2 * nu ^ 5 - (148225 / 4096) * d ^ 3 + (20010375 / 4096) * d ^ 2 * nu ^ 2 - (180093375 / 4096) * d * nu ^ 4 + (108056025 / 4096) * nu ^ 6
 
 def l6dx (k m w d nu : ℝ) : ℝ :=
@@ -243,7 +243,7 @@ def l6dy (k m w d nu : ℝ) : ℝ :=
 def l6dz (k m w d nu : ℝ) : ℝ :=
   -k ^ 10 * m * w + (35 / 24) * k ^ 8 * m ^ 3 * w + (285 / 4) * k ^ 8 * m * w * nu - (175 / 108) * k ^ 6 * m ^ 5 * w - (805 / 8) * k ^ 6 * m ^ 3 * w * nu + (629 / 24) * k ^ 6 * m * w * d - (14229 / 8) * k ^ 6 * m * w * nu ^ 2 + (1225 / 864) * k ^ 4 * m ^ 7 * w + (43925 / 432) * k ^ 4 * m ^ 5 * w * nu - (2135 / 64) * k ^ 4 * m ^ 3 * w * d + (151515 / 64) * k ^ 4 * m ^ 3 * w * nu ^ 2 - (100927 / 96) * k ^ 4 * m * w * d * nu + (603245 / 32) * k ^ 4 * m * w * nu ^ 3 - (6125 / 6912) * k ^ 2 * m ^ 9 * w - (123725 / 1728) * k ^ 2 * m ^ 7 * w * nu + (5075 / 192) * k ^ 2 * m ^ 5 * w * d - (3447325 / 1728) * k ^ 2 * m ^ 5 * w * nu ^ 2 + (147595 / 128) * k ^ 2 * m ^ 3 * w * d * nu - (8511335 / 384) * k ^ 2 * m ^ 3 * w * nu ^ 3 - (26625 / 256) * k ^ 2 * m * w * d ^ 2 + (4660319 / 384) * k ^ 2 * m * w * d * nu ^ 2 - (20760741 / 256) * k ^ 2 * m * w * nu ^ 4 + (148225 / 497664) * m ^ 11 * w + (741125 / 27648) * m ^ 9 * w * nu - (148225 / 13824) * m ^ 7 * w * d + (444675 / 512) * m ^ 7 * w * nu ^ 2 - (148225 / 256) * m ^ 5 * w * d * nu + (3112725 / 256) * m ^ 5 * w * nu ^ 3 + (148225 / 2048) * m ^ 3 * w * d ^ 2 - (9338175 / 1024) * m ^ 3 * w * d * nu ^ 2 + (140072625 / 2048) * m ^ 3 * w * nu ^ 4 + (1334025 / 1024) * m * w * d ^ 2 * nu - (20010375 / 512) * m * w * d * nu ^ 3 + (108056025 / 1024) * m * w * nu ^ 5
 
-theorem level6_bloch_x (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 36) * m ^ 4 - m ^ 2 * nu + d) :
+theorem level6_bloch_x (k m w d nu : ℝ) (_h : w ^ 2 = -(1 / 36) * m ^ 4 - m ^ 2 * nu + d) :
     l6dx k m w d nu = -2 * k * l6y k m w d nu := by
   unfold l6dx l6y
   ring
@@ -253,7 +253,7 @@ theorem level6_bloch_y (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 36) * m ^ 4 - m ^ 2
   unfold l6dy l6x l6z
   linear_combination ((35 / 24) * k ^ 8 * m - (175 / 54) * k ^ 6 * m ^ 3 - (805 / 8) * k ^ 6 * m * nu + (1225 / 288) * k ^ 4 * m ^ 5 + (43925 / 216) * k ^ 4 * m ^ 3 * nu - (2135 / 64) * k ^ 4 * m * d + (151515 / 64) * k ^ 4 * m * nu ^ 2 - (6125 / 1728) * k ^ 2 * m ^ 7 - (123725 / 576) * k ^ 2 * m ^ 5 * nu + (5075 / 96) * k ^ 2 * m ^ 3 * d - (3447325 / 864) * k ^ 2 * m ^ 3 * nu ^ 2 + (147595 / 128) * k ^ 2 * m * d * nu - (8511335 / 384) * k ^ 2 * m * nu ^ 3 + (741125 / 497664) * m ^ 9 + (741125 / 6912) * m ^ 7 * nu - (148225 / 4608) * m ^ 5 * d + (1334025 / 512) * m ^ 5 * nu ^ 2 - (148225 / 128) * m ^ 3 * d * nu + (3112725 / 128) * m ^ 3 * nu ^ 3 + (148225 / 2048) * m * d ^ 2 - (9338175 / 1024) * m * d * nu ^ 2 + (140072625 / 2048) * m * nu ^ 4) * h
 
-theorem level6_bloch_z (k m w d nu : ℝ) (h : w ^ 2 = -(1 / 36) * m ^ 4 - m ^ 2 * nu + d) :
+theorem level6_bloch_z (k m w d nu : ℝ) (_h : w ^ 2 = -(1 / 36) * m ^ 4 - m ^ 2 * nu + d) :
     l6dz k m w d nu = 2 * m * l6y k m w d nu := by
   unfold l6dz l6y
   ring
@@ -522,7 +522,7 @@ theorem neumann_denominator (x : ℝ) (h : x ≤ 1/2) :
   have hp : 0 < 1-x := by linarith
   exact ⟨hp, (div_le_iff₀ hp).2 (by linarith)⟩
 
-theorem resolvent_product_constant (g e : ℝ) (hg : 0 < g) :
+theorem resolvent_product_constant (g e : ℝ) (_hg : 0 < g) :
     (6/g)*e*(3/g) = 18*e/g^2 := by ring
 
 theorem contour_constant (g e : ℝ) (hg : 0 < g) :
@@ -560,7 +560,7 @@ theorem shell_exponents_with_margin (s p N d : ℝ)
     s+3+p-N ≤ -d ∧ s+3-p ≤ -d := by
   constructor <;> linarith
 
-theorem weight_choice (s d : ℝ) (hd : 0 < d) :
+theorem weight_choice (s d : ℝ) (_hd : 0 < d) :
     ∃ p N : ℝ, s+3+d ≤ p ∧ s+3+p+d ≤ N := by
   exact ⟨s+3+d, s+3+(s+3+d)+d, le_rfl, le_rfl⟩
 
@@ -658,7 +658,7 @@ theorem inverse_gap_bound (g e C eta : ℝ) (hg : 0 < g)
   apply (div_le_div_iff₀ hg heta).2
   exact mul_le_mul_of_nonneg_left hgap (mul_nonneg hC he)
 
-theorem squared_gap_stability (x y e : ℝ) (he : 0 ≤ e)
+theorem squared_gap_stability (x y e : ℝ) (_he : 0 ≤ e)
     (h : |x-y| ≤ e) : (x-y)^2 ≤ e^2 := by
   have hh := abs_le.mp h
   nlinarith [mul_nonneg (show 0 ≤ e-(x-y) by linarith) (show 0 ≤ e+(x-y) by linarith)]
@@ -705,7 +705,7 @@ theorem proj_idempotent (x y z : ℝ) (h : x^2+y^2+z^2=1) :
 
 theorem proj_trace_one (x y z : ℝ) :
     proj x y z 0 0 + proj x y z 1 1 = 1 := by
-  apply Complex.ext <;> simp [proj, Complex.add_re, Complex.add_im] <;> ring
+  apply Complex.ext <;> simp [proj, Complex.add_re, Complex.add_im] ; ring
 
 theorem proj_hermitian_entries (x y z : ℝ) (i j : Fin 2) :
     star (proj x y z j i) = proj x y z i j := by
@@ -734,7 +734,7 @@ theorem normalized_axis (x y z : ℝ) (h : 0 < x^2+y^2+z^2) :
     (z / Real.sqrt (x^2+y^2+z^2))^2 = 1 := by
   have hs := Real.sq_sqrt (le_of_lt h)
   have hn : Real.sqrt (x^2+y^2+z^2) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 h)
-  field_simp <;> nlinarith [hs]
+  field_simp ; nlinarith [hs]
 
 def factor (r d : ℝ) : ℝ :=
   if 0 ≤ d then 1 / Real.sqrt r else -(1 / Real.sqrt r)
@@ -1413,7 +1413,7 @@ theorem selection_commutes (a x y z d qx qy qz : ℝ) :
 
 -- Direct two-level gap estimate, avoiding contour integration.
 -- z0 is the diagonal monodromy axis and b the transverse magnitude.
-theorem gap_lower (z z0 e g : ℝ) (he : 0 ≤ e) (hg : 0 < g)
+theorem gap_lower (z z0 e g : ℝ) (_he : 0 ≤ e) (_hg : 0 < g)
     (h0 : g ≤ |z0|) (hz : |z-z0| ≤ e) (hsmall : e ≤ g/2) : g/2 ≤ |z| := by
   have ht : |z0| ≤ |z| + |z-z0| := by
     calc
@@ -2060,7 +2060,7 @@ theorem time_derivative_step (U B A dB : ℝ → E) (t : ℝ)
 -- Explicit polynomial growth rule for the recursive coefficients.
 omit [NormedAlgebra ℝ E] in
 theorem coefficient_growth (B dB A : E) (C D F k : ℝ) (n : ℕ)
-    (hk : 1 ≤ k) (hC : 0 ≤ C) (hD : 0 ≤ D) (hF : 0 ≤ F)
+    (hk : 1 ≤ k) (hC : 0 ≤ C) (hD : 0 ≤ D) (_hF : 0 ≤ F)
     (hb : ‖B‖ ≤ C*k^n) (hd : ‖dB‖ ≤ D*k^n) (ha : ‖A‖ ≤ F*k) :
     ‖dB+B*A‖ ≤ (D+C*F)*k^(n+1) := by
   have hk0 : 0 ≤ k := by linarith
@@ -2485,7 +2485,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 theorem weighted_amplitude (f a : V → ℂ) (m : ℕ) (C : ℝ)
     (hf : AEStronglyMeasurable f volume) (ha : AEStronglyMeasurable a volume)
     (h : ∀ n : ℕ, Integrable (fun k => (1+‖k‖)^n * ‖f k‖))
-    (hC : 0 ≤ C) (hb : ∀ k, ‖a k‖ ≤ C*(1+‖k‖)^m) :
+    (_hC : 0 ≤ C) (hb : ∀ k, ‖a k‖ ≤ C*(1+‖k‖)^m) :
     ∀ n : ℕ, Integrable (fun k => (1+‖k‖)^n * ‖a k*f k‖) := by
   intro n
   have hmajor : Integrable (fun k => C*((1+‖k‖)^(n+m)*‖f k‖)) :=
@@ -6531,7 +6531,7 @@ def reference {M : ℝ → ℝ} {τ : ℝ} (F : FHTKClosure.FlowCertificate (aux
 theorem reference_continuous (M : ℝ → ℝ) (τ : ℝ) (F : FHTKClosure.FlowCertificate (auxMass M τ) 0) : Continuous (reference F) := by
   exact ((F.momentum_continuous 0 (-τ)).mul continuous_const).mul (F.momentum_continuous 0 (-τ)).star
 
-theorem reference_exists (M : ℝ → ℝ) (hM : Smooth M) (T τ : ℝ) (hT : 0<T) (hτ : 0<τ)
+theorem reference_exists (M : ℝ → ℝ) (hM : Smooth M) (T τ : ℝ) (hT : 0<T) (_hτ : 0<τ)
     (hp : Function.Periodic M T) : Nonempty (FHTKClosure.FlowCertificate (auxMass M τ) 0) := by
   obtain ⟨B,hB,hb⟩ := periodic_mass_bound M T (ne_of_gt hT) hM.continuous hp
   exact bounded_flow _ B hB (aux_bound M τ B hb) (aux_smooth M τ hM).continuous
@@ -6654,7 +6654,7 @@ theorem transformed_flow_derivative (W U : ℝ → Mat) (G dW W0 : Mat) (t : ℝ
     _ = _ := by rw [hu,mul_one]; noncomm_ring
 
 theorem transformed_residual (W dW G Q dQ P : Mat)
-    (hu : star W*W=1) (hur : W*star W=1) (hQ : Q=W*P*star W)
+    (hu : star W*W=1) (_hur : W*star W=1) (hQ : Q=W*P*star W)
     (hd : star W*dQ*W=star W*dW*P-P*star W*dW) :
     star W*(dQ-G*Q+Q*G)*W= -(transformed W dW G*P-P*transformed W dW G) := by
   calc
@@ -7239,7 +7239,7 @@ open FHTLSeries FHTLFinite FHTLSymbol FHTLPhase
 -- derived from joint smoothness, not postulated as separate analytic bounds.
 theorem smooth_phase_on_rectangle (g : ℝ × ℝ → ℝ) (S : Set (ℝ × ℝ))
     (hS : IsOpen S) (hg : ContDiffOn ℝ Order g S) (T ε : ℝ)
-    (hT : 0<T) (he : 0<ε) (he1 : ε≤ 1) (hsub : Icc (0:ℝ) ε ×ˢ Icc 0 T ⊆ S) :
+    (hT : 0<T) (he : 0<ε) (_he1 : ε≤ 1) (hsub : Icc (0:ℝ) ε ×ˢ Icc 0 T ⊆ S) :
     ∃ K A B : ℝ, 1≤ K ∧ 0≤ A ∧ 0≤ B ∧ ∀ k>K,
       let G := fun t z : ℝ => g (z,t)
       |FHTLPeriod.phase G T k-T*k|≤ A*k⁻¹*T ∧
@@ -9798,7 +9798,7 @@ theorem dyadic_summable (R C : ℝ) (hR : 0<R) :
 -- Low momenta contribute a finite integral. No pointwise smoothness at
 -- k=0 and no choice of a distinguished zero-mode eigenline are required.
 theorem low_integral {M : ℝ → ℝ} {T τ : ℝ} (G : GeneralCertificate M T τ)
-    (R : ℝ) (hR : 0<R) (s : ℕ) :
+    (R : ℝ) (_hR : 0<R) (s : ℕ) :
     (∫⁻ x in Metric.closedBall (0:V) R, ENNReal.ofReal (weightedError G s x))≠⊤ := by
   have hh : (∫⁻ x in Metric.closedBall (0:V) R, ENNReal.ofReal (weightedError G s x))≤
       ENNReal.ofReal ((1+R)^s)*(volume : Measure V) (Metric.closedBall 0 R) := by
@@ -9905,7 +9905,7 @@ local instance : BorelSpace FHTMResonance.Mat := ⟨rfl⟩
 
 -- Real weights follow from integer weights, without changing P or Q.
 theorem continuum_real_weights {M : ℝ → ℝ} {T τ : ℝ} (G : GeneralCertificate M T τ)
-    (hT : 0<T) (s : ℝ) (hs : 0≤ s) :
+    (hT : 0<T) (s : ℝ) (_hs : 0≤ s) :
     Integrable (fun x : V => (1+‖x‖)^s*‖selected G ‖x‖-reference G ‖x‖‖) volume := by
   obtain ⟨n,hn⟩ := exists_nat_gt s
   have hp : Measurable (selected G) := G.selection.measurable_choice
@@ -15233,7 +15233,7 @@ def torusField {M : ℝ → ℝ} {T τ : ℝ} (G : GeneralCertificate M T τ)
     (θ : FHTNTorusLattice.Shift) (l : ℝ) : ContractiveField FHTNTorusLattice.Mode Measure.count where
   value m := physicalProjection G (FHTNTorusSmooth.sampleVector θ l m)
   stronglyMeasurable := (measurable_of_countable _).aestronglyMeasurable
-  bound m := physicalProjection_bound G _
+  bound _m := physicalProjection_bound G _
 
 theorem continuum_projection {M : ℝ → ℝ} {T τ : ℝ} (G : GeneralCertificate M T τ)
     (f : H (volume : Measure FHTMContinuum.V)) :
@@ -15243,7 +15243,7 @@ theorem continuum_projection {M : ℝ → ℝ} {T τ : ℝ} (G : GeneralCertific
 theorem torus_projection {M : ℝ → ℝ} {T τ : ℝ} (G : GeneralCertificate M T τ)
     (θ : FHTNTorusLattice.Shift) (l : ℝ) (f : H (Measure.count : Measure FHTNTorusLattice.Mode)) :
     multiplier (torusField G θ l) (multiplier (torusField G θ l) f) = multiplier (torusField G θ l) f :=
-  multiplier_idempotent (torusField G θ l) (fun m => physicalProjection_idempotent G _) f
+  multiplier_idempotent (torusField G θ l) (fun _m => physicalProjection_idempotent G _) f
 
 
 theorem action_symmetric (A : Mat) (hA : star A = A) (v w : Spinor) :
@@ -15277,8 +15277,8 @@ theorem continuum_orthogonal {M : ℝ → ℝ} {T τ : ℝ} (G : GeneralCertific
 theorem torus_orthogonal {M : ℝ → ℝ} {T τ : ℝ} (G : GeneralCertificate M T τ)
     (θ : FHTNTorusLattice.Shift) (l : ℝ) (f g : H (Measure.count : Measure FHTNTorusLattice.Mode)) :
     inner ℂ (multiplier (torusField G θ l) f) (g - multiplier (torusField G θ l) g) = 0 :=
-  multiplier_orthogonal (torusField G θ l) (fun m => physicalProjection_idempotent G _)
-    (fun m => physicalProjection_hermitian G _) f g
+  multiplier_orthogonal (torusField G θ l) (fun _m => physicalProjection_idempotent G _)
+    (fun _m => physicalProjection_hermitian G _) f g
 
 end FHTN2Hilbert
 
@@ -20679,8 +20679,8 @@ variable (hi : ∀ f, P (P f) = P f) (hs : ∀ f g, inner ℂ (P f) g = inner �
 -- the entire auxiliary occupation space (the coordinate padding is harmless).
 def orbitMap : A B hi hs →ₗ[ℂ] Fock where
   toFun a := a.1 vacuum
-  map_add' a b := rfl
-  map_smul' c a := rfl
+  map_add' _a _b := rfl
+  map_smul' _c _a := rfl
 
 def cyclicSpace : Submodule ℂ Fock := (LinearMap.range (orbitMap B hi hs)).topologicalClosure
 
@@ -20905,7 +20905,7 @@ theorem regular_congr (a b : X → F) (ha : MemLp a ⊤ μ) (hb : MemLp b ⊤ μ
 -- The integral is absolutely convergent even for a merely measurable density.
 omit [CompleteSpace F] in
 theorem bounded_integrable [SecondCountableTopology X] (a : X → F)
-    (ha : AEStronglyMeasurable a μ) (C : ℝ) (hC : 0 ≤ C)
+    (ha : AEStronglyMeasurable a μ) (C : ℝ) (_hC : 0 ≤ C)
     (hb : ∀ x, ‖a x‖ ≤ C) (f : SchwartzMap X ℂ) :
     Integrable (fun x => f x • a x) μ := by
   have h : Integrable (fun x => C * ‖f x‖) μ := (f.integrable (μ := μ)).norm.const_mul C
@@ -22959,7 +22959,7 @@ theorem spatial_pair_right (A : Domain → Matrix4) (hA : Measurable A)
 #print axioms FHTN8Dirac.spatial_pair_right
 
 -- Uniform-in-position bounds for each fixed momentum; no UV cutoff.
-theorem generator_bound (B : ℝ) (hB : 0 ≤ B) (hb : ∀ t, |M t| ≤ B) (k : Momentum) (t : ℝ) :
+theorem generator_bound (B : ℝ) (_hB : 0 ≤ B) (hb : ∀ t, |M t| ≤ B) (k : Momentum) (t : ℝ) :
     ‖leftGenerator G t k‖ ≤ ‖FHTNDirac.alpha (pc 0 k) (pc 1 k) (pc 2 k)‖ + B * ‖FHTNDirac.beta‖ := by
   unfold leftGenerator FHTN4WeakTime.gen FHTNState.generator
   rw [norm_smul, norm_neg, Complex.norm_I, one_mul]
@@ -25953,7 +25953,7 @@ theorem period_deck (θ : Shift) (l : ℝ) (f : TestSpace) (p : PSpace) (a : Dec
       simp only [periodTerm,shift_add,add_assoc]
     _ = _ := (Equiv.addLeft a).tsum_eq _
 
-theorem period_section_finite (θ : Shift) (l : ℝ) (hl : 0 < l) (f : TestSpace)
+theorem period_section_finite (_θ : Shift) (l : ℝ) (hl : 0 < l) (f : TestSpace)
     (hf : HasCompactSupport (f : PSpace → ℂ)) :
     ∃ S : Finset Deck, ∀ x : QPair, ∀ n : Deck, n ∉ S →
       f (sectionPoint l x + shiftVector l n) = 0 := by
@@ -26567,7 +26567,7 @@ theorem leibniz_weight_bound (θ : Shift) (l R : ℝ) (k n : ℕ) :
   exact hh.trans (le_max_left _ _)
 
 theorem lift_pointwise_jet_bound (θ : Shift) (l : ℝ) (hl : 0 < l) (R : ℝ)
-    (g : Geo l) (k n : ℕ) (M : ℝ) (hM : 0 ≤ M) (hj : JetBound l R n g M)
+    (g : Geo l) (k n : ℕ) (M : ℝ) (_hM : 0 ≤ M) (hj : JetBound l R n g M)
     (p : PSpace) (hp : p ∈ stageBox l R) :
     ‖p‖^k * ‖iteratedFDeriv ℝ n ((liftLM θ l hl g : TestSpace) : PSpace → ℂ) p‖ ≤
       leibnizWeight θ l k n p * M := by
@@ -28406,7 +28406,7 @@ theorem bounded_gen_continuous (hM : Continuous M) (k : Momentum) : Continuous (
   have hb : Continuous (fun t : ℝ => (M t : ℂ) • FHTNDirac.beta) := hc.smul continuous_const
   exact (continuous_const : Continuous (fun _ : ℝ => -Complex.I)).smul (continuous_const.add hb)
 
-theorem bounded_generator_bound (B : ℝ) (hB : 0 ≤ B) (hb : ∀ t, |M t| ≤ B) (k : Momentum) (t : ℝ) :
+theorem bounded_generator_bound (B : ℝ) (_hB : 0 ≤ B) (hb : ∀ t, |M t| ≤ B) (k : Momentum) (t : ℝ) :
     ‖boundedGen M t k‖ ≤ ‖FHTNDirac.alpha (pc 0 k) (pc 1 k) (pc 2 k)‖ + B * ‖FHTNDirac.beta‖ := by
   unfold boundedGen FHTNState.generator
   rw [norm_smul, norm_neg, Complex.norm_I, one_mul]
@@ -31744,7 +31744,7 @@ theorem center_sample (θ : Shift) (l : ℝ) (k : K) (n : ℕ) (m : Mode) :
 theorem center_error_norm (θ : Shift) (l : ℝ) (hl : 0<l) (k : K) (n : ℕ) :
     ‖centerError θ l k n‖≤2*mesh l := round_error_norm θ l hl _
 
-theorem moving_increment_limit (k : K) (hk : k≠0) (v : ℕ → K) (B : ℝ) (hB : 0≤B)
+theorem moving_increment_limit (k : K) (hk : k≠0) (v : ℕ → K) (B : ℝ) (_hB : 0≤B)
     (hv : ∀ n, ‖v n‖≤B) :
     Tendsto (fun n => normIncrement k (rayScale n) (v n)-energyLinear k (v n)) atTop (𝓝 0) := by
   have hi := (tendsto_inv_atTop_zero : Tendsto (fun r : ℝ => r⁻¹) atTop (𝓝 0)).comp ray_scale_atTop
@@ -33985,7 +33985,7 @@ def gridSum (s : G → X) (φ : X → ℝ) (h : ℝ) (A : ℝ × X → ℂ) : �
 
 omit [AddCommGroup G] in
 theorem norm_summable_mul_bounded (f g : G → ℂ) (hf : Summable (fun m => ‖f m‖))
-    (B : ℝ) (hB : 0 ≤ B) (hg : ∀ m, ‖g m‖ ≤ B) : Summable (fun m => ‖f m*g m‖) := by
+    (B : ℝ) (_hB : 0 ≤ B) (hg : ∀ m, ‖g m‖ ≤ B) : Summable (fun m => ‖f m*g m‖) := by
   apply (hf.mul_right B).of_nonneg_of_le (fun m => norm_nonneg _)
   intro m
   exact (norm_mul _ _).le.trans (mul_le_mul_of_nonneg_left (hg m) (norm_nonneg _))
@@ -36715,7 +36715,7 @@ theorem coordinate_compensation_good (e : P ≃L[ℝ] C) (n : ℕ) (W : Tempered
     exact good_sub _ _ h (good_laplace _ _ h)
 
 theorem continuum_position_good (e : P ≃L[ℝ] C) (A : FHTN3JointMomentum.Domain → M4) (hA : Measurable A)
-    (B : ℝ) (hB : 0≤B) (hb : ∀ z, ‖A z‖≤B) (i j : FHTNKernel.S) :
+    (B : ℝ) (_hB : 0≤B) (hb : ∀ z, ‖A z‖≤B) (i j : FHTNKernel.S) :
     Good (coordinateEntry e (FHTN4Position.position A hA B hb) i j) := by
   let W : TemperedDistribution P M4 := FHTN4Position.regularized A hA B hb
   let V : TemperedDistribution P M4 := W.comp (FHTN4Position.compensate FHTN4Position.power)
@@ -36733,7 +36733,7 @@ open FHTLCompletion FHTLSeries FHTNTorusLattice FHTNTorusSmooth FHTNTorusFourier
 
 theorem torus_position_good (θ : Shift) (hθ : ∀ i, |θ i|≤1) (l : ℝ) (hl : 0<l)
     (e : P ≃L[ℝ] C) (A : FHTN3JointMomentum.Domain → M4) (hA : Measurable A)
-    (B : ℝ) (hB : 0≤B) (hb : ∀ z, ‖A z‖≤B) (i j : FHTNKernel.S) :
+    (B : ℝ) (_hB : 0≤B) (hb : ∀ z, ‖A z‖≤B) (i j : FHTNKernel.S) :
     Good (coordinateEntry e (FHTN11.distribution θ hθ l hl A hA B hb) i j) := by
   let W : TemperedDistribution P M4 := FHTN3Distribution.regular volume _ (FHTN11.kernel_mem θ hθ l hl A hA B hb)
   let V : TemperedDistribution P M4 := W.comp (FHTN4Position.compensate 3)
@@ -37184,7 +37184,7 @@ theorem coordinate_compensation_order (e : P ≃L[ℝ] C) (n m : ℕ) (W : Tempe
     rw [coordinate_entry_sub,coordinate_laplace]
     exact order_sub _ _ _ (order_mono m (m+2) _ (by omega) h) (order_laplace m _ _ h)
 theorem continuum_position_order (e : P ≃L[ℝ] C) (A : FHTN3JointMomentum.Domain → M4) (hA : Measurable A)
-    (B : ℝ) (hB : 0≤B) (hb : ∀ z, ‖A z‖≤B) (i j : FHTNKernel.S) :
+    (B : ℝ) (_hB : 0≤B) (hb : ∀ z, ‖A z‖≤B) (i j : FHTNKernel.S) :
     UniformOrder (2*FHTN4Position.power) (coordinateEntry e (FHTN4Position.position A hA B hb) i j) := by
   let W : TemperedDistribution P M4 := FHTN4Position.regularized A hA B hb
   let V : TemperedDistribution P M4 := W.comp (FHTN4Position.compensate FHTN4Position.power)
@@ -37203,7 +37203,7 @@ open FHTLCompletion FHTLSeries FHTNTorusLattice FHTNTorusSmooth FHTNTorusFourier
 
 theorem torus_position_order (θ : Shift) (hθ : ∀ i, |θ i|≤1) (l : ℝ) (hl : 0<l)
     (e : P ≃L[ℝ] C) (A : FHTN3JointMomentum.Domain → M4) (hA : Measurable A)
-    (B : ℝ) (hB : 0≤B) (hb : ∀ z, ‖A z‖≤B) (i j : FHTNKernel.S) :
+    (B : ℝ) (_hB : 0≤B) (hb : ∀ z, ‖A z‖≤B) (i j : FHTNKernel.S) :
     UniformOrder 6 (coordinateEntry e (FHTN11.distribution θ hθ l hl A hA B hb) i j) := by
   let W : TemperedDistribution P M4 := FHTN3Distribution.regular volume _ (FHTN11.kernel_mem θ hθ l hl A hA B hb)
   let V : TemperedDistribution P M4 := W.comp (FHTN4Position.compensate 3)
@@ -39547,7 +39547,7 @@ theorem continuum_high_wrong_rapid_exact_symbol (M : ℝ → ℝ) (hM : FHTLSeri
 -- A useful residual estimate: frequency powers can be absorbed either
 -- by spatial integration by parts or by an arbitrarily high radial
 -- error estimate. The constant is independent of q and k.
-theorem remainder_power_split (x y z a B D : ℝ) (hx : 0≤x) (hy : 0≤y) (hz : 0≤z)
+theorem remainder_power_split (x y z a B D : ℝ) (hx : 0≤x) (_hy : 0≤y) (hz : 0≤z)
     (ha : 0≤a) (hB : 0≤B) (hD : 0≤D) (hxyz : x≤y+z)
     (m N : ℕ) (h1 : y^m*a≤B*((1+z)⁻¹)^N)
     (h2 : z^m*a≤D*((1+z)⁻¹)^N) :
@@ -39650,7 +39650,7 @@ theorem mode_amp_integral (A : Dom → M4) (hA : Measurable A) (B : ℝ) (hB : 0
 -- Local value bound: the covariance need not have small derivatives.
 theorem mode_amp_local_bound (A : Dom → M4) (hA : Measurable A) (B : ℝ) (hB : 0≤B)
     (hb : ∀ z, ‖A z‖≤B) (e : P ≃L[ℝ] C) (χ : Cutoff C)
-    (i j : FHTNKernel.S) (q : C) (k : K) (w : ℝ) (hw : 0≤w)
+    (i j : FHTNKernel.S) (q : C) (k : K) (w : ℝ) (_hw : 0≤w)
     (hlocal : ∀ p : P, e p ∈ tsupport χ.value → ‖A ((p.1.1,p.2.1),k) i j‖≤w) :
     ‖modeAmp A e χ i j q k‖≤cutoffL1 e χ*w := by
   let f := pullTest e (localizedTest χ q)
@@ -49558,12 +49558,12 @@ def boundaryNeg (R : ℝ) (f : ℝ→ℝ) : ℂ := (pv R f:ℂ)+((delta f*Real.p
 
 def pairing (e R : ℝ) (f : ℝ→ℝ) : ℂ := ∫ x, pole e x*(f x:ℂ) ∂localMeasure R
 
-theorem pv_add (R : ℝ) (hR : 0<R) (f g : ℝ→ℝ) (hf : SmoothR f) (hg : SmoothR g) : pv R (fun x=>f x+g x)=pv R f+pv R g := by
+theorem pv_add (R : ℝ) (_hR : 0<R) (f g : ℝ→ℝ) (hf : SmoothR f) (hg : SmoothR g) : pv R (fun x=>f x+g x)=pv R f+pv R g := by
   unfold pv
   rw [smooth_quotient_add f g hf hg]
   exact intervalIntegral.integral_add ((smooth_quotient f hf).continuous.intervalIntegrable _ _) ((smooth_quotient g hg).continuous.intervalIntegrable _ _)
 
-theorem pv_sub (R : ℝ) (hR : 0<R) (f g : ℝ→ℝ) (hf : SmoothR f) (hg : SmoothR g) : pv R (fun x=>f x-g x)=pv R f-pv R g := by
+theorem pv_sub (R : ℝ) (_hR : 0<R) (f g : ℝ→ℝ) (hf : SmoothR f) (hg : SmoothR g) : pv R (fun x=>f x-g x)=pv R f-pv R g := by
   unfold pv
   rw [smooth_quotient_sub f g hf hg]
   exact intervalIntegral.integral_sub ((smooth_quotient f hf).continuous.intervalIntegrable _ _) ((smooth_quotient g hg).continuous.intervalIntegrable _ _)
@@ -49961,7 +49961,7 @@ theorem null_odd_scale (e u v : ℝ) (hv : v≠0) (he : e≠0) :
   rw [null_sigma,show u*v/2=(v/2)*u by ring]
   exact odd_scale _ _ _ (div_ne_zero hv (by norm_num)) he
 
-theorem radial_vertex_bound (u v δ : ℝ) (hδ : 0≤δ) (hu : |u|≤δ) (hv : |v|≤δ) :
+theorem radial_vertex_bound (u v δ : ℝ) (_hδ : 0≤δ) (hu : |u|≤δ) (hv : |v|≤δ) :
     (nullR u v)^2/2≤δ^2/2 := by
   have h1 := abs_le.mp hu
   have h2 := abs_le.mp hv
@@ -68862,8 +68862,7 @@ theorem generator_unit_sq (k m : ℝ) (h : k ^ 2 + m ^ 2 = 1) :
   apply Matrix.ext
   intro i j
   fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
-    simp [FHTDiracFlow.generator, FHTProjector.mono, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.one_apply] <;> nlinarith [h]
+    simp [FHTDiracFlow.generator, FHTProjector.mono, Matrix.mul_apply, Fin.sum_univ_two] <;> nlinarith [h]
 
 theorem generator_unit_unitary (k m : ℝ) (h : k ^ 2 + m ^ 2 = 1) :
     star (FHTDiracFlow.generator k m) * FHTDiracFlow.generator k m = 1 := by
@@ -69070,8 +69069,7 @@ theorem sandwich_identity (A X : Mat) :
   apply Matrix.ext
   intro i j
   fin_cases i <;> fin_cases j <;>
-    simp [tr2, det2, Matrix.mul_apply, Fin.sum_univ_two, Matrix.sub_apply, Matrix.smul_apply,
-      Matrix.one_apply] <;> ring
+    simp [tr2, det2, Matrix.mul_apply, Fin.sum_univ_two, Matrix.sub_apply, Matrix.smul_apply] <;> ring
 
 theorem det_projection (P : Mat) (hi : P * P = P) (ht : P 0 0 + P 1 1 = 1) : det2 P = 0 := by
   have h00 := congrFun (congrFun hi 0) 0
@@ -70204,7 +70202,7 @@ theorem sigma3_sq : sigma3 * sigma3 = 1 := by
   apply Matrix.ext
   intro i j
   fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
-    simp [sigma3, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
+    simp [sigma3, Matrix.mul_apply, Fin.sum_univ_two]
 
 set_option linter.unusedSimpArgs true in
 theorem sigma3_star : star sigma3 = sigma3 := by
@@ -82143,13 +82141,12 @@ theorem lax_entries (k m : ℝ) (a b : ℂ) :
   simp only [Matrix.sub_apply, mat_mul_entry, g00, g01, g10, g11, s00, s01, s10, s11,
     star_eq_conj]
   refine ⟨?_, ?_, ?_⟩
-  · simp only [Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im, Complex.mul_re,
-      Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.conj_re, Complex.conj_im]
+  · simp only [Complex.sub_im, Complex.add_im,
+      Complex.mul_im, Complex.conj_re, Complex.conj_im]
     ring
-  · simp only [Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im, Complex.mul_re,
-      Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.conj_re, Complex.conj_im]
+  · simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.conj_re, Complex.conj_im]
     ring
-  · simp only [Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im, Complex.mul_re,
+  · simp only [Complex.sub_im, Complex.add_im,
       Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.conj_re, Complex.conj_im]
     ring
 
@@ -82173,13 +82170,11 @@ theorem commutator_entries (a b : ℂ) (x y z : ℝ) :
   simp only [Matrix.sub_apply, mat_mul_entry, p00, p01, p10, p11, s00, s01, s10, s11,
     star_eq_conj]
   refine ⟨?_, ?_, ?_⟩
-  · simp only [Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im, Complex.mul_re,
-      Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.conj_re, Complex.conj_im]
+  · simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.neg_re, Complex.neg_im, Complex.conj_re, Complex.conj_im]
     ring
-  · simp only [Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im, Complex.mul_re,
-      Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.conj_re, Complex.conj_im]
+  · simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.conj_re, Complex.conj_im]
     ring
-  · simp only [Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im, Complex.mul_re,
+  · simp only [Complex.sub_im, Complex.add_im,
       Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.conj_re, Complex.conj_im]
     ring
 
@@ -83742,7 +83737,7 @@ theorem discC_real (hMc : Continuous M) {Mb : ℝ} (hMb : ∀ s, |M s| ≤ Mb) {
   have hU := U_eq_flow hMc hMb F k T
   obtain ⟨h11, _⟩ := FHTN64GapFlip.flow_suForm F k
   simp only [discC, hU, h11, FHTN93HochstadtAxis.disc]
-  apply Complex.ext <;> simp <;> ring
+  apply Complex.ext <;> simp
 
 /-- On the real line the entire axis is the N93 axis at base time 0. -/
 theorem axis_real (hMc : Continuous M) {Mb : ℝ} (hMb : ∀ s, |M s| ≤ Mb) {T : ℝ}
@@ -83754,11 +83749,11 @@ theorem axis_real (hMc : Continuous M) {Mb : ℝ} (hMb : ∀ s, |M s| ≤ Mb) {T
   obtain ⟨h11, h10⟩ := FHTN64GapFlip.flow_suForm F k
   refine ⟨?_, ?_, ?_⟩
   · simp only [axP, hU, h10, FHTN93HochstadtAxis.ax, FHTN93HochstadtAxis.W_zero]
-    apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im] <;> ring
+    apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im] ; ring
   · simp only [axQ, hU, h10, FHTN93HochstadtAxis.ay, FHTN93HochstadtAxis.W_zero]
-    apply Complex.ext <;> simp <;> ring
+    apply Complex.ext <;> simp ; ring
   · simp only [axR, hU, h11, FHTN93HochstadtAxis.az, FHTN93HochstadtAxis.W_zero]
-    apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im] <;> ring
+    apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im] ; ring
 
 end Entries
 
@@ -98299,7 +98294,7 @@ theorem anticommutator (A X : Mat) :
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [FHTN53Cesaro.tr2, Matrix.mul_apply, Fin.sum_univ_two, Matrix.sub_apply,
-      Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply] <;> ring
+      Matrix.add_apply, Matrix.smul_apply] <;> ring
 
 /-- The squared distance of two rank-one projectors is the scalar `1 - tr(PQ)`. -/
 theorem projector_difference_sq (P Q : Mat) (hP : P * P = P) (hQ : Q * Q = Q)
@@ -98612,7 +98607,6 @@ theorem linear_solution {D : Set ℂ} (hD : Convex ℝ D) (ho : IsOpen D) {z0 : 
         (fun n w hw => (hs n).2 w hw)
         (fun n w hw => (hC w hw (Y n w)).trans (mul_le_mul_of_nonneg_left (hb2 n w hw) hC0))
         hz0 (by
-          change Summable fun n => Y (n + 1) z0
           rw [hfun]
           exact summable_zero) hzD
     have h2 : ∑' n, T z (Y n z) = T z (y0 + ∑' n, Y (n + 1) z) := by
@@ -100476,8 +100470,6 @@ theorem state_rapid_decay {ep C : ℝ} (hep : 0 < ep) (N : ℕ) :
   have t3 := t2.const_mul (C / (2 * ep) ^ N)
   rw [mul_zero] at t3
   refine t3.congr fun k => ?_
-  change C / (2 * ep) ^ N * ((2 * ep * k) ^ N * Real.exp (-(2 * ep * k)))
-    = k ^ N * (C * Real.exp (-(2 * ep * k)))
   have h1 : (2 * ep) ^ N ≠ 0 := pow_ne_zero N (mul_pos two_pos hep).ne'
   have h2 : C / (2 * ep) ^ N * (2 * ep) ^ N = C := div_mul_cancel₀ _ h1
   rw [mul_pow (2 * ep) k N]
@@ -101535,10 +101527,8 @@ theorem clock_passage (C : Clock g τ d) (m : ℝ) :
     have h1 := hf z hzO hne
     rw [Complex.ofReal_neg, Complex.ofReal_mul, ← hgr]
     exact h1
-  · change m * scale τ d (z + (((τ Real.pi).re : ℝ) : ℂ)) = m * scale τ d z
-    rw [← clock_real C Real.pi, scale_period C]
-  · change m * scale τ d (conj z) = conj (m * scale τ d z)
-    rw [scale_conj C, map_mul, Complex.conj_ofReal]
+  · rw [← clock_real C Real.pi, scale_period C]
+  · rw [scale_conj C, map_mul, Complex.conj_ofReal]
 
 end ClockSection
 
@@ -102147,7 +102137,6 @@ theorem longitudinalC (ho : IsOpen D) (hD : Convex ℝ D) (hM : DifferentiableOn
   have h0 : ∀ᶠ t : ℝ in 𝓝 e0,
       (fun z => deriv (kz M n) z - 2 * M z * ky M n z) ((fun s : ℝ => (s : ℂ)) t) = 0 := by
     filter_upwards [dz, hy, hg] with t h1 h2 h3
-    change deriv (kz M n) t - 2 * M t * ky M n t = 0
     rw [h1, h2, h3]
     have h4 := FHTLSeries.longitudinal L hL n t
     have h5 : ((deriv (FHTLSeries.cz L n) t - 2 * L t * FHTLSeries.cy L n t : ℝ) : ℂ) = 0 := by
@@ -102250,10 +102239,8 @@ theorem axis_deriv (ho : IsOpen D) (hM : DifferentiableOn ℂ M D)
   · have t : ser z (fun i => deriv (kx M i) w) (n+1) + 2 * k * ser z (fun i => ky M i w) (n+1)
         = z ^ n * deriv (kx M n) w := by
       refine ser_tail hk (fun i => deriv (kx M i) w) (fun i => ky M i w) ?_ (fun i => ?_) n
-      · change ky M 0 w = 0
-        rw [iy]
-      · change deriv (kx M i) w + 2 * ky M (i+1) w = 0
-        rw [(recurrenceC M i w).2.1]
+      · rw [iy]
+      · rw [(recurrenceC M i w).2.1]
         ring
     unfold SY ra
     linear_combination t
@@ -102262,10 +102249,8 @@ theorem axis_deriv (ho : IsOpen D) (hM : DifferentiableOn ℂ M D)
         = z ^ n * (deriv (ky M n) w + 2 * M w * kz M n w) := by
       refine ser_tail hk (fun i => deriv (ky M i) w + 2 * M w * kz M i w)
         (fun i => -kx M i w) ?_ (fun i => ?_) n
-      · change -kx M 0 w = 0
-        rw [ix, neg_zero]
-      · change deriv (ky M i) w + 2 * M w * kz M i w + 2 * -kx M (i+1) w = 0
-        rw [(recurrenceC M i w).1]
+      · rw [ix, neg_zero]
+      · rw [(recurrenceC M i w).1]
         ring
     have e1 : ser z (fun i => deriv (ky M i) w + 2 * M w * kz M i w) (n+1)
         = ser z (fun i => deriv (ky M i) w) (n+1)
@@ -102701,36 +102686,36 @@ theorem projector_line {x y z c : ℝ} (hc : 0 < c) (hz : 0 < z + c)
     linear_combination (q / 2) * i1 - (i * s) * q1
   rw [div_eq_mul_inv x c, div_eq_mul_inv y c, div_eq_mul_inv z c, ← hq]
   have p00 : FHTProjector.proj (x * q) (y * q) (z * q) 0 0 = ⟨(1 + z * q) / 2, 0⟩ := by
-    first | rfl | simp [FHTProjector.proj]
+    rfl
   have p01 : FHTProjector.proj (x * q) (y * q) (z * q) 0 1 = ⟨x * q / 2, -(y * q) / 2⟩ := by
-    first | rfl | simp [FHTProjector.proj]
+    rfl
   have p10 : FHTProjector.proj (x * q) (y * q) (z * q) 1 0 = ⟨x * q / 2, y * q / 2⟩ := by
-    first | rfl | simp [FHTProjector.proj]
+    rfl
   have p11 : FHTProjector.proj (x * q) (y * q) (z * q) 1 1 = ⟨(1 - z * q) / 2, 0⟩ := by
-    first | rfl | simp [FHTProjector.proj]
+    rfl
   refine mat_ext2 ?_ ?_ ?_ ?_
   · rw [p00, a0]
     apply Complex.ext
-    · simp only [Complex.re_ofReal_mul, Complex.mul_re, Complex.conj_re, Complex.conj_im,
+    · simp only [Complex.mul_re, Complex.conj_re, Complex.conj_im,
         Complex.ofReal_re, Complex.ofReal_im]
       linear_combination (-s) * his - (q / 2) * hs - (1 / 2 : ℝ) * q1
-    · simp only [Complex.im_ofReal_mul, Complex.mul_im, Complex.conj_re, Complex.conj_im,
+    · simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im,
         Complex.ofReal_re, Complex.ofReal_im]
       ring
   · rw [p01, a1]
     apply Complex.ext
-    · simp only [Complex.re_ofReal_mul, Complex.mul_re, Complex.conj_re, Complex.conj_im,
+    · simp only [Complex.mul_re, Complex.conj_re, Complex.conj_im,
         Complex.ofReal_re, Complex.ofReal_im, wr, wi]
       linear_combination (-x) * his
-    · simp only [Complex.im_ofReal_mul, Complex.mul_im, Complex.conj_re, Complex.conj_im,
+    · simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im,
         Complex.ofReal_re, Complex.ofReal_im, wr, wi]
       linear_combination y * his
   · rw [p10, a2]
     apply Complex.ext
-    · simp only [Complex.re_ofReal_mul, Complex.mul_re, Complex.conj_re, Complex.conj_im,
+    · simp only [Complex.mul_re, Complex.conj_re, Complex.conj_im,
         Complex.ofReal_re, Complex.ofReal_im, wr, wi]
       linear_combination (-x) * his
-    · simp only [Complex.im_ofReal_mul, Complex.mul_im, Complex.conj_re, Complex.conj_im,
+    · simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im,
         Complex.ofReal_re, Complex.ofReal_im, wr, wi]
       linear_combination (-y) * his
   · rw [p11, a3]
@@ -104715,12 +104700,10 @@ theorem twist_of_sol {k : ℝ} {m : ℝ → ℂ} {v : ℂ} {x y : ℝ → ℂ} (
   · have h1 : HasDerivAt (fun s : ℝ => Complex.exp (Complex.I * k * v * (s : ℂ)) * x s) _ t :=
       (phase_deriv k v t).fun_mul (h.dx t ht)
     refine h1.congr_deriv ?_
-    beta_reduce
     ring
   · have h1 : HasDerivAt (fun s : ℝ => Complex.exp (Complex.I * k * v * (s : ℂ)) * y s) _ t :=
       (phase_deriv k v t).fun_mul (h.dy t ht)
     refine h1.congr_deriv ?_
-    beta_reduce
     ring
 
 variable {k : ℝ} {m m1 : ℝ → ℂ} {v : ℂ} {P Q : ℝ → ℂ}
@@ -104737,8 +104720,7 @@ theorem twist_energy (h : Twist k m v P Q) {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1) 
   generalize m t = c
   have e2 : (2 : ℂ).re = 2 := rfl
   have e3 : (2 : ℂ).im = 0 := rfl
-  simp only [Complex.normSq_apply, Complex.mul_re, Complex.mul_im, Complex.add_re,
-    Complex.add_im, Complex.sub_re, Complex.sub_im, Complex.neg_re, Complex.neg_im,
+  simp only [Complex.normSq_apply, Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im, Complex.neg_re, Complex.neg_im,
     Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, e2, e3]
   ring
 
@@ -105870,7 +105852,6 @@ theorem seg_adiabatic (Q : Room M h O B tau ep p rho Hb R d) {c : ℂ} (hc : ‖
       (smul_eq_mul _ _))
     (fun t ht => ((side_mass Q hc hd (hmem t ht)).2.2.2).trans (by linarith))
     (by
-      beta_reduce
       rw [z0, one_mul, one_mul, u0, w0]
       exact hN)
   beta_reduce at key
@@ -107970,13 +107951,9 @@ theorem dust_gate (K : Clock g τ d) (hg : ∀ z, g (-z) = g z) (r1 r2 m : ℝ) 
     rw [Complex.ofReal_neg, Complex.ofReal_mul, ← hgr, Complex.ofReal_mul, Complex.ofReal_div,
       Complex.ofReal_sub, Complex.ofReal_ofNat]
     exact h1
-  · change m * pull τ d (ratT r1 r2) (conj z) = conj (m * pull τ d (ratT r1 r2) z)
-    rw [pull_conj K (rat_conj r1 r2), map_mul, Complex.conj_ofReal]
-  · change m * pull τ d (ratT r1 r2) (-z) = m * pull τ d (ratT r1 r2) z
-    rw [pull_even K hg (rat_even r1 r2)]
-  · change m * pull τ d (ratT r1 r2) (z + ((2 * (τ ((Real.pi / 2 : ℝ) : ℂ)).re : ℝ) : ℂ))
-      = m * pull τ d (ratT r1 r2) z
-    rw [← clock_double K hg, pull_period K (rat_period r1 r2)]
+  · rw [pull_conj K (rat_conj r1 r2), map_mul, Complex.conj_ofReal]
+  · rw [pull_even K hg (rat_even r1 r2)]
+  · rw [← clock_double K hg, pull_period K (rat_period r1 r2)]
 
 end Gate
 
@@ -108916,13 +108893,13 @@ theorem ch2 (U : Mat) (a b : ℂ) (hs : a + b = U 0 0 + U 1 1)
   have s10 : ∀ c : ℂ, (U - c • (1 : Mat)) 1 0 = U 1 0 := fun c => by simp
   have s11 : ∀ c : ℂ, (U - c • (1 : Mat)) 1 1 = U 1 1 - c := fun c => by simp
   apply mat_ext4
-  · simp only [mul00, s00, s01, s10, s11, Matrix.zero_apply]
+  · simp only [mul00, s00, s01, s10, Matrix.zero_apply]
     linear_combination (-(U 0 0)) * hs + hp
-  · simp only [mul01, s00, s01, s10, s11, Matrix.zero_apply]
+  · simp only [mul01, s00, s01, s11, Matrix.zero_apply]
     linear_combination (-(U 0 1)) * hs
-  · simp only [mul10, s00, s01, s10, s11, Matrix.zero_apply]
+  · simp only [mul10, s00, s10, s11, Matrix.zero_apply]
     linear_combination (-(U 1 0)) * hs
-  · simp only [mul11, s00, s01, s10, s11, Matrix.zero_apply]
+  · simp only [mul11, s01, s10, s11, Matrix.zero_apply]
     linear_combination (-(U 1 1)) * hs + hp
 
 /-- Approximate eigenvector: `(U - a)v` (the part of `v` along the `b`-line, times `b - a`) is
@@ -109811,7 +109788,7 @@ theorem floqProj_entries (U : Mat) (l l' : ℂ) :
     floqProj U l l' 0 0 = (l - l')⁻¹ * (U 0 0 - l') ∧ floqProj U l l' 0 1 = (l - l')⁻¹ * U 0 1 ∧
       floqProj U l l' 1 0 = (l - l')⁻¹ * U 1 0 ∧
       floqProj U l l' 1 1 = (l - l')⁻¹ * (U 1 1 - l') := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [floqProj, Matrix.one_apply]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [floqProj]
 
 /-- For unitary `U` with `det U = 1` and multipliers `l, l' = l̄`, `l ≠ l'`, the matrix `P` is the
 orthogonal rank-one projector onto the eigenline of `l`. -/
@@ -110274,10 +110251,10 @@ theorem scalar_of_pair (U : Mat) (hu : star U * U = 1)
     rw [hv1]
     simp [vecF, eA, eL]
   -- the residual
-  have u00 : (U - l • 1) 0 0 = U 0 0 - l := by simp [Matrix.one_apply]
-  have u01 : (U - l • 1) 0 1 = U 0 1 := by simp [Matrix.one_apply]
-  have u10 : (U - l • 1) 1 0 = U 1 0 := by simp [Matrix.one_apply]
-  have u11 : (U - l • 1) 1 1 = U 1 1 - l := by simp [Matrix.one_apply]
+  have u00 : (U - l • 1) 0 0 = U 0 0 - l := by simp []
+  have u01 : (U - l • 1) 0 1 = U 0 1 := by simp []
+  have u10 : (U - l • 1) 1 0 = U 1 0 := by simp []
+  have u11 : (U - l • 1) 1 1 = U 1 1 - l := by simp []
   obtain ⟨x0, hx0d⟩ : ∃ x : ℂ, x = ((U - l • 1) * vecF k m m1 m2 m3) 0 0 := ⟨_, rfl⟩
   obtain ⟨x1, hx1d⟩ : ∃ x : ℂ, x = ((U - l • 1) * vecF k m m1 m2 m3) 1 0 := ⟨_, rfl⟩
   have hx0 : x0 = (U 0 0 - l) * v0 + U 0 1 * v1 := by rw [hx0d, mul00, u00, u01, f00, f10]
@@ -110877,7 +110854,7 @@ theorem remainder_lip (U U' E E' : ℝ → Mat) {t u ε e : ℝ} (ht : 0 ≤ t)
     (hi : IntervalIntegrable (fun s => star (U s) * E s) MeasureTheory.volume 0 t)
     (hi' : IntervalIntegrable (fun s => star (U' s) * E' s) MeasureTheory.volume 0 t)
     (hUd : ∀ s ∈ Set.Icc 0 t, ‖U' s - U s‖ ≤ u) (hE : ∀ s ∈ Set.Icc 0 t, ‖E' s‖ ≤ ε)
-    (hEd : ∀ s ∈ Set.Icc 0 t, ‖E' s - E s‖ ≤ e) (hu0 : 0 ≤ u) (hε : 0 ≤ ε) :
+    (hEd : ∀ s ∈ Set.Icc 0 t, ‖E' s - E s‖ ≤ e) (hu0 : 0 ≤ u) (_hε : 0 ≤ ε) :
     ‖U' t * (∫ s in (0 : ℝ)..t, star (U' s) * E' s) -
         U t * ∫ s in (0 : ℝ)..t, star (U s) * E s‖ ≤ u * (ε * t) + (u * ε + e) * t := by
   have mem : ∀ s ∈ Ι (0 : ℝ) t, s ∈ Set.Icc 0 t := by
@@ -112399,7 +112376,7 @@ theorem gate_real (P : TwoGate M h O tau ep p rho) {t : ℝ}
     change (t : ℂ) - n • ((2 * tau : ℝ) : ℂ) = (s : ℂ)
     rw [hs, zsmul_eq_mul]
     push_cast
-    <;> ring
+    ; ring
   have g2 : AnalyticAt ℂ (M ∘ fun z : ℂ => z - n • ((2 * tau : ℝ) : ℂ)) (t : ℂ) :=
     AnalyticAt.comp_of_eq g hf e4
   have hper : Function.Periodic M ((2 * tau : ℝ) : ℂ) := P.per
@@ -112851,7 +112828,7 @@ theorem state_difference_smooth (F : FHTKClosure.FlowCertificate M T)
     (hr : RapidDefect θ l Δ) (i j : FHTNKernel.S) :
     ContDiff ℝ (⊤ : ENat) (fun x : X => ∑' m : Mode, spinMode F Δ θ l i j m x) :=
   FHTN136LocalHadamard.sampled_smooth_difference θ hθ l hl (fun m => ‖Δ m‖)
-    (spinMode F Δ θ l i j) (fun m => norm_nonneg _) hu hr
+    (spinMode F Δ θ l i j) (fun _m => norm_nonneg _) hu hr
     (fun m => spinMode_smooth F Δ θ l hl hM i j m)
     (fun k => spinMode_grows F Δ θ l hl hM hT hp i j k)
 
@@ -113068,6 +113045,17 @@ theorem density_bound (F : FHTKClosure.FlowCertificate N T) {Q : Momentum → FH
 
 end Density
 
+/-- Sampling a measurable density on the lattice of the torus. -/
+private theorem sampled_measurable (θ : Shift) (l : ℝ) (A : FHTN3JointMomentum.Domain → Matrix4)
+    (hA : Measurable A) :
+    Measurable fun z : PSpace × Mode => plainMode A z.1 (sampleVector θ l z.2) := by
+  have hs : Measurable (sampleVector θ l : Mode → Momentum) := measurable_from_top
+  have hS : Measurable fun z : PSpace × Mode =>
+      ((z.1, sampleVector θ l z.2) : PSpace × Momentum) :=
+    measurable_fst.prodMk (hs.comp measurable_snd)
+  have h := (plainMode_measurable A hA).comp hS
+  exact h
+
 section State
 variable {N : ℝ → ℝ} {T τ : ℝ} (G : GeneralCertificate N T τ)
 
@@ -113128,17 +113116,10 @@ noncomputable def deltaMode (p : PSpace) (m : Mode) : Matrix4 :=
 include hl in
 theorem deltaMode_measurable :
     Measurable (fun z : PSpace × Mode => deltaMode G θ l P z.1 z.2) := by
-  let A : FHTN3JointMomentum.Domain → Matrix4 :=
-    modeDensity G θ l P - FHTN3JointMomentum.referenceDensity G
-  have hA : Measurable A := by
-    apply Measurable.sub
-    · exact modeDensity_measurable G θ l hl P
-    · exact FHTN3JointMomentum.reference_measurable_joint G
-  have hs : Measurable (sampleVector θ l) := measurable_from_top
-  have hc : Measurable (fun z : PSpace × Mode => (z.1, sampleVector θ l z.2)) :=
-    measurable_fst.prodMk (hs.comp measurable_snd)
-  change Measurable (fun z : PSpace × Mode => plainMode A z.1 (sampleVector θ l z.2))
-  exact (plainMode_measurable A hA).comp hc
+  have ha : Measurable (modeDensity G θ l P - FHTN3JointMomentum.referenceDensity G) :=
+    (modeDensity_measurable G θ l hl P).sub (FHTN3JointMomentum.reference_measurable_joint G)
+  have h := sampled_measurable θ l _ ha
+  exact h
 
 include hl in
 theorem deltaMode_entry (p : PSpace) (m : Mode) (i j : FHTNKernel.S) :
@@ -113961,6 +113942,7 @@ noncomputable def fld (P : Cosmos ι) (a : ℝ) (V : ι → Fin 3 → ℝ) : ι 
   fun i j => (Real.sqrt (FF P a (trunc P V)))⁻¹ *
     (cut (P.pur i) (V i) * rot (P.mom i) (P.mass i) a (V i) j)
 
+omit [Fintype ι] in
 theorem trunc_ball {P : Cosmos ι} (hP : Good P) (V : ι → Fin 3 → ℝ) (i : ι) :
     sq3 (trunc P V i) ≤ 1 := cut_ball (hP.pur_nonneg i) (hP.pur_le i) (V i)
 
@@ -114521,7 +114503,6 @@ theorem phase_odd {E : ℝ → ℝ} {K l : ℝ} (hE : Expanding E K l) (hev : �
     rw [qs_even hev]
     ring
   have h3 := hu (fun r => -θ (-r)) (by
-    change -θ (-0) = 0
     rw [neg_zero, h0, neg_zero]) h1 t
   have h4 : -θ (-t) = θ t := hG.injective (h3.trans (hu θ h0 hd t).symm)
   linarith
@@ -114778,7 +114759,7 @@ theorem om_ge_k (k m a : ℝ) : |k| ≤ om k m a := by
   have h := mul_nonneg (sq_nonneg m) (sq_nonneg a)
   linarith
 
-theorem om_ge_m {m a : ℝ} (hm : 0 ≤ m) (ha : 0 < a) (k : ℝ) : m * a ≤ om k m a := by
+theorem om_ge_m {m a : ℝ} (_hm : 0 ≤ m) (_ha : 0 < a) (k : ℝ) : m * a ≤ om k m a := by
   refine (le_abs_self _).trans (Real.abs_le_sqrt ?_)
   rw [mul_pow]
   linarith [sq_nonneg k]
@@ -114862,18 +114843,13 @@ theorem om_fifth {k m : ℝ} (hk : k ≠ 0) (hm : 0 ≤ m) :
   have e : a ^ 3 * (3 * m ^ 4 * k ^ 2 * a * (om k m a)⁻¹ ^ 5)
       = 3 * ((m * a) ^ 2 * (om k m a)⁻¹ ^ 2 *
         (a ^ 2 * (m ^ 2 * k ^ 2 * (om k m a)⁻¹ ^ 3))) := by ring
-  rw [e]
-  have hab : |3 * ((m * a) ^ 2 * (om k m a)⁻¹ ^ 2 *
-      (a ^ 2 * (m ^ 2 * k ^ 2 * (om k m a)⁻¹ ^ 3)))| =
-      3 * (((m * a) ^ 2 * (om k m a)⁻¹ ^ 2) *
-      |a ^ 2 * (m ^ 2 * k ^ 2 * (om k m a)⁻¹ ^ 3)|) :=
-    (abs_mul _ _).trans (congrArg₂ (· * ·) (abs_of_nonneg (by norm_num : (0:ℝ) ≤ 3))
-      ((abs_mul _ _).trans (congrArg (· * |a ^ 2 * (m ^ 2 * k ^ 2 * (om k m a)⁻¹ ^ 3)|) (abs_of_nonneg h2))))
-  rw [hab]
+  change |a ^ 3 * (3 * m ^ 4 * k ^ 2 * a * (om k m a)⁻¹ ^ 5)| ≤ 3 * M
+  rw [e, abs_mul, abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 3), abs_of_nonneg h2]
   have h4 := mul_le_mul_of_nonneg_right h3
     (abs_nonneg (a ^ 2 * (m ^ 2 * k ^ 2 * (om k m a)⁻¹ ^ 3)))
-  have h5 := ha.1
-  linarith
+  have h5 : |a ^ 2 * (m ^ 2 * k ^ 2 * (om k m a)⁻¹ ^ 3)| ≤ M := ha.1
+  rw [one_mul] at h4
+  exact mul_le_mul_of_nonneg_left (h4.trans h5) (by norm_num)
 
 /-! ### Derivatives of inverse powers -/
 
@@ -115107,6 +115083,7 @@ theorem u3_deriv (hP : Good P) (h : Matter P V0 V) {a : ℝ} (ha : a ≠ 0) :
 /-- Density of rest mass of the particles at the pole, relative to the Dirac sea. -/
 noncomputable def number (P : Cosmos ι) (X : ι → ℝ) : ℝ := ∑ i, P.wt i * (P.mass i * (1 + X i))
 
+omit [Fintype ι] in
 theorem number_term {X : ι → ℝ} (hP : Good P) (hX : ∀ i, |X i| ≤ 1) (i : ι) :
     0 ≤ P.wt i * (P.mass i * (1 + X i)) :=
   mul_nonneg (hP.wt_nonneg i) (mul_nonneg (hP.mass_nonneg i)

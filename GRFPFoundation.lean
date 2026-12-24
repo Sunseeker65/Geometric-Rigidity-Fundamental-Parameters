@@ -84049,7 +84049,6 @@ theorem dg_intertwine (a b u w m : ℂ) (h1 : u * b = a) (h2 : w * a = b) :
   fin_cases i <;> fin_cases j <;>
     simp [dg, od, Dm, Matrix.mul_apply, Fin.sum_univ_two] <;>
     first
-    | ring1
     | linear_combination (Complex.I * m) * h1
     | linear_combination (-(Complex.I * m)) * h1
     | linear_combination (Complex.I * m) * h2

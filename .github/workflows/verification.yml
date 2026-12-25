@@ -44,20 +44,21 @@ jobs:
           git rev-parse HEAD
           sha256sum GRFP*.lean lean-toolchain lake-manifest.json
       - name: Restore certified module cache
+        id: module-cache
         uses: actions/cache/restore@v4
         with:
           path: .grfp-cache
-          key: grfp-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'verify_modules.py', 'GRFPFoundation.lean', 'GRFPCore.lean') }}
+          key: grfp-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'verify_modules.py', 'GRFPFoundation.lean', 'GRFPCore.lean') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            grfp-v1-${{ runner.os }}-${{ runner.arch }}-
+            grfp-v2-${{ runner.os }}-${{ runner.arch }}-
       - name: Lean verification
         run: lake env python3 verify_modules.py
       - name: Save certified module cache
-        if: always() && hashFiles('reports/foundation.ok') != ''
+        if: always() && hashFiles('reports/foundation.ok') != '' && steps.module-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: .grfp-cache
-          key: grfp-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'verify_modules.py', 'GRFPFoundation.lean', 'GRFPCore.lean') }}
+          key: grfp-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml', 'verify_modules.py', 'GRFPFoundation.lean', 'GRFPCore.lean') }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Python research
         if: always()
         run: |

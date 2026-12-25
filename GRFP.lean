@@ -1192,10 +1192,13 @@ theorem zero_energy_alignment (u k b x y z : ℝ) (hu : 0 < u)
   have hx : (u*x+b)^2=0 := by nlinarith [sq_nonneg (u*x+b), sq_nonneg (u*z+k), sq_nonneg (u*y)]
   have hz : (u*z+k)^2=0 := by nlinarith [sq_nonneg (u*x+b), sq_nonneg (u*z+k), sq_nonneg (u*y)]
   have hy : (u*y)^2=0 := by nlinarith [sq_nonneg (u*x+b), sq_nonneg (u*z+k), sq_nonneg (u*y)]
-  exact ⟨(pow_eq_zero hx), (pow_eq_zero hz), (mul_eq_zero.mp (pow_eq_zero hy)).resolve_left hu.ne'⟩
+  have hx0 : u*x+b=0 := by nlinarith
+  have hz0 : u*z+k=0 := by nlinarith
+  have hy0 : u*y=0 := by nlinarith
+  exact ⟨hx0, hz0, (mul_eq_zero.mp hy0).resolve_left hu.ne'⟩
 
 theorem zero_energy_motion_obstruction (u k m a du da x dx : ℝ)
-    (hu : 0 < u) (hk : k ≠ 0) (hm : m ≠ 0)
+    (_hu : 0 < u) (hk : k ≠ 0) (hm : m ≠ 0)
     (hs : u^2=k^2+m^2*a^2) (hd : u*du=m^2*a*da)
     (hx : u*x+m*a=0) (hxd : du*x+u*dx+m*da=0)
     (hdx : dx=0) : da=0 := by
@@ -1236,8 +1239,8 @@ theorem constant_scale_zero_energy_counterexample :
 
 theorem distinct_mass_zero_energy_counterexample :
     ∃ x z p q : ℝ, x^2+z^2=1 ∧ p^2+q^2=1 ∧
-      5+3*z+4*x=0 ∧ 13+3*q+12*p=0 := by
-  exact ⟨-4/5,-3/5,-12/13,-3/13,by norm_num,by norm_num,by norm_num,by norm_num⟩
+      5+3*z+4*x=0 ∧ 15/4+3*q+(9/4)*p=0 := by
+  exact ⟨-4/5,-3/5,-3/5,-4/5,by norm_num,by norm_num,by norm_num,by norm_num⟩
 
 end GRFP.JointDynamic
 #print axioms GRFP.JointDynamic.energy_square_identity

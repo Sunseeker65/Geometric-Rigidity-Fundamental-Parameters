@@ -47,12 +47,12 @@ theorem mass_lattice_sum {ι : Type*} [Fintype ι] (m : ι → ℝ)
 
 theorem lattice_reconstruction {ι : Type*} [Fintype ι] (m : ι → ℝ)
     (n : ι → ℕ) (G α lam L : ℝ) (hG : G ≠ 0) (hα : α ≠ 0)
-    (hλ : lam ≠ 0) (hm : ∀ j, (m j)^2 = lam * (n j : ℝ)^2)
+    (hlam : lam ≠ 0) (hm : ∀ j, (m j)^2 = lam * (n j : ℝ)^2)
     (hL : L = curvatureCoefficient G α (massSquareSum m)) :
     (∑ j, (n j : ℝ)^2) = (48 * Real.pi^2 * α / G) * L / lam := by
   have hs := mass_sum_from_limit m G α L hG hα hL
   rw [mass_lattice_sum m n lam hm] at hs
-  apply (eq_div_iff hλ).2
+  apply (eq_div_iff hlam).2
   calc
     (∑ j, (n j : ℝ)^2) * lam = lam * (∑ j, (n j : ℝ)^2) := mul_comm _ _
     _ = (48 * Real.pi^2 * α / G) * L := hs

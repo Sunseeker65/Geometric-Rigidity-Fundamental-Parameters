@@ -1163,3 +1163,90 @@ end GRFP.ChannelClosure
 #print axioms GRFP.ChannelClosure.vacuum_residual
 #print axioms GRFP.ChannelClosure.total_energy_residual
 #print axioms GRFP.ChannelClosure.residual_mass_rigidity
+
+namespace GRFP.JointDynamic
+
+-- The following certificates concern finite resolved modes, not renormalized sums.
+theorem energy_square_identity (u k b x y z : ℝ)
+    (hu : u^2 = k^2+b^2) :
+    (u*x+b)^2+(u*z+k)^2+(u*y)^2+u^2*(1-x^2-y^2-z^2) =
+      2*u*(u+k*z+b*x) := by
+  linear_combination -hu
+
+theorem energy_nonnegative (u k b x y z : ℝ) (hu : 0 < u)
+    (hs : u^2=k^2+b^2) (hp : x^2+y^2+z^2 ≤ 1) :
+    0 ≤ u+k*z+b*x := by
+  have h := energy_square_identity u k b x y z hs
+  have hq : 0 ≤ u^2*(1-x^2-y^2-z^2) := mul_nonneg (sq_nonneg u) (by linarith)
+  by_contra hn
+  push Not at hn
+  have hh := mul_neg_of_pos_of_neg hu hn
+  nlinarith [sq_nonneg (u*x+b), sq_nonneg (u*z+k), sq_nonneg (u*y)]
+
+theorem zero_energy_alignment (u k b x y z : ℝ) (hu : 0 < u)
+    (hs : u^2=k^2+b^2) (hp : x^2+y^2+z^2 ≤ 1)
+    (he : u+k*z+b*x=0) : u*x+b=0 ∧ u*z+k=0 ∧ y=0 := by
+  have h := energy_square_identity u k b x y z hs
+  rw [he, mul_zero] at h
+  have hq : 0 ≤ u^2*(1-x^2-y^2-z^2) := mul_nonneg (sq_nonneg u) (by linarith)
+  have hx : (u*x+b)^2=0 := by nlinarith [sq_nonneg (u*x+b), sq_nonneg (u*z+k), sq_nonneg (u*y)]
+  have hz : (u*z+k)^2=0 := by nlinarith [sq_nonneg (u*x+b), sq_nonneg (u*z+k), sq_nonneg (u*y)]
+  have hy : (u*y)^2=0 := by nlinarith [sq_nonneg (u*x+b), sq_nonneg (u*z+k), sq_nonneg (u*y)]
+  exact ⟨(pow_eq_zero hx), (pow_eq_zero hz), (mul_eq_zero.mp (pow_eq_zero hy)).resolve_left hu.ne'⟩
+
+theorem zero_energy_motion_obstruction (u k m a du da x dx : ℝ)
+    (hu : 0 < u) (hk : k ≠ 0) (hm : m ≠ 0)
+    (hs : u^2=k^2+m^2*a^2) (hd : u*du=m^2*a*da)
+    (hx : u*x+m*a=0) (hxd : du*x+u*dx+m*da=0)
+    (hdx : dx=0) : da=0 := by
+  rw [hdx, mul_zero, add_zero] at hxd
+  have h : m*da*k^2=0 := by
+    linear_combination u^2*hxd-u*du*hx+m*a*hd-m*da*hs
+  exact (mul_eq_zero.mp ((mul_eq_zero.mp h).resolve_right (pow_ne_zero 2 hk))).resolve_left hm
+
+theorem vacuum_residual_order (u v k : ℝ) (hu : 0 < u) (hv : u < v)
+    (hk : k ≠ 0) : k^2/v < k^2/u := by
+  have hp : 0 < k^2 := sq_pos_of_ne_zero hk
+  exact div_lt_div_of_pos_left hp hu hv
+
+theorem compensation_sign (u v k z q : ℝ) (hu : 0 < u) (hv : u < v)
+    (hk : 0 < k) (h : k^2/u+k*z=k^2/v+k*q) : z < q := by
+  have hr := vacuum_residual_order u v k hu hv hk.ne'
+  by_contra hn
+  push Not at hn
+  have hh := mul_nonneg hk.le (sub_nonneg.mpr hn)
+  linarith
+
+theorem pair_no_compensation (p q r s : ℝ) (hp : p ≤ r) (hq : q ≤ s)
+    (h : p+q=r+s) : p=r ∧ q=s := by
+  constructor <;> linarith
+
+theorem finite_no_compensation {ι : Type*} (s : Finset ι) (f g : ι → ℝ)
+    (h : ∀ i ∈ s, f i ≤ g i) (hs : ∑ i ∈ s, f i = ∑ i ∈ s, g i) :
+    ∀ i ∈ s, f i = g i := by
+  intro i hi
+  have hz : ∑ j ∈ s, (g j-f j)=0 := by rw [Finset.sum_sub_distrib, hs, sub_self]
+  have hn : ∀ j ∈ s, 0 ≤ g j-f j := fun j hj => sub_nonneg.mpr (h j hj)
+  have he := (Finset.sum_eq_zero_iff_of_nonneg hn).mp hz i hi
+  linarith
+
+theorem constant_scale_zero_energy_counterexample :
+    ∃ x y z : ℝ, x^2+y^2+z^2=1 ∧ 5+3*z+4*x=0 := by
+  exact ⟨-4/5, 0, -3/5, by norm_num, by norm_num⟩
+
+theorem distinct_mass_zero_energy_counterexample :
+    ∃ x z p q : ℝ, x^2+z^2=1 ∧ p^2+q^2=1 ∧
+      5+3*z+4*x=0 ∧ 13+3*q+12*p=0 := by
+  exact ⟨-4/5,-3/5,-12/13,-3/13,by norm_num,by norm_num,by norm_num,by norm_num⟩
+
+end GRFP.JointDynamic
+#print axioms GRFP.JointDynamic.energy_square_identity
+#print axioms GRFP.JointDynamic.energy_nonnegative
+#print axioms GRFP.JointDynamic.zero_energy_alignment
+#print axioms GRFP.JointDynamic.zero_energy_motion_obstruction
+#print axioms GRFP.JointDynamic.vacuum_residual_order
+#print axioms GRFP.JointDynamic.compensation_sign
+#print axioms GRFP.JointDynamic.pair_no_compensation
+#print axioms GRFP.JointDynamic.finite_no_compensation
+#print axioms GRFP.JointDynamic.constant_scale_zero_energy_counterexample
+#print axioms GRFP.JointDynamic.distinct_mass_zero_energy_counterexample

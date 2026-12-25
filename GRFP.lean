@@ -243,3 +243,112 @@ end GRFP.JointRigidity
 #print axioms GRFP.JointRigidity.lattice_scale_fixed
 #print axioms GRFP.JointRigidity.angle_identifiability
 #print axioms GRFP.JointRigidity.three_channel_identifiability
+
+/-! GRFP-20: conditional asymptotic separation and scale rigidity. -/
+namespace GRFP.SpectralClosure
+open Filter
+open scoped Topology
+
+theorem limit_channel_unique (l : Filter ℝ) [NeBot l] (f e d : ℝ → ℝ)
+    (P Q : ℝ) (hf : ∀ᶠ a in l, f a = P + e a)
+    (hg : ∀ᶠ a in l, f a = Q + d a)
+    (he : Tendsto e l (𝓝 0)) (hd : Tendsto d l (𝓝 0)) : P = Q := by
+  have hp : Tendsto (fun a => P + e a) l (𝓝 P) := by
+    simpa only [add_zero] using (tendsto_const_nhds.add he :
+      Tendsto (fun a => P + e a) l (𝓝 (P + 0)))
+  have hq : Tendsto (fun a => Q + d a) l (𝓝 Q) := by
+    simpa only [add_zero] using (tendsto_const_nhds.add hd :
+      Tendsto (fun a => Q + d a) l (𝓝 (Q + 0)))
+  have hp' : Tendsto f l (𝓝 P) := hp.congr' (by
+    filter_upwards [hf] with a ha
+    exact ha.symm)
+  have hq' : Tendsto f l (𝓝 Q) := hq.congr' (by
+    filter_upwards [hg] with a ha
+    exact ha.symm)
+  exact tendsto_nhds_unique hp' hq'
+
+theorem residual_channel (P Q u v r : ℝ) (hv : v ≠ 0) :
+    (P*u+Q*v+r-P*u)/v = Q+r/v := by
+  field_simp <;> ring
+
+theorem residual_difference (P Q Q' u v r r' : ℝ) (hv : v ≠ 0)
+    (h : P*u+Q*v+r=P*u+Q'*v+r') : Q-Q'=(r'-r)/v := by
+  apply (eq_div_iff hv).2
+  linear_combination h
+
+theorem residual_bound (Q Q' v r r' B : ℝ) (hv : 0 < v)
+    (hr : |r| ≤ B) (hr' : |r'| ≤ B)
+    (h : Q*v+r=Q'*v+r') : |Q-Q'| * v ≤ 2*B := by
+  have he : (Q-Q')*v=r'-r := by linear_combination h
+  calc
+    _ = |(Q-Q')*v| := by rw [abs_mul, abs_of_pos hv]
+    _ = |r'-r| := by rw [he]
+    _ ≤ |r'| + |r| := by
+      simpa only [sub_eq_add_neg, abs_neg] using (abs_add_le r' (-r))
+    _ ≤ 2*B := by linarith
+
+theorem two_moment_scale (s t A B : ℝ) (hA : A ≠ 0)
+    (h : s*A=t*A) : s^2*B=t^2*B := by
+  rw [GRFP.JointRigidity.lattice_scale_fixed s t A hA h]
+
+theorem scale_free_moment (s A B : ℝ) (hs : s ≠ 0) (hA : A ≠ 0) :
+    (s^2*B)/(s*A)^2=B/A^2 := by
+  field_simp <;> ring
+
+theorem scale_free_collision (s t A B C D : ℝ) (hs : s ≠ 0) (ht : t ≠ 0)
+    (hA : A ≠ 0) (hC : C ≠ 0)
+    (h1 : s*A=t*C) (h2 : s^2*B=t^2*D) : B/A^2=D/C^2 := by
+  calc
+    B/A^2 = (s^2*B)/(s*A)^2 := (scale_free_moment s A B hs hA).symm
+    _ = (t^2*D)/(t*C)^2 := by rw [h1,h2]
+    _ = D/C^2 := scale_free_moment t C D ht hC
+
+theorem common_scale_angle (s p q : ℝ) (hs : s ≠ 0) (hq : q ≠ 0) :
+    1-(s*p)/(s*q)=1-p/q := by
+  field_simp <;> ring
+
+theorem boson_level_injective (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (h : x*(x+1)=y*(y+1)) : x=y := by
+  have hz : (x-y)*(x+y+1)=0 := by linear_combination h
+  have hp : x+y+1 ≠ 0 := by linarith
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right hp)
+
+theorem joint_boson_reconstruction (s t x y u v : ℝ) (hs : s ≠ 0)
+    (hst : s=t) (hx : 0 ≤ x) (hy : 0 ≤ y) (hu : 0 ≤ u) (hv : 0 ≤ v)
+    (h1 : s*(x*(x+1))=t*(u*(u+1)))
+    (h2 : s*(y*(y+1))=t*(v*(v+1))) : x=u ∧ y=v := by
+  subst t
+  have hxu : s*(x*(x+1)-u*(u+1))=0 := by linear_combination h1
+  have hyv : s*(y*(y+1)-v*(v+1))=0 := by linear_combination h2
+  exact ⟨boson_level_injective x u hx hu (sub_eq_zero.mp ((mul_eq_zero.mp hxu).resolve_left hs)),
+    boson_level_injective y v hy hv (sub_eq_zero.mp ((mul_eq_zero.mp hyv).resolve_left hs))⟩
+
+theorem sector_channel_separation (a b c d F B F' B' : ℝ)
+    (hdet : a*d-b*c ≠ 0) (h1 : a*F+b*B=a*F'+b*B')
+    (h2 : c*F+d*B=c*F'+d*B') : F=F' ∧ B=B' := by
+  have hf : (a*d-b*c)*(F-F')=0 := by linear_combination d*h1-b*h2
+  have hb : (a*d-b*c)*(B-B')=0 := by linear_combination a*h2-c*h1
+  exact ⟨sub_eq_zero.mp ((mul_eq_zero.mp hf).resolve_left hdet),
+    sub_eq_zero.mp ((mul_eq_zero.mp hb).resolve_left hdet)⟩
+
+theorem sector_rank_obstruction (a b c d F B k : ℝ) (h : a*d=b*c) :
+    a*(F+b*k)+b*(B-a*k)=a*F+b*B ∧
+    c*(F+b*k)+d*(B-a*k)=c*F+d*B := by
+  constructor
+  · ring
+  · linear_combination -k*h
+
+end GRFP.SpectralClosure
+
+#print axioms GRFP.SpectralClosure.limit_channel_unique
+#print axioms GRFP.SpectralClosure.residual_channel
+#print axioms GRFP.SpectralClosure.residual_difference
+#print axioms GRFP.SpectralClosure.residual_bound
+#print axioms GRFP.SpectralClosure.two_moment_scale
+#print axioms GRFP.SpectralClosure.scale_free_moment
+#print axioms GRFP.SpectralClosure.scale_free_collision
+#print axioms GRFP.SpectralClosure.common_scale_angle
+#print axioms GRFP.SpectralClosure.boson_level_injective
+#print axioms GRFP.SpectralClosure.joint_boson_reconstruction
+#print axioms GRFP.SpectralClosure.sector_channel_separation
+#print axioms GRFP.SpectralClosure.sector_rank_obstruction

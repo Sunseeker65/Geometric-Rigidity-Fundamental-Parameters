@@ -541,7 +541,7 @@ theorem unknown_remainder_obstruction (P Q : ℝ) (u v r : ℝ → ℝ) :
   ring
 
 theorem normalized_remainder_obstruction (Q r v : ℝ) (hv : v ≠ 0) :
-    (r-Q*v)/v=r/v-Q := by field_simp; ring
+    (r-Q*v)/v=r/v-Q := by field_simp
 
 theorem two_remainders_unique (l : Filter ℝ) [NeBot l] (f e d : ℝ → ℝ) (P Q : ℝ)
     (h : ∀ᶠ a in l, P+e a=Q+d a) (hf : ∀ᶠ a in l, f a=P+e a)
@@ -673,3 +673,182 @@ end GRFP.DeepClosure
 #print axioms GRFP.DeepClosure.moment_variance_five
 #print axioms GRFP.DeepClosure.fourth_collision_gap
 #print axioms GRFP.DeepClosure.joint_two_sector_anchor
+
+
+/- Conditional information rigidity and exact obstructions. -/
+namespace GRFP.InformationRigidity
+
+theorem nuisance_difference_1 (P u0 u1 c0 : ℝ) : (-1)*(P*u0+c0*(0:ℝ)^0)+(1)*(P*u1+c0*(1:ℝ)^0)=P*((-1)*(u0)+(1)*(u1)) := by
+  ring
+
+theorem nuisance_difference_2 (P u0 u1 u2 c0 c1 : ℝ) : (1)*(P*u0+c0*(0:ℝ)^0+c1*(0:ℝ)^1)+(-2)*(P*u1+c0*(1:ℝ)^0+c1*(1:ℝ)^1)+(1)*(P*u2+c0*(2:ℝ)^0+c1*(2:ℝ)^1)=P*((1)*(u0)+(-2)*(u1)+(1)*(u2)) := by
+  ring
+
+theorem nuisance_difference_3 (P u0 u1 u2 u3 c0 c1 c2 : ℝ) : (-1)*(P*u0+c0*(0:ℝ)^0+c1*(0:ℝ)^1+c2*(0:ℝ)^2)+(3)*(P*u1+c0*(1:ℝ)^0+c1*(1:ℝ)^1+c2*(1:ℝ)^2)+(-3)*(P*u2+c0*(2:ℝ)^0+c1*(2:ℝ)^1+c2*(2:ℝ)^2)+(1)*(P*u3+c0*(3:ℝ)^0+c1*(3:ℝ)^1+c2*(3:ℝ)^2)=P*((-1)*(u0)+(3)*(u1)+(-3)*(u2)+(1)*(u3)) := by
+  ring
+
+theorem nuisance_difference_4 (P u0 u1 u2 u3 u4 c0 c1 c2 c3 : ℝ) : (1)*(P*u0+c0*(0:ℝ)^0+c1*(0:ℝ)^1+c2*(0:ℝ)^2+c3*(0:ℝ)^3)+(-4)*(P*u1+c0*(1:ℝ)^0+c1*(1:ℝ)^1+c2*(1:ℝ)^2+c3*(1:ℝ)^3)+(6)*(P*u2+c0*(2:ℝ)^0+c1*(2:ℝ)^1+c2*(2:ℝ)^2+c3*(2:ℝ)^3)+(-4)*(P*u3+c0*(3:ℝ)^0+c1*(3:ℝ)^1+c2*(3:ℝ)^2+c3*(3:ℝ)^3)+(1)*(P*u4+c0*(4:ℝ)^0+c1*(4:ℝ)^1+c2*(4:ℝ)^2+c3*(4:ℝ)^3)=P*((1)*(u0)+(-4)*(u1)+(6)*(u2)+(-4)*(u3)+(1)*(u4)) := by
+  ring
+
+theorem relative_remainder_nonunique (P Q u v r : ℝ) : P*u+Q*v+r=P*u+(Q+1)*v+(r-v) := by
+  ring
+
+theorem leading_subtraction_error (P Q e u v r : ℝ) : P*u+Q*v+r-(P+e)*u=Q*v+r-e*u := by
+  ring
+
+theorem two_channel_rank_factor (a b v w : ℝ) : v^2*b^4-w^2*a^4=(v*b^2-w*a^2)*(v*b^2+w*a^2) := by
+  ring
+
+theorem rank_positive_branch (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (h : x ≠ y) : x^2-y^2 ≠ 0 := by
+  intro hz
+  have hp : (x-y)*(x+y)=0 := by calc
+    (x-y)*(x+y)=x^2-y^2 := by ring
+    _ = 0 := hz
+  rcases mul_eq_zero.mp hp with h1 | h2
+  · exact h (by linarith)
+  · exact h (by linarith)
+
+theorem power_scale_2 (s x y : ℝ) : (s*x)^2+(s*y)^2=s^2*(x^2+y^2) := by
+  ring
+
+theorem power_difference_2 (x y : ℝ) : x^2-y^2=(x-y)*(x^1*y^0+x^0*y^1) := by
+  ring
+
+theorem power_scale_3 (s x y : ℝ) : (s*x)^3+(s*y)^3=s^3*(x^3+y^3) := by
+  ring
+
+theorem power_difference_3 (x y : ℝ) : x^3-y^3=(x-y)*(x^2*y^0+x^1*y^1+x^0*y^2) := by
+  ring
+
+theorem power_scale_4 (s x y : ℝ) : (s*x)^4+(s*y)^4=s^4*(x^4+y^4) := by
+  ring
+
+theorem power_difference_4 (x y : ℝ) : x^4-y^4=(x-y)*(x^3*y^0+x^2*y^1+x^1*y^2+x^0*y^3) := by
+  ring
+
+theorem power_scale_5 (s x y : ℝ) : (s*x)^5+(s*y)^5=s^5*(x^5+y^5) := by
+  ring
+
+theorem power_difference_5 (x y : ℝ) : x^5-y^5=(x-y)*(x^4*y^0+x^3*y^1+x^2*y^2+x^1*y^3+x^0*y^4) := by
+  ring
+
+theorem power_scale_6 (s x y : ℝ) : (s*x)^6+(s*y)^6=s^6*(x^6+y^6) := by
+  ring
+
+theorem power_difference_6 (x y : ℝ) : x^6-y^6=(x-y)*(x^5*y^0+x^4*y^1+x^3*y^2+x^2*y^3+x^1*y^4+x^0*y^5) := by
+  ring
+
+theorem integer_square_gap (n m : ℤ) (hn : 0 ≤ n) (h : n < m) : n^2+1 ≤ m^2 := by
+  have h1 : n+1 ≤ m := by omega
+  nlinarith [mul_nonneg (show 0 ≤ m-n-1 by omega) (show 0 ≤ m+n+1 by omega)]
+
+theorem scale_moment_cross (s t A B C D : ℝ) (h1 : s*A=t*C) (h2 : s^2*B=t^2*D) : s^2*(B*C^2-D*A^2)=0 := by
+  calc
+    s^2*(B*C^2-D*A^2) = (s^2*B)*C^2-D*(s*A)^2 := by ring
+    _ = 0 := by rw [h1,h2]; ring
+
+theorem prouhet_squared_level_moment_1 : ( (1:ℤ)^1+(4:ℤ)^1+(6:ℤ)^1+(7:ℤ)^1+(10:ℤ)^1+(11:ℤ)^1+(13:ℤ)^1+(16:ℤ)^1+(18:ℤ)^1+(19:ℤ)^1+(21:ℤ)^1+(24:ℤ)^1+(25:ℤ)^1+(28:ℤ)^1+(30:ℤ)^1+(31:ℤ)^1 ) = ( (2:ℤ)^1+(3:ℤ)^1+(5:ℤ)^1+(8:ℤ)^1+(9:ℤ)^1+(12:ℤ)^1+(14:ℤ)^1+(15:ℤ)^1+(17:ℤ)^1+(20:ℤ)^1+(22:ℤ)^1+(23:ℤ)^1+(26:ℤ)^1+(27:ℤ)^1+(29:ℤ)^1+(32:ℤ)^1 ) := by
+  norm_num
+
+theorem prouhet_squared_level_moment_2 : ( (1:ℤ)^2+(4:ℤ)^2+(6:ℤ)^2+(7:ℤ)^2+(10:ℤ)^2+(11:ℤ)^2+(13:ℤ)^2+(16:ℤ)^2+(18:ℤ)^2+(19:ℤ)^2+(21:ℤ)^2+(24:ℤ)^2+(25:ℤ)^2+(28:ℤ)^2+(30:ℤ)^2+(31:ℤ)^2 ) = ( (2:ℤ)^2+(3:ℤ)^2+(5:ℤ)^2+(8:ℤ)^2+(9:ℤ)^2+(12:ℤ)^2+(14:ℤ)^2+(15:ℤ)^2+(17:ℤ)^2+(20:ℤ)^2+(22:ℤ)^2+(23:ℤ)^2+(26:ℤ)^2+(27:ℤ)^2+(29:ℤ)^2+(32:ℤ)^2 ) := by
+  norm_num
+
+theorem prouhet_squared_level_moment_3 : ( (1:ℤ)^3+(4:ℤ)^3+(6:ℤ)^3+(7:ℤ)^3+(10:ℤ)^3+(11:ℤ)^3+(13:ℤ)^3+(16:ℤ)^3+(18:ℤ)^3+(19:ℤ)^3+(21:ℤ)^3+(24:ℤ)^3+(25:ℤ)^3+(28:ℤ)^3+(30:ℤ)^3+(31:ℤ)^3 ) = ( (2:ℤ)^3+(3:ℤ)^3+(5:ℤ)^3+(8:ℤ)^3+(9:ℤ)^3+(12:ℤ)^3+(14:ℤ)^3+(15:ℤ)^3+(17:ℤ)^3+(20:ℤ)^3+(22:ℤ)^3+(23:ℤ)^3+(26:ℤ)^3+(27:ℤ)^3+(29:ℤ)^3+(32:ℤ)^3 ) := by
+  norm_num
+
+theorem prouhet_squared_level_moment_4 : ( (1:ℤ)^4+(4:ℤ)^4+(6:ℤ)^4+(7:ℤ)^4+(10:ℤ)^4+(11:ℤ)^4+(13:ℤ)^4+(16:ℤ)^4+(18:ℤ)^4+(19:ℤ)^4+(21:ℤ)^4+(24:ℤ)^4+(25:ℤ)^4+(28:ℤ)^4+(30:ℤ)^4+(31:ℤ)^4 ) = ( (2:ℤ)^4+(3:ℤ)^4+(5:ℤ)^4+(8:ℤ)^4+(9:ℤ)^4+(12:ℤ)^4+(14:ℤ)^4+(15:ℤ)^4+(17:ℤ)^4+(20:ℤ)^4+(22:ℤ)^4+(23:ℤ)^4+(26:ℤ)^4+(27:ℤ)^4+(29:ℤ)^4+(32:ℤ)^4 ) := by
+  norm_num
+
+theorem prouhet_squared_level_fifth_separates : ( (1:ℤ)^5+(4:ℤ)^5+(6:ℤ)^5+(7:ℤ)^5+(10:ℤ)^5+(11:ℤ)^5+(13:ℤ)^5+(16:ℤ)^5+(18:ℤ)^5+(19:ℤ)^5+(21:ℤ)^5+(24:ℤ)^5+(25:ℤ)^5+(28:ℤ)^5+(30:ℤ)^5+(31:ℤ)^5 ) ≠ ( (2:ℤ)^5+(3:ℤ)^5+(5:ℤ)^5+(8:ℤ)^5+(9:ℤ)^5+(12:ℤ)^5+(14:ℤ)^5+(15:ℤ)^5+(17:ℤ)^5+(20:ℤ)^5+(22:ℤ)^5+(23:ℤ)^5+(26:ℤ)^5+(27:ℤ)^5+(29:ℤ)^5+(32:ℤ)^5 ) := by
+  norm_num
+
+theorem root_support_2 (a0 a1 b0 b1 : ℝ) (h : ∀ x : ℝ, (x-a0)*(x-a1)=(x-b0)*(x-b1)) : a0=b0 ∨ a0=b1 := by
+  have hz : (a0-b0)*(a0-b1)=0 := by
+    rw [← h a0]
+    ring
+  simp only [mul_eq_zero, sub_eq_zero] at hz
+  tauto
+
+theorem root_support_3 (a0 a1 a2 b0 b1 b2 : ℝ) (h : ∀ x : ℝ, (x-a0)*(x-a1)*(x-a2)=(x-b0)*(x-b1)*(x-b2)) : a0=b0 ∨ a0=b1 ∨ a0=b2 := by
+  have hz : (a0-b0)*(a0-b1)*(a0-b2)=0 := by
+    rw [← h a0]
+    ring
+  simp only [mul_eq_zero, sub_eq_zero] at hz
+  tauto
+
+theorem root_support_4 (a0 a1 a2 a3 b0 b1 b2 b3 : ℝ) (h : ∀ x : ℝ, (x-a0)*(x-a1)*(x-a2)*(x-a3)=(x-b0)*(x-b1)*(x-b2)*(x-b3)) : a0=b0 ∨ a0=b1 ∨ a0=b2 ∨ a0=b3 := by
+  have hz : (a0-b0)*(a0-b1)*(a0-b2)*(a0-b3)=0 := by
+    rw [← h a0]
+    ring
+  simp only [mul_eq_zero, sub_eq_zero] at hz
+  tauto
+
+theorem root_support_5 (a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 : ℝ) (h : ∀ x : ℝ, (x-a0)*(x-a1)*(x-a2)*(x-a3)*(x-a4)=(x-b0)*(x-b1)*(x-b2)*(x-b3)*(x-b4)) : a0=b0 ∨ a0=b1 ∨ a0=b2 ∨ a0=b3 ∨ a0=b4 := by
+  have hz : (a0-b0)*(a0-b1)*(a0-b2)*(a0-b3)*(a0-b4)=0 := by
+    rw [← h a0]
+    ring
+  simp only [mul_eq_zero, sub_eq_zero] at hz
+  tauto
+
+theorem root_support_6 (a0 a1 a2 a3 a4 a5 b0 b1 b2 b3 b4 b5 : ℝ) (h : ∀ x : ℝ, (x-a0)*(x-a1)*(x-a2)*(x-a3)*(x-a4)*(x-a5)=(x-b0)*(x-b1)*(x-b2)*(x-b3)*(x-b4)*(x-b5)) : a0=b0 ∨ a0=b1 ∨ a0=b2 ∨ a0=b3 ∨ a0=b4 ∨ a0=b5 := by
+  have hz : (a0-b0)*(a0-b1)*(a0-b2)*(a0-b3)*(a0-b4)*(a0-b5)=0 := by
+    rw [← h a0]
+    ring
+  simp only [mul_eq_zero, sub_eq_zero] at hz
+  tauto
+
+theorem three_channel_first (a b c d e f g h i x y z r s t : ℝ) (h1 : a*x+b*y+c*z=r) (h2 : d*x+e*y+f*z=s) (h3 : g*x+h*y+i*z=t) : (a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g))*x=(e*i-f*h)*r+(c*h-b*i)*s+(b*f-c*e)*t := by
+  linear_combination (e*i-f*h)*h1+(c*h-b*i)*h2+(b*f-c*e)*h3
+
+theorem three_channel_second (a b c d e f g h i x y z r s t : ℝ) (h1 : a*x+b*y+c*z=r) (h2 : d*x+e*y+f*z=s) (h3 : g*x+h*y+i*z=t) : (a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g))*y=(f*g-d*i)*r+(a*i-c*g)*s+(c*d-a*f)*t := by
+  linear_combination (f*g-d*i)*h1+(a*i-c*g)*h2+(c*d-a*f)*h3
+
+theorem three_channel_third (a b c d e f g h i x y z r s t : ℝ) (h1 : a*x+b*y+c*z=r) (h2 : d*x+e*y+f*z=s) (h3 : g*x+h*y+i*z=t) : (a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g))*z=(d*h-e*g)*r+(b*g-a*h)*s+(a*e-b*d)*t := by
+  linear_combination (d*h-e*g)*h1+(b*g-a*h)*h2+(a*e-b*d)*h3
+
+theorem state_residual_gauge (P Q U V u v r : ℝ) : P*u+Q*v+r=U*u+V*v+(r+(P-U)*u+(Q-V)*v) := by
+  ring
+
+theorem anomaly_cross_constraint (G A B S T : ℝ) (h : G*S*B=G*T*A) (hg : G ≠ 0) : S*B=T*A := by
+  have hz : G*(S*B-T*A)=0 := by linear_combination h
+  rcases mul_eq_zero.mp hz with h0 | h0
+  · exact (hg h0).elim
+  · linarith
+
+end GRFP.InformationRigidity
+
+#print axioms GRFP.InformationRigidity.nuisance_difference_1
+#print axioms GRFP.InformationRigidity.nuisance_difference_2
+#print axioms GRFP.InformationRigidity.nuisance_difference_3
+#print axioms GRFP.InformationRigidity.nuisance_difference_4
+#print axioms GRFP.InformationRigidity.relative_remainder_nonunique
+#print axioms GRFP.InformationRigidity.leading_subtraction_error
+#print axioms GRFP.InformationRigidity.two_channel_rank_factor
+#print axioms GRFP.InformationRigidity.rank_positive_branch
+#print axioms GRFP.InformationRigidity.power_scale_2
+#print axioms GRFP.InformationRigidity.power_difference_2
+#print axioms GRFP.InformationRigidity.power_scale_3
+#print axioms GRFP.InformationRigidity.power_difference_3
+#print axioms GRFP.InformationRigidity.power_scale_4
+#print axioms GRFP.InformationRigidity.power_difference_4
+#print axioms GRFP.InformationRigidity.power_scale_5
+#print axioms GRFP.InformationRigidity.power_difference_5
+#print axioms GRFP.InformationRigidity.power_scale_6
+#print axioms GRFP.InformationRigidity.power_difference_6
+#print axioms GRFP.InformationRigidity.integer_square_gap
+#print axioms GRFP.InformationRigidity.scale_moment_cross
+#print axioms GRFP.InformationRigidity.prouhet_squared_level_moment_1
+#print axioms GRFP.InformationRigidity.prouhet_squared_level_moment_2
+#print axioms GRFP.InformationRigidity.prouhet_squared_level_moment_3
+#print axioms GRFP.InformationRigidity.prouhet_squared_level_moment_4
+#print axioms GRFP.InformationRigidity.prouhet_squared_level_fifth_separates
+#print axioms GRFP.InformationRigidity.root_support_2
+#print axioms GRFP.InformationRigidity.root_support_3
+#print axioms GRFP.InformationRigidity.root_support_4
+#print axioms GRFP.InformationRigidity.root_support_5
+#print axioms GRFP.InformationRigidity.root_support_6
+#print axioms GRFP.InformationRigidity.three_channel_first
+#print axioms GRFP.InformationRigidity.three_channel_second
+#print axioms GRFP.InformationRigidity.three_channel_third
+#print axioms GRFP.InformationRigidity.state_residual_gauge
+#print axioms GRFP.InformationRigidity.anomaly_cross_constraint

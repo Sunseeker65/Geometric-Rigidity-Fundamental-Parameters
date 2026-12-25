@@ -1253,3 +1253,114 @@ end GRFP.JointDynamic
 #print axioms GRFP.JointDynamic.finite_no_compensation
 #print axioms GRFP.JointDynamic.constant_scale_zero_energy_counterexample
 #print axioms GRFP.JointDynamic.distinct_mass_zero_energy_counterexample
+
+namespace GRFP.DynamicSpectral
+
+-- Bang jets in conformal time: a=0, a'=c, k>0.
+-- p=m^2, t=m*Y, z=Z, d=a'''. W=m^2*a/U+m*X.
+-- Jet identities are explicit hypotheses, not a formal differentiation theorem.
+theorem eliminate_transverse_jet (k c d z p t w1 w3 : ℝ)
+    (_hk : k ≠ 0)
+    (h1 : k*w1=p*c-2*k^2*t)
+    (h3 : k^3*w3=p*d*k^2-3*p^2*c^3+8*k^6*t+4*k^4*p*c*z) :
+    k^3*w3+4*k^5*w1=p*(d*k^2+4*k^4*c*(1+z))-3*p^2*c^3 := by
+  linear_combination h3+4*k^4*h1
+
+theorem jet_collision_factor (A B p q : ℝ)
+    (h : A*p-B*p^2=A*q-B*q^2) :
+    (p-q)*(A-B*(p+q))=0 := by
+  linear_combination h
+
+theorem jet_mass_rigidity (A B p q : ℝ)
+    (h : A*p-B*p^2=A*q-B*q^2)
+    (hn : A ≠ B*(p+q)) : p=q := by
+  have hf := jet_collision_factor A B p q h
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hf).resolve_right (sub_ne_zero.mpr hn))
+
+theorem jet_mass_rigidity_above (A B p q L : ℝ)
+    (hB : 0 < B) (hp : L ≤ p) (hq : L ≤ q) (hA : A < 2*B*L)
+    (h : A*p-B*p^2=A*q-B*q^2) : p=q := by
+  apply jet_mass_rigidity A B p q h
+  intro he
+  have hb := mul_nonneg hB.le (show 0 ≤ p+q-2*L by linarith)
+  nlinarith
+
+theorem positive_mass_from_square (m n : ℝ) (hm : 0 < m) (hn : 0 < n)
+    (h : m^2=n^2) : m=n := by
+  have hf : (m-n)*(m+n)=0 := by linear_combination h
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hf).resolve_right (ne_of_gt (add_pos hm hn)))
+
+theorem bang_jet_joint_rigidity (k c d z m n t s w1 w3 : ℝ)
+    (hk : k ≠ 0) (hm : 0 < m) (hn : 0 < n)
+    (h1 : k*w1=m^2*c-2*k^2*t)
+    (h2 : k*w1=n^2*c-2*k^2*s)
+    (h3 : k^3*w3=m^2*d*k^2-3*(m^2)^2*c^3+8*k^6*t+4*k^4*m^2*c*z)
+    (h4 : k^3*w3=n^2*d*k^2-3*(n^2)^2*c^3+8*k^6*s+4*k^4*n^2*c*z)
+    (hsep : d*k^2+4*k^4*c*(1+z) ≠ 3*c^3*(m^2+n^2)) : m=n := by
+  have ha := eliminate_transverse_jet k c d z (m^2) t w1 w3 hk h1 h3
+  have hb := eliminate_transverse_jet k c d z (n^2) s w1 w3 hk h2 h4
+  apply positive_mass_from_square m n hm hn
+  apply jet_mass_rigidity (d*k^2+4*k^4*c*(1+z)) (3*c^3) _ _ _ hsep
+  linear_combination hb-ha
+
+theorem transverse_reconstruction (k c p t s w : ℝ) (hk : k ≠ 0)
+    (h1 : k*w=p*c-2*k^2*t) (h2 : k*w=p*c-2*k^2*s) : t=s := by
+  have hf : k^2*(t-s)=0 := by linear_combination (h2-h1)/2
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hf).resolve_left (pow_ne_zero 2 hk))
+
+-- At zero momentum the aligned state is stationary for arbitrary positive scale.
+theorem zero_momentum_dark_mode (m a : ℝ) :
+    (m*a)+(0:ℝ)*0+(m*a)*(-1)=0 ∧
+    -2*(0:ℝ)*0=0 ∧ 2*((0:ℝ)*(-1)-m*a*0)=0 ∧ 2*m*a*0=0 := by
+  constructor
+  · ring
+  · norm_num
+
+theorem zero_momentum_distinct_masses (a : ℝ) :
+    ∃ m n : ℝ, 0<m ∧ m<n ∧ m*a+m*a*(-1)=0 ∧ n*a+n*a*(-1)=0 := by
+  refine ⟨1,2,by norm_num,by norm_num,?_,?_⟩
+  · ring
+  · ring
+
+-- Exact cancellation of two opposite Bloch vectors, independent of time.
+theorem opposite_state_energy (u k b x z : ℝ) :
+    (u+k*z+b*x)+(u+k*(-z)+b*(-x))=2*u := by ring
+
+theorem opposite_state_work (v m x : ℝ) : (v+m*x)+(v+m*(-x))=2*v := by ring
+
+theorem opposite_state_dynamics (k b x y z : ℝ) :
+    -2*k*(-y) = -(-2*k*y) ∧
+    2*(k*(-x)-b*(-z)) = -(2*(k*x-b*z)) ∧
+    2*b*(-y) = -(2*b*y) := by
+  constructor
+  · ring
+  · constructor <;> ring
+
+-- Equal positive momentum and equal weights: two state-cancelled modes.
+-- The first two even vacuum jets determine the squared masses as a multiset.
+theorem two_vacuum_jet_rigidity (p q r s : ℝ)
+    (h1 : p+q=r+s) (h2 : p^2+q^2=r^2+s^2) :
+    (p=r ∧ q=s) ∨ (p=s ∧ q=r) := by
+  have hp : p*q=r*s := by
+    nlinarith [congrArg (fun x : ℝ => x^2) h1]
+  have hf : (p-r)*(p-s)=0 := by linear_combination p*h1-hp
+  rcases mul_eq_zero.mp hf with h | h
+  · left
+    constructor <;> linarith
+  · right
+    constructor <;> linarith
+
+end GRFP.DynamicSpectral
+#print axioms GRFP.DynamicSpectral.eliminate_transverse_jet
+#print axioms GRFP.DynamicSpectral.jet_collision_factor
+#print axioms GRFP.DynamicSpectral.jet_mass_rigidity
+#print axioms GRFP.DynamicSpectral.jet_mass_rigidity_above
+#print axioms GRFP.DynamicSpectral.positive_mass_from_square
+#print axioms GRFP.DynamicSpectral.bang_jet_joint_rigidity
+#print axioms GRFP.DynamicSpectral.transverse_reconstruction
+#print axioms GRFP.DynamicSpectral.zero_momentum_dark_mode
+#print axioms GRFP.DynamicSpectral.zero_momentum_distinct_masses
+#print axioms GRFP.DynamicSpectral.opposite_state_energy
+#print axioms GRFP.DynamicSpectral.opposite_state_work
+#print axioms GRFP.DynamicSpectral.opposite_state_dynamics
+#print axioms GRFP.DynamicSpectral.two_vacuum_jet_rigidity

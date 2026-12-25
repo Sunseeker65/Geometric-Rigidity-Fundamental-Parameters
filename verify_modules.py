@@ -34,7 +34,9 @@ with (P/'lean.log').open('w') as combined:
         else: print('Certified cache hit:',m,flush=True)
         combined.write(log.read_text()); combined.flush()
         records.append({'module':m,'cache_hit':hit,'key':base,'status':status})
-        if m=='GRFPCore' and not status: (P/'foundation.ok').write_text('pass')
+        if m=='GRFPFoundation' and not status: (P/'foundation.ok').write_text('pass')
         if m=='GRFP': obj.unlink(missing_ok=True); log.unlink(missing_ok=True)
-        if status: break
+        if status:
+            for f in (obj,log,meta): f.unlink(missing_ok=True)
+            break
 (P/'modules.json').write_text(json.dumps(records,indent=2)); (P/'lean.exit').write_text(str(status)); sys.exit(status)

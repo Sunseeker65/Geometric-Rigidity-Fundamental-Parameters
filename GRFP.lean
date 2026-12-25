@@ -352,3 +352,133 @@ end GRFP.SpectralClosure
 #print axioms GRFP.SpectralClosure.joint_boson_reconstruction
 #print axioms GRFP.SpectralClosure.sector_channel_separation
 #print axioms GRFP.SpectralClosure.sector_rank_obstruction
+
+/- Conditional inverse backreaction: exact two-point rank, nuisance channels,
+   finite moment obstructions, and joint scale/angle certificates. -/
+namespace GRFP.InverseBackreaction
+open Filter
+open scoped Topology
+
+theorem friedmann_two_point (v w a b P Q U V : ℝ)
+    (hd : v^2*b^4-a^4*w^2 ≠ 0)
+    (h1 : P*v^2+Q*a^4=U*v^2+V*a^4)
+    (h2 : P*w^2+Q*b^4=U*w^2+V*b^4) : P=U ∧ Q=V := by
+  have e1 : v^2*P+a^4*Q=v^2*U+a^4*V := by linear_combination h1
+  have e2 : w^2*P+b^4*Q=w^2*U+b^4*V := by linear_combination h2
+  exact GRFP.SpectralClosure.sector_channel_separation (v^2) (a^4) (w^2) (b^4) P Q U V hd e1 e2
+
+theorem friedmann_rank_near_bang (v a b : ℝ) (hv : v ≠ 0) (ha : a = 0) (hb : b ≠ 0) :
+    v^2*b^4-a^4*v^2 ≠ 0 := by
+  subst a
+  simpa using mul_ne_zero (pow_ne_zero 2 hv) (pow_ne_zero 4 hb)
+
+theorem log_channel_exact (a v P Q : ℝ) (ha : a ≠ 0) (hl : Real.log a ≠ 0) :
+    ((P*v^2+Q*a^4)*Real.log a-P*v^2*Real.log a)/(a^4*Real.log a)=Q := by
+  field_simp; ring
+
+theorem log_channel_remainder (a v P Q r : ℝ) (ha : a ≠ 0) (hl : Real.log a ≠ 0) :
+    ((P*v^2+Q*a^4)*Real.log a+r-P*v^2*Real.log a)/(a^4*Real.log a)=Q+r/(a^4*Real.log a) := by
+  field_simp; ring
+
+theorem log_channel_limit (l : Filter ℝ) (F e : ℝ → ℝ) (Q : ℝ)
+    (h : ∀ᶠ a in l, F a = Q+e a) (he : Tendsto e l (𝓝 0)) :
+    Tendsto F l (𝓝 Q) := by
+  have ht : Tendsto (fun a => Q+e a) l (𝓝 Q) := by
+    simpa only [add_zero] using (tendsto_const_nhds.add he :
+      Tendsto (fun a => Q+e a) l (𝓝 (Q+0)))
+  refine ht.congr' ?_
+  filter_upwards [h] with a ha
+  exact ha.symm
+
+theorem nuisance_cancel (P Q C u v w z : ℝ) :
+    (P*u+Q*v+C)*z-(P*w+Q*z+C)*v = P*(u*z-w*v)+C*(z-v) := by ring
+
+theorem constant_nuisance_rank (u v w x y z P Q C U V D : ℝ)
+    (hd : u*(x-z)-v*(w-y)+(w*z-x*y) ≠ 0)
+    (h1 : u*P+v*Q+C=u*U+v*V+D)
+    (h2 : w*P+x*Q+C=w*U+x*V+D)
+    (h3 : y*P+z*Q+C=y*U+z*V+D) : P=U ∧ Q=V ∧ C=D := by
+  apply GRFP.JointRigidity.three_channel_identifiability u v 1 w x 1 y z 1 P Q C U V D
+  · intro h
+    apply hd
+    linear_combination h
+  · simpa using h1
+  · simpa using h2
+  · simpa using h3
+
+theorem fourth_collision :
+    (7:ℤ)^2+24^2+25^2+34^2=14^2+15^2+31^2+32^2 ∧
+    (7:ℤ)^4+24^4+25^4+34^4=14^4+15^4+31^4+32^4 ∧
+    (7:ℤ)^6+24^6+25^6+34^6=14^6+15^6+31^6+32^6 ∧
+    (7:ℤ)^8+24^8+25^8+34^8≠14^8+15^8+31^8+32^8 := by norm_num
+
+theorem fourth_newton (a b c d : ℝ) :
+    24*(a*b*c*d) = (a+b+c+d)^4-6*(a+b+c+d)^2*(a^2+b^2+c^2+d^2)+
+    3*(a^2+b^2+c^2+d^2)^2+8*(a+b+c+d)*(a^3+b^3+c^3+d^3)-6*(a^4+b^4+c^4+d^4) := by ring
+
+theorem fourth_product_rigidity (a b c d e f g h : ℝ)
+    (h1 : a+b+c+d=e+f+g+h) (h2 : a^2+b^2+c^2+d^2=e^2+f^2+g^2+h^2)
+    (h3 : a^3+b^3+c^3+d^3=e^3+f^3+g^3+h^3)
+    (h4 : a^4+b^4+c^4+d^4=e^4+f^4+g^4+h^4) : a*b*c*d=e*f*g*h := by
+  have hp := fourth_newton a b c d
+  rw [h1,h2,h3,h4] at hp
+  linarith [fourth_newton e f g h]
+
+theorem scale_free_sixth (s A C : ℝ) (hs : s ≠ 0) (hA : A ≠ 0) :
+    (s^3*C)/(s*A)^3=C/A^3 := by field_simp
+
+theorem angle_gap (p q r s : ℝ) (hq : q ≠ 0) (hs : s ≠ 0) :
+    (1-p/q)-(1-r/s)=(r*q-p*s)/(q*s) := by
+  field_simp; ring
+
+theorem integer_angle_separation (p q r s : ℤ) (h : r*q-p*s ≠ 0) :
+    1 ≤ |r*q-p*s| := by
+  by_cases hp : 0 ≤ r*q-p*s
+  · rw [abs_of_nonneg hp]
+    omega
+  · rw [abs_of_neg (lt_of_not_ge hp)]
+    omega
+
+theorem scale_from_anchor (s t n : ℝ) (hn : n ≠ 0) (h : s*n^2=t*n^2) : s=t := by
+  exact GRFP.JointRigidity.lattice_scale_fixed s t (n^2) (pow_ne_zero 2 hn) h
+
+theorem joint_anchor_angle (s t n p q r k : ℝ) (hn : n ≠ 0) (hs : s ≠ 0)
+    (h0 : s*n^2=t*n^2) (h1 : s*p=t*r) (h2 : s*q=t*k) :
+    s=t ∧ p=r ∧ q=k ∧ 1-p/q=1-r/k := by
+  have e := scale_from_anchor s t n hn h0
+  subst t
+  have ep : p=r := mul_left_cancel₀ hs h1
+  have eq : q=k := mul_left_cancel₀ hs h2
+  exact ⟨rfl,ep,eq,by rw [ep,eq]⟩
+
+theorem anomaly_scale_degeneracy (G A S k : ℝ) (hk : k ≠ 0) :
+    G*(k*S)/(k*A)=G*S/A := by
+  by_cases hA : A=0
+  · simp [hA]
+  · field_simp
+
+theorem anomaly_anchor (G A S T : ℝ) (hG : G ≠ 0) (hA : A ≠ 0)
+    (h : G*S/A=G*T/A) : S=T := by
+  have hh := (div_eq_div_iff hA hA).mp h
+  have e : G*S=G*T := mul_right_cancel₀ hA hh
+  exact mul_left_cancel₀ hG e
+
+end GRFP.InverseBackreaction
+
+#print axioms GRFP.InverseBackreaction.friedmann_two_point
+#print axioms GRFP.InverseBackreaction.friedmann_rank_near_bang
+#print axioms GRFP.InverseBackreaction.log_channel_exact
+#print axioms GRFP.InverseBackreaction.log_channel_remainder
+#print axioms GRFP.InverseBackreaction.log_channel_limit
+#print axioms GRFP.InverseBackreaction.nuisance_cancel
+#print axioms GRFP.InverseBackreaction.constant_nuisance_rank
+#print axioms GRFP.InverseBackreaction.fourth_collision
+#print axioms GRFP.InverseBackreaction.fourth_newton
+#print axioms GRFP.InverseBackreaction.fourth_product_rigidity
+#print axioms GRFP.InverseBackreaction.scale_free_sixth
+#print axioms GRFP.InverseBackreaction.angle_gap
+#print axioms GRFP.InverseBackreaction.integer_angle_separation
+#print axioms GRFP.InverseBackreaction.scale_from_anchor
+#print axioms GRFP.InverseBackreaction.joint_anchor_angle
+#print axioms GRFP.InverseBackreaction.anomaly_scale_degeneracy
+#print axioms GRFP.InverseBackreaction.anomaly_anchor

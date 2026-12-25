@@ -482,3 +482,194 @@ end GRFP.InverseBackreaction
 #print axioms GRFP.InverseBackreaction.joint_anchor_angle
 #print axioms GRFP.InverseBackreaction.anomaly_scale_degeneracy
 #print axioms GRFP.InverseBackreaction.anomaly_anchor
+
+
+namespace GRFP.DeepClosure
+open Filter
+open scoped Topology
+
+theorem inverse_error_first (a b c d x y r s : ℝ) (h1 : a*x+b*y=r) (h2 : c*x+d*y=s) :
+    (a*d-b*c)*x=d*r-b*s := by linear_combination d*h1-b*h2
+
+theorem inverse_error_second (a b c d x y r s : ℝ) (h1 : a*x+b*y=r) (h2 : c*x+d*y=s) :
+    (a*d-b*c)*y=a*s-c*r := by linear_combination a*h2-c*h1
+
+theorem inverse_exact_first (a b c d x y r s : ℝ) (hd : a*d-b*c ≠ 0)
+    (h1 : a*x+b*y=r) (h2 : c*x+d*y=s) : x=(d*r-b*s)/(a*d-b*c) := by
+  apply (eq_div_iff hd).2
+  rw [mul_comm]
+  exact inverse_error_first a b c d x y r s h1 h2
+
+theorem inverse_exact_second (a b c d x y r s : ℝ) (hd : a*d-b*c ≠ 0)
+    (h1 : a*x+b*y=r) (h2 : c*x+d*y=s) : y=(a*s-c*r)/(a*d-b*c) := by
+  apply (eq_div_iff hd).2
+  rw [mul_comm]
+  exact inverse_error_second a b c d x y r s h1 h2
+
+theorem inverse_bound_first (a b c d x y r s E : ℝ) (hr : |r| ≤ E) (hs : |s| ≤ E)
+    (h1 : a*x+b*y=r) (h2 : c*x+d*y=s) :
+    |a*d-b*c| * |x| ≤ (|d|+|b|)*E := by
+  calc
+    _ = |(a*d-b*c)*x| := by rw [abs_mul]
+    _ = |d*r-b*s| := by rw [inverse_error_first a b c d x y r s h1 h2]
+    _ ≤ |d*r|+|b*s| := by simpa only [sub_eq_add_neg, abs_neg] using abs_add_le (d*r) (-(b*s))
+    _ ≤ _ := by
+      rw [abs_mul, abs_mul, add_mul]
+      exact add_le_add (mul_le_mul_of_nonneg_left hr (abs_nonneg d)) (mul_le_mul_of_nonneg_left hs (abs_nonneg b))
+
+theorem inverse_bound_second (a b c d x y r s E : ℝ) (hr : |r| ≤ E) (hs : |s| ≤ E)
+    (h1 : a*x+b*y=r) (h2 : c*x+d*y=s) :
+    |a*d-b*c| * |y| ≤ (|a|+|c|)*E := by
+  calc
+    _ = |(a*d-b*c)*y| := by rw [abs_mul]
+    _ = |a*s-c*r| := by rw [inverse_error_second a b c d x y r s h1 h2]
+    _ ≤ |a*s|+|c*r| := by simpa only [sub_eq_add_neg, abs_neg] using abs_add_le (a*s) (-(c*r))
+    _ ≤ _ := by
+      rw [abs_mul, abs_mul, add_mul]
+      exact add_le_add (mul_le_mul_of_nonneg_left hs (abs_nonneg a)) (mul_le_mul_of_nonneg_left hr (abs_nonneg c))
+
+theorem rank_one_nonunique (a b c d : ℝ) (h : a*d=b*c) (hb : b ≠ 0) :
+    ∃ x y : ℝ, x ≠ 0 ∧ a*x+b*y=0 ∧ c*x+d*y=0 := by
+  refine ⟨b,-a,hb,?_,?_⟩
+  · ring
+  · linear_combination -h
+
+theorem unknown_remainder_obstruction (P Q : ℝ) (u v r : ℝ → ℝ) :
+    ∃ s : ℝ → ℝ, ∀ a, P*u a+Q*v a+r a=P*u a+(Q+1)*v a+s a := by
+  refine ⟨fun a => r a-v a,?_⟩
+  intro a
+  ring
+
+theorem normalized_remainder_obstruction (Q r v : ℝ) (hv : v ≠ 0) :
+    (r-Q*v)/v=r/v-Q := by field_simp; ring
+
+theorem two_remainders_unique (l : Filter ℝ) [NeBot l] (f e d : ℝ → ℝ) (P Q : ℝ)
+    (h : ∀ᶠ a in l, P+e a=Q+d a) (hf : ∀ᶠ a in l, f a=P+e a)
+    (he : Tendsto e l (𝓝 0)) (hd : Tendsto d l (𝓝 0)) : P=Q := by
+  apply GRFP.SpectralClosure.limit_channel_unique l f e d P Q hf _ he hd
+  filter_upwards [h,hf] with a ha hb
+  exact hb.trans ha
+
+theorem vanishing_channel_limit (l : Filter ℝ) (v : ℝ → ℝ) (P Q : ℝ)
+    (hv : Tendsto v l (𝓝 0)) :
+    Tendsto (fun a => P*v a) l (𝓝 0) ∧ Tendsto (fun a => Q*v a) l (𝓝 0) := by
+  constructor
+  · simpa only [mul_zero] using (tendsto_const_nhds.mul hv : Tendsto (fun a => P*v a) l (𝓝 (P*0)))
+  · simpa only [mul_zero] using (tendsto_const_nhds.mul hv : Tendsto (fun a => Q*v a) l (𝓝 (Q*0)))
+
+theorem scale_anchor_positive (s t n m : ℝ) (hs : 0 < s) (hn : 0 < n) (hm : 0 < m)
+    (h : s*n^2=t*m^2) (hscale : s=t) : n=m := by
+  subst t
+  have hh : n^2=m^2 := mul_left_cancel₀ (ne_of_gt hs) h
+  have hz : (n-m)*(n+m)=0 := by linear_combination hh
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right (by linarith))
+
+theorem positive_mass_anchor (s t n : ℝ) (hn : 0 < n) (h : s*n^2=t*n^2) : s=t := by
+  exact GRFP.InverseBackreaction.scale_from_anchor s t n (ne_of_gt hn) h
+
+theorem integer_level_gap (n m : ℤ) (h : n < m) (hn : 0 ≤ n) : n*(n+1)+2 ≤ m*(m+1) := by
+  have h2 : 0 ≤ (m-n-1)*(m+n+2) := mul_nonneg (by omega) (by omega)
+  nlinarith
+
+theorem angle_order (p q : ℝ) (hp : 0 < p) (hq : p < q) : 0 < 1-p/q ∧ 1-p/q < 1 := by
+  have hq0 : 0 < q := lt_trans hp hq
+  constructor
+  · have h := (div_lt_iff₀ hq0).2 (show p < 1*q by simpa only [one_mul] using hq)
+    linarith
+  · have h := div_pos hp hq0
+    linarith
+
+theorem anomaly_ratio_obstruction (A S k : ℝ) (hA : A ≠ 0) (hk : k ≠ 0) : (k*S)/(k*A)=S/A := by field_simp
+
+theorem anomaly_two_channels (A B S T : ℝ) (hA : A ≠ 0) (hB : B ≠ 0) (hS : S ≠ 0)
+    (h1 : S/A=T/B) (h2 : S=T) : A=B := by
+  subst T
+  have h := (div_eq_div_iff hA hB).mp h1
+  exact (mul_left_cancel₀ hS h).symm
+
+theorem newton_2_2 (a b : ℝ) : 2*(a*b)=(a+b)*(a^1+b^1)-1*(a^2+b^2) := by ring
+
+theorem characteristic_2 (a b x : ℝ) : (x-a)*(x-b)=x^2-(a+b)*x^1+(a*b) := by ring
+
+theorem newton_3_2 (a b c : ℝ) : 2*(a*b+a*c+b*c)=(a+b+c)*(a^1+b^1+c^1)-1*(a^2+b^2+c^2) := by ring
+
+theorem newton_3_3 (a b c : ℝ) : 3*(a*b*c)=(a*b+a*c+b*c)*(a^1+b^1+c^1)-(a+b+c)*(a^2+b^2+c^2)+1*(a^3+b^3+c^3) := by ring
+
+theorem characteristic_3 (a b c x : ℝ) : (x-a)*(x-b)*(x-c)=x^3-(a+b+c)*x^2+(a*b+a*c+b*c)*x^1-(a*b*c) := by ring
+
+theorem newton_4_2 (a b c d : ℝ) : 2*(a*b+a*c+a*d+b*c+b*d+c*d)=(a+b+c+d)*(a^1+b^1+c^1+d^1)-1*(a^2+b^2+c^2+d^2) := by ring
+
+theorem newton_4_3 (a b c d : ℝ) : 3*(a*b*c+a*b*d+a*c*d+b*c*d)=(a*b+a*c+a*d+b*c+b*d+c*d)*(a^1+b^1+c^1+d^1)-(a+b+c+d)*(a^2+b^2+c^2+d^2)+1*(a^3+b^3+c^3+d^3) := by ring
+
+theorem newton_4_4 (a b c d : ℝ) : 4*(a*b*c*d)=(a*b*c+a*b*d+a*c*d+b*c*d)*(a^1+b^1+c^1+d^1)-(a*b+a*c+a*d+b*c+b*d+c*d)*(a^2+b^2+c^2+d^2)+(a+b+c+d)*(a^3+b^3+c^3+d^3)-1*(a^4+b^4+c^4+d^4) := by ring
+
+theorem characteristic_4 (a b c d x : ℝ) : (x-a)*(x-b)*(x-c)*(x-d)=x^4-(a+b+c+d)*x^3+(a*b+a*c+a*d+b*c+b*d+c*d)*x^2-(a*b*c+a*b*d+a*c*d+b*c*d)*x^1+(a*b*c*d) := by ring
+
+theorem newton_5_2 (a b c d e : ℝ) : 2*(a*b+a*c+a*d+a*e+b*c+b*d+b*e+c*d+c*e+d*e)=(a+b+c+d+e)*(a^1+b^1+c^1+d^1+e^1)-1*(a^2+b^2+c^2+d^2+e^2) := by ring
+
+theorem newton_5_3 (a b c d e : ℝ) : 3*(a*b*c+a*b*d+a*b*e+a*c*d+a*c*e+a*d*e+b*c*d+b*c*e+b*d*e+c*d*e)=(a*b+a*c+a*d+a*e+b*c+b*d+b*e+c*d+c*e+d*e)*(a^1+b^1+c^1+d^1+e^1)-(a+b+c+d+e)*(a^2+b^2+c^2+d^2+e^2)+1*(a^3+b^3+c^3+d^3+e^3) := by ring
+
+theorem newton_5_4 (a b c d e : ℝ) : 4*(a*b*c*d+a*b*c*e+a*b*d*e+a*c*d*e+b*c*d*e)=(a*b*c+a*b*d+a*b*e+a*c*d+a*c*e+a*d*e+b*c*d+b*c*e+b*d*e+c*d*e)*(a^1+b^1+c^1+d^1+e^1)-(a*b+a*c+a*d+a*e+b*c+b*d+b*e+c*d+c*e+d*e)*(a^2+b^2+c^2+d^2+e^2)+(a+b+c+d+e)*(a^3+b^3+c^3+d^3+e^3)-1*(a^4+b^4+c^4+d^4+e^4) := by ring
+
+theorem newton_5_5 (a b c d e : ℝ) : 5*(a*b*c*d*e)=(a*b*c*d+a*b*c*e+a*b*d*e+a*c*d*e+b*c*d*e)*(a^1+b^1+c^1+d^1+e^1)-(a*b*c+a*b*d+a*b*e+a*c*d+a*c*e+a*d*e+b*c*d+b*c*e+b*d*e+c*d*e)*(a^2+b^2+c^2+d^2+e^2)+(a*b+a*c+a*d+a*e+b*c+b*d+b*e+c*d+c*e+d*e)*(a^3+b^3+c^3+d^3+e^3)-(a+b+c+d+e)*(a^4+b^4+c^4+d^4+e^4)+1*(a^5+b^5+c^5+d^5+e^5) := by ring
+
+theorem characteristic_5 (a b c d e x : ℝ) : (x-a)*(x-b)*(x-c)*(x-d)*(x-e)=x^5-(a+b+c+d+e)*x^4+(a*b+a*c+a*d+a*e+b*c+b*d+b*e+c*d+c*e+d*e)*x^3-(a*b*c+a*b*d+a*b*e+a*c*d+a*c*e+a*d*e+b*c*d+b*c*e+b*d*e+c*d*e)*x^2+(a*b*c*d+a*b*c*e+a*b*d*e+a*c*d*e+b*c*d*e)*x^1-(a*b*c*d*e) := by ring
+
+theorem fourth_moment_positive (a b : ℝ) : (a^2+b^2)^2 ≤ 2*(a^4+b^4) := by nlinarith [sq_nonneg (a^2-b^2)]
+
+theorem fourth_moment_upper (a b : ℝ) : a^4+b^4 ≤ (a^2+b^2)^2 := by nlinarith [mul_nonneg (sq_nonneg a) (sq_nonneg b)]
+
+theorem moment_variance_three (a b c : ℝ) : 3*(a^2+b^2+c^2)-(a+b+c)^2=(a-b)^2+(a-c)^2+(b-c)^2 := by ring
+
+theorem moment_variance_four (a b c d : ℝ) : 4*(a^2+b^2+c^2+d^2)-(a+b+c+d)^2=(a-b)^2+(a-c)^2+(a-d)^2+(b-c)^2+(b-d)^2+(c-d)^2 := by ring
+
+theorem moment_variance_five (a b c d e : ℝ) : 5*(a^2+b^2+c^2+d^2+e^2)-(a+b+c+d+e)^2=(a-b)^2+(a-c)^2+(a-d)^2+(a-e)^2+(b-c)^2+(b-d)^2+(b-e)^2+(c-d)^2+(c-e)^2+(d-e)^2 := by ring
+
+theorem fourth_collision_gap  : (7:ℤ)^8+24^8+25^8+34^8-(14^8+15^8+31^8+32^8)=92021529600 := by norm_num
+
+theorem joint_two_sector_anchor (a b c d F B U V s t n : ℝ) (hd : a*d-b*c ≠ 0) (hn : n ≠ 0)
+    (h1 : a*F+b*B=a*U+b*V) (h2 : c*F+d*B=c*U+d*V)
+    (h3 : s*n^2=t*n^2) : F=U ∧ B=V ∧ s=t := by
+  obtain ⟨hf,hb⟩ := GRFP.SpectralClosure.sector_channel_separation a b c d F B U V hd h1 h2
+  exact ⟨hf,hb,GRFP.InverseBackreaction.scale_from_anchor s t n hn h3⟩
+
+end GRFP.DeepClosure
+
+#print axioms GRFP.DeepClosure.inverse_error_first
+#print axioms GRFP.DeepClosure.inverse_error_second
+#print axioms GRFP.DeepClosure.inverse_exact_first
+#print axioms GRFP.DeepClosure.inverse_exact_second
+#print axioms GRFP.DeepClosure.inverse_bound_first
+#print axioms GRFP.DeepClosure.inverse_bound_second
+#print axioms GRFP.DeepClosure.rank_one_nonunique
+#print axioms GRFP.DeepClosure.unknown_remainder_obstruction
+#print axioms GRFP.DeepClosure.normalized_remainder_obstruction
+#print axioms GRFP.DeepClosure.two_remainders_unique
+#print axioms GRFP.DeepClosure.vanishing_channel_limit
+#print axioms GRFP.DeepClosure.scale_anchor_positive
+#print axioms GRFP.DeepClosure.positive_mass_anchor
+#print axioms GRFP.DeepClosure.integer_level_gap
+#print axioms GRFP.DeepClosure.angle_order
+#print axioms GRFP.DeepClosure.anomaly_ratio_obstruction
+#print axioms GRFP.DeepClosure.anomaly_two_channels
+#print axioms GRFP.DeepClosure.newton_2_2
+#print axioms GRFP.DeepClosure.characteristic_2
+#print axioms GRFP.DeepClosure.newton_3_2
+#print axioms GRFP.DeepClosure.newton_3_3
+#print axioms GRFP.DeepClosure.characteristic_3
+#print axioms GRFP.DeepClosure.newton_4_2
+#print axioms GRFP.DeepClosure.newton_4_3
+#print axioms GRFP.DeepClosure.newton_4_4
+#print axioms GRFP.DeepClosure.characteristic_4
+#print axioms GRFP.DeepClosure.newton_5_2
+#print axioms GRFP.DeepClosure.newton_5_3
+#print axioms GRFP.DeepClosure.newton_5_4
+#print axioms GRFP.DeepClosure.newton_5_5
+#print axioms GRFP.DeepClosure.characteristic_5
+#print axioms GRFP.DeepClosure.fourth_moment_positive
+#print axioms GRFP.DeepClosure.fourth_moment_upper
+#print axioms GRFP.DeepClosure.moment_variance_three
+#print axioms GRFP.DeepClosure.moment_variance_four
+#print axioms GRFP.DeepClosure.moment_variance_five
+#print axioms GRFP.DeepClosure.fourth_collision_gap
+#print axioms GRFP.DeepClosure.joint_two_sector_anchor

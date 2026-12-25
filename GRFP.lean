@@ -194,11 +194,11 @@ theorem remainder_absorption (P Q P' Q' u v r : ℝ) :
     P*u+Q*v+r = P'*u+Q'*v+(r+(P-P')*u+(Q-Q')*v) := by ring
 
 theorem bounded_absorption (Q Q' v r B C : ℝ) (hr : |r| ≤ B) (hv : |v| ≤ C) :
-    |r+(Q-Q')*v| ≤ B+|Q-Q'|*C := by
+    |r+(Q-Q')*v| ≤ B+ |Q-Q'| * C := by
   calc
-    _ ≤ |r|+|(Q-Q')*v| := abs_add_le _ _
-    _ = |r|+|Q-Q'|*|v| := by rw [abs_mul]
-    _ ≤ B+|Q-Q'|*C := add_le_add hr (mul_le_mul_of_nonneg_left hv (abs_nonneg _))
+    _ ≤ |r|+ |(Q-Q')*v| := abs_add_le _ _
+    _ = |r|+ |Q-Q'| * |v| := by rw [abs_mul]
+    _ ≤ B+ |Q-Q'| * C := add_le_add hr (mul_le_mul_of_nonneg_left hv (abs_nonneg _))
 
 theorem scale_ratio_rigidity (s t p q r k : ℝ) (ht : t ≠ 0)
     (h1 : s*p=t*r) (h2 : s*q=t*k) : p*k=q*r := by

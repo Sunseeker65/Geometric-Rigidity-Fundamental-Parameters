@@ -913,7 +913,7 @@ namespace GRFP.StateClosure
   rw [hx,hy,hz]
   ring
 
- theorem bloch_work_compensation (k M dM x z dx dz : ℝ)
+ theorem bloch_work_compensation (k M dM x _z dx dz : ℝ)
     (h : k*dz+M*dx=0) : k*dz+dM*x+M*dx=dM*x := by linarith
 
  theorem work_channel_separates (m n x y v : ℝ) (hv : v ≠ 0)
@@ -948,3 +948,112 @@ end GRFP.StateClosure
 #print axioms GRFP.StateClosure.work_channel_separates
 #print axioms GRFP.StateClosure.energy_and_work_separate
 #print axioms GRFP.StateClosure.energy_work_fixed_vacuum
+
+/- Dynamic closure of a single resolved Dirac mode. Equality of the
+   vacuum-subtracted channels and their jets is a hypothesis, not a
+   consequence of equality of the total renormalized stress tensor. -/
+namespace GRFP.DynamicClosure
+
+theorem positive_mass_square_injective (m n : ℝ) (hm : 0 < m) (hn : 0 < n)
+    (h : m^2=n^2) : m=n := by
+  have h0 : (m-n)*(m+n)=0 := by nlinarith
+  rcases mul_eq_zero.mp h0 with h1 | h1
+  · linarith
+  · linarith
+
+theorem weighted_y_from_x_jet (k m n dx du y v : ℝ) (hk : k ≠ 0)
+    (hx : dx = -2*k*y) (hu : du = -2*k*v) (h : m*dx=n*du) : m*y=n*v := by
+  rw [hx,hu] at h
+  have h0 : k*(m*y-n*v)=0 := by linear_combination -h/2
+  exact sub_eq_zero.mp ((mul_eq_zero.mp h0).resolve_left hk)
+
+theorem weighted_y_jet_mass_constraint (k a m n x u z dy dv : ℝ)
+    (hy : dy=2*k*x-2*m*a*z) (hv : dv=2*k*u-2*n*a*z)
+    (hx : m*x=n*u) (hd : m*dy=n*dv) : (m^2-n^2)*a*z=0 := by
+  rw [hy,hv] at hd
+  linear_combination k*hx-hd/2
+
+theorem mass_from_nonzero_longitudinal (m n a z : ℝ) (hm : 0 < m) (hn : 0 < n)
+    (ha : a ≠ 0) (hz : z ≠ 0) (h : (m^2-n^2)*a*z=0) : m=n := by
+  have h1 := (mul_eq_zero.mp h).resolve_right hz
+  have h2 := (mul_eq_zero.mp h1).resolve_right ha
+  exact positive_mass_square_injective m n hm hn (sub_eq_zero.mp h2)
+
+theorem dynamic_mass_rigidity (k a m n x u z dy dv : ℝ)
+    (hm : 0 < m) (hn : 0 < n) (ha : a ≠ 0) (hz : z ≠ 0)
+    (hy : dy=2*k*x-2*m*a*z) (hv : dv=2*k*u-2*n*a*z)
+    (hx : m*x=n*u) (hd : m*dy=n*dv) : m=n := by
+  exact mass_from_nonzero_longitudinal m n a z hm hn ha hz
+    (weighted_y_jet_mass_constraint k a m n x u z dy dv hy hv hx hd)
+
+theorem zero_longitudinal_jet_forces_y (m a y dz : ℝ) (hm : m ≠ 0) (ha : a ≠ 0)
+    (h : dz=2*m*a*y) (hd : dz=0) : y=0 := by
+  have h0 : (2*m*a)*y=0 := by linarith
+  exact (mul_eq_zero.mp h0).resolve_left (mul_ne_zero (mul_ne_zero (by norm_num) hm) ha)
+
+theorem zero_transverse_jet_forces_x (k x dy : ℝ) (hk : k ≠ 0)
+    (h : dy=2*k*x) (hd : dy=0) : x=0 := by
+  have h0 : (2*k)*x=0 := by linarith
+  exact (mul_eq_zero.mp h0).resolve_left (mul_ne_zero (by norm_num) hk)
+
+theorem nonzero_purity_excludes_flat_longitudinal (k m a x y z dy dz : ℝ)
+    (hk : k ≠ 0) (hm : m ≠ 0) (ha : a ≠ 0)
+    (hy : dy=2*k*x-2*m*a*z) (hz : dz=2*m*a*y)
+    (hp : 0 < x^2+y^2+z^2) : z ≠ 0 ∨ dy ≠ 0 ∨ dz ≠ 0 := by
+  by_contra h
+  push_neg at h
+  rcases h with ⟨h1,h2,h3⟩
+  have hy0 := zero_longitudinal_jet_forces_y m a y dz hm ha hz h3
+  have hx0 := zero_transverse_jet_forces_x k x dy hk (by simpa [h1] using hy) h2
+  simp [hx0,hy0,h1] at hp
+
+theorem state_from_weighted_channels (m x u y v z q : ℝ) (hm : m ≠ 0)
+    (hx : m*x=m*u) (hy : m*y=m*v) (hz : z=q) : x=u ∧ y=v ∧ z=q := by
+  exact ⟨mul_left_cancel₀ hm hx, mul_left_cancel₀ hm hy, hz⟩
+
+theorem vacuum_square_mass_constraint (k a m n U V : ℝ)
+    (hU : U^2=k^2+m^2*a^2) (hV : V^2=k^2+n^2*a^2) (h : U=V) :
+    (m^2-n^2)*a^2=0 := by
+  subst V
+  linear_combination hV-hU
+
+theorem vacuum_energy_mass_rigidity (k a m n U V : ℝ) (ha : a ≠ 0)
+    (hm : 0 < m) (hn : 0 < n)
+    (hU : U^2=k^2+m^2*a^2) (hV : V^2=k^2+n^2*a^2) (h : U=V) : m=n := by
+  have h0 := vacuum_square_mass_constraint k a m n U V hU hV h
+  exact positive_mass_square_injective m n hm hn
+    (sub_eq_zero.mp ((mul_eq_zero.mp h0).resolve_right (pow_ne_zero 2 ha)))
+
+theorem bang_energy_state_rigidity (k x y : ℝ) (hk : k ≠ 0)
+    (h : k+k*x=k+k*y) : x=y := by
+  have h0 : k*(x-y)=0 := by linear_combination h
+  exact sub_eq_zero.mp ((mul_eq_zero.mp h0).resolve_left hk)
+
+theorem bang_work_jet_constraint (k m n c y v : ℝ)
+    (h : m^2*c-2*k^2*m*y=n^2*c-2*k^2*n*v) :
+    (m^2-n^2)*c=2*k^2*(m*y-n*v) := by
+  linear_combination h
+
+theorem bang_work_jet_mass_rigidity (k m n c y v : ℝ)
+    (hm : 0 < m) (hn : 0 < n) (hc : c ≠ 0)
+    (h : m^2*c-2*k^2*m*y=n^2*c-2*k^2*n*v) (hy : m*y=n*v) : m=n := by
+  have h0 : (m^2-n^2)*c=0 := by linear_combination h+2*k^2*hy
+  exact positive_mass_square_injective m n hm hn
+    (sub_eq_zero.mp ((mul_eq_zero.mp h0).resolve_right hc))
+
+end GRFP.DynamicClosure
+
+#print axioms GRFP.DynamicClosure.positive_mass_square_injective
+#print axioms GRFP.DynamicClosure.weighted_y_from_x_jet
+#print axioms GRFP.DynamicClosure.weighted_y_jet_mass_constraint
+#print axioms GRFP.DynamicClosure.mass_from_nonzero_longitudinal
+#print axioms GRFP.DynamicClosure.dynamic_mass_rigidity
+#print axioms GRFP.DynamicClosure.zero_longitudinal_jet_forces_y
+#print axioms GRFP.DynamicClosure.zero_transverse_jet_forces_x
+#print axioms GRFP.DynamicClosure.nonzero_purity_excludes_flat_longitudinal
+#print axioms GRFP.DynamicClosure.state_from_weighted_channels
+#print axioms GRFP.DynamicClosure.vacuum_square_mass_constraint
+#print axioms GRFP.DynamicClosure.vacuum_energy_mass_rigidity
+#print axioms GRFP.DynamicClosure.bang_energy_state_rigidity
+#print axioms GRFP.DynamicClosure.bang_work_jet_constraint
+#print axioms GRFP.DynamicClosure.bang_work_jet_mass_rigidity

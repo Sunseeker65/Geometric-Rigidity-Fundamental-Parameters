@@ -269,7 +269,7 @@ theorem limit_channel_unique (l : Filter ℝ) [NeBot l] (f e d : ℝ → ℝ)
 
 theorem residual_channel (P Q u v r : ℝ) (hv : v ≠ 0) :
     (P*u+Q*v+r-P*u)/v = Q+r/v := by
-  field_simp <;> ring
+  field_simp; ring
 
 theorem residual_difference (P Q Q' u v r r' : ℝ) (hv : v ≠ 0)
     (h : P*u+Q*v+r=P*u+Q'*v+r') : Q-Q'=(r'-r)/v := by
@@ -293,7 +293,7 @@ theorem two_moment_scale (s t A B : ℝ) (hA : A ≠ 0)
 
 theorem scale_free_moment (s A B : ℝ) (hs : s ≠ 0) (hA : A ≠ 0) :
     (s^2*B)/(s*A)^2=B/A^2 := by
-  field_simp <;> ring
+  field_simp
 
 theorem scale_free_collision (s t A B C D : ℝ) (hs : s ≠ 0) (ht : t ≠ 0)
     (hA : A ≠ 0) (hC : C ≠ 0)
@@ -305,7 +305,7 @@ theorem scale_free_collision (s t A B C D : ℝ) (hs : s ≠ 0) (ht : t ≠ 0)
 
 theorem common_scale_angle (s p q : ℝ) (hs : s ≠ 0) (hq : q ≠ 0) :
     1-(s*p)/(s*q)=1-p/q := by
-  field_simp <;> ring
+  field_simp
 
 theorem boson_level_injective (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y)
     (h : x*(x+1)=y*(y+1)) : x=y := by

@@ -1587,7 +1587,7 @@ theorem pair_zero_budget (w v e f : ℝ) (hw : 0<w) (hv : 0<v)
 -- Explicit first-jet collision at equal k=c=1 and equal bang energy z=0.
 -- m=1, n=2, Y=0 and Y=3/4. Both states lie in the Bloch ball.
 theorem positive_budget_jet_collision :
-    ∃ m n y v : ℝ, 0<m ∧ m<n ∧ y^2≤1 ∧ v^2≤1 ∧
+    ∃ m n y v : ℝ, (0 < m) ∧ (m < n) ∧ (y^2 ≤ 1) ∧ (v^2 ≤ 1) ∧
       m^2-2*m*y=n^2-2*n*v := by
   exact ⟨1,2,0,3/4,by norm_num,by norm_num,by norm_num,by norm_num,by norm_num⟩
 
@@ -1595,7 +1595,8 @@ theorem positive_budget_jet_collision :
 theorem longitudinal_second_jet (a y : ℝ → ℝ) (m c dy : ℝ)
     (ha : HasDerivAt a c 0) (hy : HasDerivAt y dy 0) (h0 : a 0=0) :
     HasDerivAt (fun t => 2*m*(a t*y t)) (2*m*(c*y 0)) 0 := by
-  simpa only [h0,zero_mul,add_zero] using (ha.mul hy).const_mul (2*m)
+  have h := (ha.mul hy).const_mul (2*m)
+  simpa only [h0, zero_mul, add_zero, zero_add] using h
 
 -- Conservation of Bloch norm from the actual differential equations.
 theorem norm_derivative_zero (x y z : ℝ → ℝ) (k b t : ℝ)
@@ -1604,7 +1605,7 @@ theorem norm_derivative_zero (x y z : ℝ → ℝ) (k b t : ℝ)
     (hz : HasDerivAt z (2*b*y t) t) :
     HasDerivAt (fun s => x s*x s+y s*y s+z s*z s) 0 t := by
   have h := ((hx.mul hx).add (hy.mul hy)).add (hz.mul hz)
-  convert h using 1 <;> ring
+  convert h using 1; ring
 
 end GRFP.StateClosure
 #print axioms GRFP.StateClosure.pure_non_aligned
@@ -1615,3 +1616,38 @@ end GRFP.StateClosure
 #print axioms GRFP.StateClosure.positive_budget_jet_collision
 #print axioms GRFP.StateClosure.longitudinal_second_jet
 #print axioms GRFP.StateClosure.norm_derivative_zero
+
+namespace GRFP.BudgetRigidity
+
+-- Quantitative state compensation bound directly from the Bloch ball.
+theorem transverse_budget_bound (x y z : ℝ)
+    (h : x^2+y^2+z^2 ≤ 1) : y^2 ≤ 2*(1+z) := by
+  nlinarith [sq_nonneg x, sq_nonneg (z+1)]
+
+-- Equal first work jets require a minimum transverse budget.
+theorem collision_budget_bound (m n k c y v z q : ℝ)
+    (hy : y^2 ≤ 2*(1+z)) (hv : v^2 ≤ 2*(1+q))
+    (h : m^2*c-2*k^2*m*y=n^2*c-2*k^2*n*v) :
+    ((m^2-n^2)*c)^2 ≤ 16*k^4*(m^2*(1+z)+n^2*(1+q)) := by
+  have he : (m^2-n^2)*c=2*k^2*(m*y-n*v) := by linear_combination h
+  have h1 := mul_nonneg (sq_nonneg m) (sub_nonneg.mpr hy)
+  have h2 := mul_nonneg (sq_nonneg n) (sub_nonneg.mpr hv)
+  have h3 : (m*y-n*v)^2 ≤ 4*(m^2*(1+z)+n^2*(1+q)) := by
+    nlinarith [sq_nonneg (m*y+n*v)]
+  have h4 := mul_nonneg (sq_nonneg (2*k^2)) (sub_nonneg.mpr h3)
+  rw [he]
+  nlinarith only [h4]
+
+-- General transverse state, not just the aligned state.
+theorem full_energy_work_derivative (a u x z : ℝ → ℝ) (m k t c du y : ℝ)
+    (ha : HasDerivAt a c t) (hu : HasDerivAt u du t)
+    (hx : HasDerivAt x (-2*k*y) t)
+    (hz : HasDerivAt z (2*m*a t*y) t) :
+    HasDerivAt (fun s => u s+k*z s+m*(a s*x s)) (du+m*c*x t) t := by
+  have h := (hu.add (hz.const_mul k)).add ((ha.mul hx).const_mul m)
+  convert h using 1; ring
+
+end GRFP.BudgetRigidity
+#print axioms GRFP.BudgetRigidity.transverse_budget_bound
+#print axioms GRFP.BudgetRigidity.collision_budget_bound
+#print axioms GRFP.BudgetRigidity.full_energy_work_derivative

@@ -147,3 +147,99 @@ end GRFP.MomentRigidity
 #print axioms GRFP.MomentRigidity.two_species_rigidity
 #print axioms GRFP.MomentRigidity.three_species_collision
 #print axioms GRFP.MomentRigidity.three_squared_species_product
+
+/-! Joint rigidity: exact coefficient separation, remainder obstruction,
+three-species reconstruction and scale-independent lattice ratios. -/
+namespace GRFP.JointRigidity
+
+theorem cubic_certificate (x y z u v w t : ℝ)
+    (h1 : x+y+z = u+v+w) (h2 : x^2+y^2+z^2 = u^2+v^2+w^2)
+    (h3 : x^3+y^3+z^3 = u^3+v^3+w^3) :
+    (t-x)*(t-y)*(t-z) = (t-u)*(t-v)*(t-w) := by
+  have hp : x*y+x*z+y*z = u*v+u*w+v*w := by
+    nlinarith [congrArg (fun q : ℝ => q^2) h1]
+  have hq := GRFP.MomentRigidity.three_squared_species_product x y z u v w h1 h2 h3
+  linear_combination -t^2*h1 + t*hp - hq
+
+theorem three_ordered_rigidity (x y z u v w : ℝ)
+    (hxy : x ≤ y) (hyz : y ≤ z) (huv : u ≤ v) (hvw : v ≤ w)
+    (h1 : x+y+z = u+v+w) (h2 : x^2+y^2+z^2 = u^2+v^2+w^2)
+    (h3 : x^3+y^3+z^3 = u^3+v^3+w^3) : x=u ∧ y=v ∧ z=w := by
+  have rootX : (x-u)*(x-v)*(x-w)=0 := by
+    have h := cubic_certificate x y z u v w x h1 h2 h3
+    linear_combination -h
+  have rootU : (u-x)*(u-y)*(u-z)=0 := by
+    have h := cubic_certificate x y z u v w u h1 h2 h3
+    linear_combination h
+  have hxu : u ≤ x := by
+    rcases mul_eq_zero.mp rootX with h | h
+    · rcases mul_eq_zero.mp h with h | h <;> linarith
+    · linarith
+  have hux : x ≤ u := by
+    rcases mul_eq_zero.mp rootU with h | h
+    · rcases mul_eq_zero.mp h with h | h <;> linarith
+    · linarith
+  have e : x=u := le_antisymm hux hxu
+  have hs : y+z=v+w := by linarith
+  have hsq : y^2+z^2=v^2+w^2 := by rw [e] at h2; linarith
+  have hp : y*z=v*w := by nlinarith [congrArg (fun q : ℝ => q^2) hs]
+  have hr : (y-v)*(y-w)=0 := by linear_combination y*hs-hp
+  have ey : y=v := by
+    rcases mul_eq_zero.mp hr with h | h
+    · linarith
+    · linarith
+  exact ⟨e,ey,by linarith⟩
+
+theorem remainder_absorption (P Q P' Q' u v r : ℝ) :
+    P*u+Q*v+r = P'*u+Q'*v+(r+(P-P')*u+(Q-Q')*v) := by ring
+
+theorem bounded_absorption (Q Q' v r B C : ℝ) (hr : |r| ≤ B) (hv : |v| ≤ C) :
+    |r+(Q-Q')*v| ≤ B+|Q-Q'|*C := by
+  calc
+    _ ≤ |r|+|(Q-Q')*v| := abs_add_le _ _
+    _ = |r|+|Q-Q'|*|v| := by rw [abs_mul]
+    _ ≤ B+|Q-Q'|*C := add_le_add hr (mul_le_mul_of_nonneg_left hv (abs_nonneg _))
+
+theorem scale_ratio_rigidity (s t p q r k : ℝ) (ht : t ≠ 0)
+    (h1 : s*p=t*r) (h2 : s*q=t*k) : p*k=q*r := by
+  have h : t*(p*k-q*r)=0 := by linear_combination q*h1-p*h2
+  exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_left ht)
+
+theorem lattice_scale_fixed (s t p : ℝ) (hp : p ≠ 0) (h : s*p=t*p) : s=t := by
+  have hz : (s-t)*p=0 := by linear_combination h
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right hp)
+
+theorem angle_identifiability (p q r s : ℝ) (hq : q ≠ 0) (hs : s ≠ 0) :
+    1-p/q = 1-r/s ↔ p*s=r*q := by
+  constructor
+  · intro h
+    have e : p/q=r/s := by linarith
+    exact (div_eq_div_iff hq hs).mp e
+  · intro h
+    rw [(div_eq_div_iff hq hs).mpr h]
+
+theorem three_channel_identifiability (a b c d e f g h i x y z u v w : ℝ)
+    (hd : a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g) ≠ 0)
+    (h1 : a*x+b*y+c*z=a*u+b*v+c*w)
+    (h2 : d*x+e*y+f*z=d*u+e*v+f*w)
+    (h3 : g*x+h*y+i*z=g*u+h*v+i*w) : x=u ∧ y=v ∧ z=w := by
+  have hx : (a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g))*(x-u)=0 := by
+    linear_combination (e*i-f*h)*h1+(c*h-b*i)*h2+(b*f-c*e)*h3
+  have hy : (a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g))*(y-v)=0 := by
+    linear_combination (f*g-d*i)*h1+(a*i-c*g)*h2+(c*d-a*f)*h3
+  have hz : (a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g))*(z-w)=0 := by
+    linear_combination (d*h-e*g)*h1+(b*g-a*h)*h2+(a*e-b*d)*h3
+  exact ⟨sub_eq_zero.mp ((mul_eq_zero.mp hx).resolve_left hd),
+    sub_eq_zero.mp ((mul_eq_zero.mp hy).resolve_left hd),
+    sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left hd)⟩
+
+end GRFP.JointRigidity
+
+#print axioms GRFP.JointRigidity.cubic_certificate
+#print axioms GRFP.JointRigidity.three_ordered_rigidity
+#print axioms GRFP.JointRigidity.remainder_absorption
+#print axioms GRFP.JointRigidity.bounded_absorption
+#print axioms GRFP.JointRigidity.scale_ratio_rigidity
+#print axioms GRFP.JointRigidity.lattice_scale_fixed
+#print axioms GRFP.JointRigidity.angle_identifiability
+#print axioms GRFP.JointRigidity.three_channel_identifiability

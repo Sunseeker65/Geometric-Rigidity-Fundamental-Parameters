@@ -1001,7 +1001,7 @@ theorem nonzero_purity_excludes_flat_longitudinal (k m a x y z dy dz : ℝ)
     (hy : dy=2*k*x-2*m*a*z) (hz : dz=2*m*a*y)
     (hp : 0 < x^2+y^2+z^2) : z ≠ 0 ∨ dy ≠ 0 ∨ dz ≠ 0 := by
   by_contra h
-  push_neg at h
+  push Not at h
   rcases h with ⟨h1,h2,h3⟩
   have hy0 := zero_longitudinal_jet_forces_y m a y dz hm ha hz h3
   have hx0 := zero_transverse_jet_forces_x k x dy hk (by simpa [h1] using hy) h2
@@ -1057,3 +1057,109 @@ end GRFP.DynamicClosure
 #print axioms GRFP.DynamicClosure.bang_energy_state_rigidity
 #print axioms GRFP.DynamicClosure.bang_work_jet_constraint
 #print axioms GRFP.DynamicClosure.bang_work_jet_mass_rigidity
+
+/- Resolved jet closure and total-energy obstructions. These are local
+   algebraic consequences of the indicated dynamical jet equations. -/
+namespace GRFP.ChannelClosure
+
+theorem longitudinal_second_jet (m a da y dy ddz : ℝ)
+    (h : ddz=2*m*(da*y+a*dy)) (hy : y=0) : ddz=2*m*a*dy := by
+  rw [hy] at h
+  linear_combination h
+
+theorem longitudinal_two_jet_observable (k m a da x y z dy dz ddz : ℝ)
+    (hk : k ≠ 0) (hm : m ≠ 0) (ha : a ≠ 0)
+    (hy : dy=2*k*x-2*m*a*z) (hz : dz=2*m*a*y)
+    (hzz : ddz=2*m*(da*y+a*dy)) (hp : 0 < x^2+y^2+z^2) :
+    z ≠ 0 ∨ dz ≠ 0 ∨ ddz ≠ 0 := by
+  by_contra h
+  push Not at h
+  rcases h with ⟨hz0,hdz0,hddz0⟩
+  have hy0 := GRFP.DynamicClosure.zero_longitudinal_jet_forces_y m a y dz hm ha hz hdz0
+  have hdy0 := GRFP.DynamicClosure.zero_longitudinal_jet_forces_y m a dy ddz hm ha
+    (longitudinal_second_jet m a da y dy ddz hzz hy0) hddz0
+  have hx0 := GRFP.DynamicClosure.zero_transverse_jet_forces_x k x dy hk (by simpa [hz0] using hy) hdy0
+  simp [hx0,hy0,hz0] at hp
+
+theorem mass_from_longitudinal_two_jet (m n a z dz ddz : ℝ)
+    (hm : 0 < m) (hn : 0 < n) (ha : a ≠ 0)
+    (hobs : z ≠ 0 ∨ dz ≠ 0 ∨ ddz ≠ 0)
+    (h0 : (m^2-n^2)*a*z=0) (h1 : (m^2-n^2)*a*dz=0)
+    (h2 : (m^2-n^2)*a*ddz=0) : m=n := by
+  rcases hobs with hz | hz | hz
+  · exact GRFP.DynamicClosure.mass_from_nonzero_longitudinal m n a z hm hn ha hz h0
+  · exact GRFP.DynamicClosure.mass_from_nonzero_longitudinal m n a dz hm hn ha hz h1
+  · exact GRFP.DynamicClosure.mass_from_nonzero_longitudinal m n a ddz hm hn ha hz h2
+
+theorem differentiated_constraint (d a da z dz : ℝ)
+    (ha : a ≠ 0) (h0 : d*a*z=0) (h1 : d*(da*z+a*dz)=0) : d*a*dz=0 := by
+  have hz : d*z=0 := (mul_eq_zero.mp (show (d*z)*a=0 by linear_combination h0)).resolve_right ha
+  linear_combination h1-da*hz
+
+theorem twice_differentiated_constraint (d a da dda z dz ddz : ℝ)
+    (ha : a ≠ 0) (h0 : d*a*z=0) (h1 : d*a*dz=0)
+    (h2 : d*(dda*z+2*da*dz+a*ddz)=0) : d*a*ddz=0 := by
+  have hz : d*z=0 := (mul_eq_zero.mp (show (d*z)*a=0 by linear_combination h0)).resolve_right ha
+  have hd : d*dz=0 := (mul_eq_zero.mp (show (d*dz)*a=0 by linear_combination h1)).resolve_right ha
+  linear_combination h2-dda*hz-2*da*hd
+
+theorem resolved_jet_mass_rigidity (k m n a da dda x y z dy dz ddz : ℝ)
+    (hk : k ≠ 0) (hm : 0 < m) (hn : 0 < n) (ha : a ≠ 0)
+    (hy : dy=2*k*x-2*m*a*z) (hz : dz=2*m*a*y)
+    (hzz : ddz=2*m*(da*y+a*dy)) (hp : 0 < x^2+y^2+z^2)
+    (h0 : (m^2-n^2)*a*z=0)
+    (h1 : (m^2-n^2)*(da*z+a*dz)=0)
+    (h2 : (m^2-n^2)*(dda*z+2*da*dz+a*ddz)=0) : m=n := by
+  have hd := differentiated_constraint (m^2-n^2) a da z dz ha h0 h1
+  have hdd := twice_differentiated_constraint (m^2-n^2) a da dda z dz ddz ha h0 hd h2
+  exact mass_from_longitudinal_two_jet m n a z dz ddz hm hn ha
+    (longitudinal_two_jet_observable k m a da x y z dy dz ddz hk hm.ne' ha hy hz hzz hp) h0 hd hdd
+
+theorem total_energy_work_difference (a k U V dU dV P Q z q E dE : ℝ)
+    (hE : E=U+k*z+a*P) (hF : E=V+k*q+a*Q)
+    (hD : dE=dU+P) (hG : dE=dV+Q) :
+    k*(z-q)=V-U+a*(dU-dV) := by
+  linear_combination hF-hE-a*(hG-hD)
+
+theorem vacuum_work_identity (U dU m a : ℝ) (h : U*dU=m^2*a) :
+    U*(U-a*dU)=U^2-m^2*a^2 := by
+  linear_combination -a*h
+
+theorem vacuum_residual (U dU m a k : ℝ) (h : U*dU=m^2*a)
+    (hs : U^2=k^2+m^2*a^2) : U*(U-a*dU)=k^2 := by
+  linear_combination hs-a*h
+
+theorem total_energy_residual (E dE U dU k z a P : ℝ)
+    (hE : E=U+k*z+a*P) (hD : dE=dU+P) :
+    E-a*dE=U-a*dU+k*z := by
+  linear_combination hE-a*hD
+
+theorem residual_mass_rigidity (U V dU dV m n a k z : ℝ)
+    (hk : k ≠ 0) (ha : a ≠ 0) (hm : 0 < m) (hn : 0 < n)
+    (hU : U^2=k^2+m^2*a^2) (hV : V^2=k^2+n^2*a^2)
+    (hdU : U*dU=m^2*a) (hdV : V*dV=n^2*a)
+    (h : U-a*dU+k*z=V-a*dV+k*z) : m=n := by
+  have hR : U-a*dU=V-a*dV := by linarith
+  have hu := vacuum_residual U dU m a k hdU hU
+  have hv := vacuum_residual V dV n a k hdV hV
+  rw [← hR] at hv
+  have hr : U-a*dU ≠ 0 := by
+    intro hz
+    rw [hz, mul_zero] at hu
+    exact (pow_ne_zero 2 hk) hu.symm
+  have huv : U=V := mul_right_cancel₀ hr (hu.trans hv.symm)
+  exact GRFP.DynamicClosure.vacuum_energy_mass_rigidity k a m n U V ha hm hn hU hV huv
+
+end GRFP.ChannelClosure
+
+#print axioms GRFP.ChannelClosure.longitudinal_second_jet
+#print axioms GRFP.ChannelClosure.longitudinal_two_jet_observable
+#print axioms GRFP.ChannelClosure.mass_from_longitudinal_two_jet
+#print axioms GRFP.ChannelClosure.differentiated_constraint
+#print axioms GRFP.ChannelClosure.twice_differentiated_constraint
+#print axioms GRFP.ChannelClosure.resolved_jet_mass_rigidity
+#print axioms GRFP.ChannelClosure.total_energy_work_difference
+#print axioms GRFP.ChannelClosure.vacuum_work_identity
+#print axioms GRFP.ChannelClosure.vacuum_residual
+#print axioms GRFP.ChannelClosure.total_energy_residual
+#print axioms GRFP.ChannelClosure.residual_mass_rigidity

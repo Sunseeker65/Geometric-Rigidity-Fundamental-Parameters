@@ -852,3 +852,99 @@ end GRFP.InformationRigidity
 #print axioms GRFP.InformationRigidity.three_channel_third
 #print axioms GRFP.InformationRigidity.state_residual_gauge
 #print axioms GRFP.InformationRigidity.anomaly_cross_constraint
+
+/- Targeted state compensation tests. The pole observable is the finite-mode
+   positive-Lambda observable, not a theorem about the negative-Lambda branch. -/
+namespace GRFP.StateClosure
+
+ theorem pole_mixed_exclusion (w m x s : ℝ) (hw : 0 < w) (hm : 0 < m)
+    (hs : s < 1) (hx : -s ≤ x) : 0 < w * (m * (1+x)) := by
+  exact mul_pos hw (mul_pos hm (by linarith))
+
+ theorem pole_compensation_bound (m n x y : ℝ) (hn : 0 < n)
+    (hy : y ≤ 1) (h : m*(1+x)=n*(1+y)) : m*(1+x) ≤ 2*n := by
+  have h1 := mul_le_mul_of_nonneg_left (show 1+y ≤ 2 by linarith) hn.le
+  rw [h]
+  linarith
+
+ theorem pole_interval_separation (m n s t x y : ℝ) (hm : 0 ≤ m) (hn : 0 ≤ n)
+    (hx : -s ≤ x) (hy : y ≤ t) (hgap : n*(1+t) < m*(1-s)) :
+    n*(1+y) < m*(1+x) := by
+  have h1 := mul_le_mul_of_nonneg_left (show 1+y ≤ 1+t by linarith) hn
+  have h2 := mul_le_mul_of_nonneg_left (show 1-s ≤ 1+x by linarith) hm
+  exact h1.trans_lt (hgap.trans_le h2)
+
+ theorem pole_empty_saturates (x y z : ℝ) (h : x^2+y^2+z^2 ≤ 1) (hx : x = -1) :
+    y=0 ∧ z=0 := by
+  subst x
+  constructor <;> nlinarith [sq_nonneg y, sq_nonneg z]
+
+ theorem pole_purity_obstruction (x y z s : ℝ) (h : x^2+y^2+z^2=s^2)
+    (hs : 0 ≤ s) (hs1 : s < 1) : x ≠ -1 := by
+  intro hx
+  subst x
+  have h2 := mul_pos (show 0 < 1-s by linarith) (show 0 < 1+s by linarith)
+  nlinarith [sq_nonneg y, sq_nonneg z]
+
+ theorem pole_jump_separation (l m n x y : ℝ) (hl : 0 < l)
+    (h : n*(1+y) < m*(1+x)) : 6*l*(n*(1+y)) < 6*l*(m*(1+x)) := by
+  exact mul_lt_mul_of_pos_left h (by positivity)
+
+ theorem pole_observable_not_injective :
+    (2:ℝ)*(1+0)=1*(1+1) ∧ (2:ℝ) ≠ 1 := by norm_num
+
+ theorem pole_zero_observable_not_injective :
+    (2:ℝ)*(1+(-1))=3*(1+(-1)) ∧ (2:ℝ) ≠ 3 := by norm_num
+
+ theorem pole_and_square_single_species (m n x y : ℝ) (hm : 0 < m) (hn : 0 < n)
+    (hs : m^2=n^2) (hp : m*(1+x)=n*(1+y)) : m=n ∧ x=y := by
+  have hz : (m-n)*(m+n)=0 := by nlinarith
+  have he : m=n := by
+    rcases mul_eq_zero.mp hz with h | h
+    · linarith
+    · linarith
+  subst n
+  have hxy : m*(x-y)=0 := by linear_combination hp
+  exact ⟨rfl, sub_eq_zero.mp ((mul_eq_zero.mp hxy).resolve_left hm.ne')⟩
+
+ theorem bloch_tangent_purity (k M x y z dx dy dz : ℝ)
+    (hx : dx = -2*k*y) (hy : dy=2*k*x-2*M*z) (hz : dz=2*M*y) :
+    2*x*dx+2*y*dy+2*z*dz=0 := by
+  rw [hx,hy,hz]
+  ring
+
+ theorem bloch_work_compensation (k M dM x z dx dz : ℝ)
+    (h : k*dz+M*dx=0) : k*dz+dM*x+M*dx=dM*x := by linarith
+
+ theorem work_channel_separates (m n x y v : ℝ) (hv : v ≠ 0)
+    (h : v*(m*x)=v*(n*y)) : m*x=n*y := by
+  exact mul_left_cancel₀ hv h
+
+ theorem energy_and_work_separate (k m n a x y z q u v : ℝ)
+    (he : u+k*z+m*a*x=v+k*q+n*a*y) (hw : m*x=n*y) :
+    k*(z-q)=v-u := by
+  have h := congrArg (fun t : ℝ => a*t) hw
+  linear_combination he - h
+
+ theorem energy_work_fixed_vacuum (k m n a x y z q u : ℝ) (hk : k ≠ 0)
+    (he : u+k*z+m*a*x=u+k*q+n*a*y) (hw : m*x=n*y) : z=q := by
+  have h := congrArg (fun t : ℝ => a*t) hw
+  have hz : k*(z-q)=0 := by linear_combination he - h
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left hk)
+
+end GRFP.StateClosure
+
+#print axioms GRFP.StateClosure.pole_mixed_exclusion
+#print axioms GRFP.StateClosure.pole_compensation_bound
+#print axioms GRFP.StateClosure.pole_interval_separation
+#print axioms GRFP.StateClosure.pole_empty_saturates
+#print axioms GRFP.StateClosure.pole_purity_obstruction
+#print axioms GRFP.StateClosure.pole_jump_separation
+#print axioms GRFP.StateClosure.pole_observable_not_injective
+#print axioms GRFP.StateClosure.pole_zero_observable_not_injective
+#print axioms GRFP.StateClosure.pole_and_square_single_species
+#print axioms GRFP.StateClosure.bloch_tangent_purity
+#print axioms GRFP.StateClosure.bloch_work_compensation
+#print axioms GRFP.StateClosure.work_channel_separates
+#print axioms GRFP.StateClosure.energy_and_work_separate
+#print axioms GRFP.StateClosure.energy_work_fixed_vacuum

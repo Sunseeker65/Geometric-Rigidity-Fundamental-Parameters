@@ -28,7 +28,9 @@ theorem normalized_curvature_limit (l : Filter ℝ) (R e : ℝ → ℝ) (K : ℝ
   have ht : Tendsto (fun a => K + e a) l (𝓝 K) := by
     simpa only [add_zero] using (tendsto_const_nhds.add he :
       Tendsto (fun a => K + e a) l (𝓝 (K + 0)))
-  exact ht.congr' h.symm
+  refine ht.congr' ?_
+  filter_upwards [h] with a ha
+  exact ha.symm
 
 theorem mass_sum_from_limit {ι : Type*} [Fintype ι] (m : ι → ℝ)
     (G α L : ℝ) (hG : G ≠ 0) (hα : α ≠ 0)
@@ -37,22 +39,22 @@ theorem mass_sum_from_limit {ι : Type*} [Fintype ι] (m : ι → ℝ)
   rw [hL, coefficient_reconstruction G α _ hG hα]
 
 theorem mass_lattice_sum {ι : Type*} [Fintype ι] (m : ι → ℝ)
-    (n : ι → ℕ) (λ₀ : ℝ) (hm : ∀ j, (m j)^2 = λ₀ * (n j : ℝ)^2) :
-    massSquareSum m = λ₀ * ∑ j, (n j : ℝ)^2 := by
+    (n : ι → ℕ) (lam : ℝ) (hm : ∀ j, (m j)^2 = lam * (n j : ℝ)^2) :
+    massSquareSum m = lam * (∑ j, (n j : ℝ)^2) := by
   unfold massSquareSum
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl (fun j _ => hm j)
 
 theorem lattice_reconstruction {ι : Type*} [Fintype ι] (m : ι → ℝ)
-    (n : ι → ℕ) (G α λ₀ L : ℝ) (hG : G ≠ 0) (hα : α ≠ 0)
-    (hλ : λ₀ ≠ 0) (hm : ∀ j, (m j)^2 = λ₀ * (n j : ℝ)^2)
+    (n : ι → ℕ) (G α lam L : ℝ) (hG : G ≠ 0) (hα : α ≠ 0)
+    (hλ : lam ≠ 0) (hm : ∀ j, (m j)^2 = lam * (n j : ℝ)^2)
     (hL : L = curvatureCoefficient G α (massSquareSum m)) :
-    (∑ j, (n j : ℝ)^2) = (48 * Real.pi^2 * α / G) * L / λ₀ := by
+    (∑ j, (n j : ℝ)^2) = (48 * Real.pi^2 * α / G) * L / lam := by
   have hs := mass_sum_from_limit m G α L hG hα hL
-  rw [mass_lattice_sum m n λ₀ hm] at hs
+  rw [mass_lattice_sum m n lam hm] at hs
   apply (eq_div_iff hλ).2
   calc
-    (∑ j, (n j : ℝ)^2) * λ₀ = λ₀ * (∑ j, (n j : ℝ)^2) := mul_comm _ _
+    (∑ j, (n j : ℝ)^2) * lam = lam * (∑ j, (n j : ℝ)^2) := mul_comm _ _
     _ = (48 * Real.pi^2 * α / G) * L := hs
 
 theorem scale_log_coefficient (K c : ℝ) :

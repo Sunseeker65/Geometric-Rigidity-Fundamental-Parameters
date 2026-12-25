@@ -1305,7 +1305,7 @@ theorem bang_jet_joint_rigidity (k c d z m n t s w1 w3 : ℝ)
 
 theorem transverse_reconstruction (k c p t s w : ℝ) (hk : k ≠ 0)
     (h1 : k*w=p*c-2*k^2*t) (h2 : k*w=p*c-2*k^2*s) : t=s := by
-  have hf : k^2*(t-s)=0 := by linear_combination (h2-h1)/2
+  have hf : k^2*(t-s)=0 := by linear_combination (h1-h2)/2
   exact sub_eq_zero.mp ((mul_eq_zero.mp hf).resolve_left (pow_ne_zero 2 hk))
 
 -- At zero momentum the aligned state is stationary for arbitrary positive scale.
@@ -1317,7 +1317,7 @@ theorem zero_momentum_dark_mode (m a : ℝ) :
   · norm_num
 
 theorem zero_momentum_distinct_masses (a : ℝ) :
-    ∃ m n : ℝ, 0<m ∧ m<n ∧ m*a+m*a*(-1)=0 ∧ n*a+n*a*(-1)=0 := by
+    ∃ m n : ℝ, 0 < m ∧ m < n ∧ m*a+m*a*(-1)=0 ∧ n*a+n*a*(-1)=0 := by
   refine ⟨1,2,by norm_num,by norm_num,?_,?_⟩
   · ring
   · ring
@@ -1364,3 +1364,75 @@ end GRFP.DynamicSpectral
 #print axioms GRFP.DynamicSpectral.opposite_state_work
 #print axioms GRFP.DynamicSpectral.opposite_state_dynamics
 #print axioms GRFP.DynamicSpectral.two_vacuum_jet_rigidity
+
+/- Fifth-order work-jet closure. All jet equations are explicit hypotheses.
+   W denotes dE/da, not E-a*dE/da. -/
+namespace GRFP.FifthJet
+
+theorem energy_bang_channel (k z v : ℝ) (hk : k ≠ 0)
+    (h : k*(1+z)=k*(1+v)) : z=v := by
+  have hf : k*(z-v)=0 := by linear_combination h
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hf).resolve_left hk)
+
+theorem fifth_elimination (k c d e z p t w1 w3 w5 : ℝ)
+    (h1 : k*w1=p*c-2*k^2*t)
+    (h5 : k^5*w5+4*k^7*w3=p*e*k^4-30*p^2*c^2*d*k^2+
+      45*p^3*c^5+4*k^6*p*d*(1+z)-12*p^2*c^3*k^4+24*k^6*p*c^2*t) :
+    k^5*w5+4*k^7*w3=p*(e*k^4+4*k^6*d*(1+z)-12*k^5*c^2*w1)-
+      30*p^2*c^2*d*k^2+45*p^3*c^5 := by
+  linear_combination h5+12*k^4*p*c^2*h1
+
+theorem cubic_collision (A B C p q : ℝ)
+    (h : A*p-B*p^2+C*p^3=A*q-B*q^2+C*q^3) :
+    (p-q)*(A-B*(p+q)+C*(p^2+p*q+q^2))=0 := by
+  linear_combination h
+
+theorem joint_collision (A B D F H p q : ℝ)
+    (h2 : A*p-B*p^2=A*q-B*q^2)
+    (h3 : D*p-F*p^2+H*p^3=D*q-F*q^2+H*q^3)
+    (hne : p ≠ q) :
+    A=B*(p+q) ∧ D-F*(p+q)+H*(p^2+p*q+q^2)=0 := by
+  have h := GRFP.DynamicSpectral.jet_collision_factor A B p q h2
+  have g := cubic_collision D F H p q h3
+  exact ⟨sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hne)),
+    (mul_eq_zero.mp g).resolve_left (sub_ne_zero.mpr hne)⟩
+
+theorem joint_rigidity (A B D F H p q : ℝ)
+    (h2 : A*p-B*p^2=A*q-B*q^2)
+    (h3 : D*p-F*p^2+H*p^3=D*q-F*q^2+H*q^3)
+    (hsep : D-F*(p+q)+H*(p^2+p*q+q^2) ≠ 0) : p=q := by
+  by_contra hn
+  exact hsep (joint_collision A B D F H p q h2 h3 hn).2
+
+theorem positive_cubic_rigidity (D H p q : ℝ)
+    (hd : 0 ≤ D) (hh : 0 < H) (hp : 0 < p) (hq : 0 < q)
+    (h : D*p+H*p^3=D*q+H*q^3) : p=q := by
+  have hf := cubic_collision D 0 H p q (by simpa using h)
+  have hs : 0 < p^2+p*q+q^2 := by
+    nlinarith [mul_pos hp hq, sq_nonneg p, sq_nonneg q]
+  have ht : 0 < D-0*(p+q)+H*(p^2+p*q+q^2) := by
+    simpa using add_pos_of_nonneg_of_pos hd (mul_pos hh hs)
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hf).resolve_right (ne_of_gt ht))
+
+theorem collision_product (A B D F H p q : ℝ)
+    (h2 : A*p-B*p^2=A*q-B*q^2)
+    (h3 : D*p-F*p^2+H*p^3=D*q-F*q^2+H*q^3)
+    (hne : p ≠ q) :
+    H*(p*q)=D-F*(p+q)+H*(p+q)^2 := by
+  have h := (joint_collision A B D F H p q h2 h3 hne).2
+  linear_combination -h
+
+theorem collision_sum_unique (A B p q r s : ℝ) (hb : B ≠ 0)
+    (h1 : A=B*(p+q)) (h2 : A=B*(r+s)) : p+q=r+s := by
+  have hf : B*((p+q)-(r+s))=0 := by linear_combination h2-h1
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hf).resolve_left hb)
+
+end GRFP.FifthJet
+#print axioms GRFP.FifthJet.energy_bang_channel
+#print axioms GRFP.FifthJet.fifth_elimination
+#print axioms GRFP.FifthJet.cubic_collision
+#print axioms GRFP.FifthJet.joint_collision
+#print axioms GRFP.FifthJet.joint_rigidity
+#print axioms GRFP.FifthJet.positive_cubic_rigidity
+#print axioms GRFP.FifthJet.collision_product
+#print axioms GRFP.FifthJet.collision_sum_unique

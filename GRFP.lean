@@ -1541,3 +1541,77 @@ end GRFP.PhysicalJet
 #print axioms GRFP.PhysicalJet.aligned_bang_mass_rigidity
 #print axioms GRFP.PhysicalJet.aligned_collision_excluded
 #print axioms GRFP.PhysicalJet.quartic_scale_fifth_jet
+
+namespace GRFP.StateClosure
+
+-- Positivity alone does not select the bang vacuum, even for pure states.
+theorem pure_non_aligned : ∃ x y z : ℝ, x^2+y^2+z^2=1 ∧ z ≠ -1 := by
+  exact ⟨0,1,0,by norm_num,by norm_num⟩
+
+-- The maximally mixed state solves the actual Bloch ODE on every geometry.
+theorem mixed_global_solution (a : ℝ → ℝ) (k m t : ℝ) :
+    HasDerivAt (fun _ : ℝ => (0:ℝ)) (-2*k*0) t ∧
+    HasDerivAt (fun _ : ℝ => (0:ℝ)) (2*(k*0-m*a t*0)) t ∧
+    HasDerivAt (fun _ : ℝ => (0:ℝ)) (2*m*a t*0) t := by
+  simpa using And.intro (hasDerivAt_const t (0:ℝ))
+    (And.intro (hasDerivAt_const t (0:ℝ)) (hasDerivAt_const t (0:ℝ)))
+
+-- A positive bang energy budget is necessary for any nonaligned mode.
+theorem bang_energy_nonnegative (k x y z : ℝ) (hk : 0 < k)
+    (h : x^2+y^2+z^2 ≤ 1) : 0 ≤ k*(1+z) := by
+  have hz : -1 ≤ z := by
+    by_contra hn
+    have hh : 0 < (-1-z)*(1-z) := mul_pos (by linarith) (by linarith)
+    nlinarith [sq_nonneg x,sq_nonneg y]
+  exact mul_nonneg hk.le (by linarith)
+
+theorem bang_zero_energy_alignment (k x y z : ℝ) (hk : 0 < k)
+    (h : x^2+y^2+z^2 ≤ 1) (he : k*(1+z)=0) :
+    x=0 ∧ y=0 ∧ z = -1 := by
+  have hz : z = -1 := by
+    have hh := (mul_eq_zero.mp he).resolve_left (ne_of_gt hk)
+    linarith
+  obtain ⟨hx,hy⟩ := GRFP.PhysicalJet.aligned_bang_transverse x y z h hz
+  exact ⟨hx,hy,hz⟩
+
+-- Two positive weighted modes cannot cancel their bang excitation energy.
+theorem pair_zero_budget (w v e f : ℝ) (hw : 0<w) (hv : 0<v)
+    (he : 0≤e) (hf : 0≤f) (h : w*e+v*f=0) : e=0 ∧ f=0 := by
+  have hwe := mul_nonneg hw.le he
+  have hvf := mul_nonneg hv.le hf
+  have h1 : w*e=0 := by linarith
+  have h2 : v*f=0 := by linarith
+  exact ⟨(mul_eq_zero.mp h1).resolve_left (ne_of_gt hw),
+    (mul_eq_zero.mp h2).resolve_left (ne_of_gt hv)⟩
+
+-- Explicit first-jet collision at equal k=c=1 and equal bang energy z=0.
+-- m=1, n=2, Y=0 and Y=3/4. Both states lie in the Bloch ball.
+theorem positive_budget_jet_collision :
+    ∃ m n y v : ℝ, 0<m ∧ m<n ∧ y^2≤1 ∧ v^2≤1 ∧
+      m^2-2*m*y=n^2-2*n*v := by
+  exact ⟨1,2,0,3/4,by norm_num,by norm_num,by norm_num,by norm_num,by norm_num⟩
+
+-- Actual differentiation of the longitudinal equation at the bang.
+theorem longitudinal_second_jet (a y : ℝ → ℝ) (m c dy : ℝ)
+    (ha : HasDerivAt a c 0) (hy : HasDerivAt y dy 0) (h0 : a 0=0) :
+    HasDerivAt (fun t => 2*m*(a t*y t)) (2*m*(c*y 0)) 0 := by
+  simpa only [h0,zero_mul,add_zero] using (ha.mul hy).const_mul (2*m)
+
+-- Conservation of Bloch norm from the actual differential equations.
+theorem norm_derivative_zero (x y z : ℝ → ℝ) (k b t : ℝ)
+    (hx : HasDerivAt x (-2*k*y t) t)
+    (hy : HasDerivAt y (2*(k*x t-b*z t)) t)
+    (hz : HasDerivAt z (2*b*y t) t) :
+    HasDerivAt (fun s => x s*x s+y s*y s+z s*z s) 0 t := by
+  have h := ((hx.mul hx).add (hy.mul hy)).add (hz.mul hz)
+  convert h using 1 <;> ring
+
+end GRFP.StateClosure
+#print axioms GRFP.StateClosure.pure_non_aligned
+#print axioms GRFP.StateClosure.mixed_global_solution
+#print axioms GRFP.StateClosure.bang_energy_nonnegative
+#print axioms GRFP.StateClosure.bang_zero_energy_alignment
+#print axioms GRFP.StateClosure.pair_zero_budget
+#print axioms GRFP.StateClosure.positive_budget_jet_collision
+#print axioms GRFP.StateClosure.longitudinal_second_jet
+#print axioms GRFP.StateClosure.norm_derivative_zero

@@ -3153,21 +3153,27 @@ theorem transverse_derivative_two (x y z b : ℝ → ℝ) (k t : ℝ)
     (hy : HasDerivAt y (2*(k*x t-b t*z t)) t) :
     HasDerivAt (fun u => -2*k*y u) (-4*k^2*x t+4*k*b t*z t) t := by
   convert hy.const_mul (-2*k) using 1
-  all_goals first | rfl | (funext u; ring) | ring
 
 theorem transverse_derivative_three (x y z b : ℝ → ℝ) (k t db : ℝ)
     (hx : HasDerivAt x (-2*k*y t) t)
     (hz : HasDerivAt z (2*b t*y t) t) (hb : HasDerivAt b db t) :
     HasDerivAt (fun u => -4*k^2*x u+4*k*b u*z u)
       (8*k*(k^2+b t^2)*y t+4*k*db*z t) t := by
-  convert (hx.const_mul (-4*k^2)).add ((hb.mul hz).const_mul (4*k)) using 1
-  all_goals first | rfl | (funext u; ring) | ring
+  have hd := (hx.const_mul (-4*k^2)).add ((hb.mul hz).const_mul (4*k))
+  have hf : (fun u => -4*k^2*x u+4*k*b u*z u) =
+      (fun u => (-4*k^2)*x u+4*k*(b u*z u)) := by
+    funext u
+    ring
+  rw [hf]
+  have hc : (-4*k^2)*(-2*k*y t)+4*k*(db*z t+b t*(2*b t*y t)) =
+      8*k*(k^2+b t^2)*y t+4*k*db*z t := by ring
+  rw [← hc]
+  exact hd
 
 theorem energy_derivative_two (x y b1 : ℝ → ℝ) (k t b2 : ℝ)
     (hx : HasDerivAt x (-2*k*y t) t) (hb : HasDerivAt b1 b2 t) :
     HasDerivAt (fun u => b1 u*x u) (b2*x t-2*k*b1 t*y t) t := by
   convert hb.mul hx using 1
-  all_goals first | rfl | (funext u; ring) | ring
 
 theorem energy_derivative_three (x y z b b1 b2 : ℝ → ℝ) (k t b3 : ℝ)
     (hx : HasDerivAt x (-2*k*y t) t)
@@ -3175,8 +3181,16 @@ theorem energy_derivative_three (x y z b b1 b2 : ℝ → ℝ) (k t b3 : ℝ)
     (h1 : HasDerivAt b1 (b2 t) t) (h2 : HasDerivAt b2 b3 t) :
     HasDerivAt (fun u => b2 u*x u-2*k*b1 u*y u)
       (b3*x t-4*k*b2 t*y t+b1 t*(-4*k^2*x t+4*k*b t*z t)) t := by
-  convert (h2.mul hx).sub ((h1.mul hy).const_mul (2*k)) using 1
-  all_goals first | rfl | (funext u; ring) | ring
+  have hd := (h2.mul hx).sub ((h1.mul hy).const_mul (2*k))
+  have hf : (fun u => b2 u*x u-2*k*b1 u*y u) =
+      (fun u => b2 u*x u-2*k*(b1 u*y u)) := by
+    funext u
+    ring
+  rw [hf]
+  have hc : b3*x t+b2 t*(-2*k*y t)-2*k*(b2 t*y t+b1 t*(2*(k*x t-b t*z t))) =
+      b3*x t-4*k*b2 t*y t+b1 t*(-4*k^2*x t+4*k*b t*z t) := by ring
+  rw [← hc]
+  exact hd
 
 theorem energy_derivative_four (x y z b b1 b2 b3 : ℝ → ℝ) (k t b4 : ℝ)
     (hx : HasDerivAt x (-2*k*y t) t)
@@ -3190,8 +3204,18 @@ theorem energy_derivative_four (x y z b b1 b2 b3 : ℝ → ℝ) (k t b4 : ℝ)
       ((b4-12*b2 t*k^2)*x t+(-6*b3 t*k+8*b1 t*k*(k^2+b t^2))*y t+
       (12*b2 t*k*b t+4*k*b1 t^2)*z t) t := by
   have h := transverse_derivative_three x y z b k t (b1 t) hx hz hb
-  convert ((h3.mul hx).sub ((h2.mul hy).const_mul (4*k))).add (h1.mul h) using 1
-  all_goals first | rfl | (funext u; ring) | ring
+  have hd := ((h3.mul hx).sub ((h2.mul hy).const_mul (4*k))).add (h1.mul h)
+  have hf : (fun u => b3 u*x u-4*k*b2 u*y u+b1 u*(-4*k^2*x u+4*k*b u*z u)) =
+      (fun u => b3 u*x u-4*k*(b2 u*y u)+b1 u*(-4*k^2*x u+4*k*b u*z u)) := by
+    funext u
+    ring
+  rw [hf]
+  have hc : b4*x t+b3 t*(-2*k*y t)-4*k*(b3 t*y t+b2 t*(2*(k*x t-b t*z t)))+
+      (b2 t*(-4*k^2*x t+4*k*b t*z t)+b1 t*(8*k*(k^2+b t^2)*y t+4*k*b1 t*z t)) =
+      (b4-12*b2 t*k^2)*x t+(-6*b3 t*k+8*b1 t*k*(k^2+b t^2))*y t+
+      (12*b2 t*k*b t+4*k*b1 t^2)*z t := by ring
+  rw [← hc]
+  exact hd
 
 -- Polynomial envelopes for the actual fourth derivative coefficients.
 theorem fourth_x_bound (k b2 b4 M : ℝ) (_hk : 0 ≤ k) (_hM : 0 ≤ M)
@@ -3232,7 +3256,7 @@ theorem inc_bound (f : ℝ → ℝ) (h t M : ℝ)
     |inc f h t| ≤ M*|h| := by
   unfold inc
   convert hf (t+h) t using 1
-  all_goals ring_nf
+  ring_nf
 
 -- Shell multiplicities: an explicit summable majorant on natural shells.
 theorem shell_weight (n : ℕ) :
@@ -3245,7 +3269,7 @@ theorem shell_telescope (n : ℕ) :
   have h1 : (n:ℝ)+1 ≠ 0 := by positivity
   have h2 : (n:ℝ)+2 ≠ 0 := by positivity
   field_simp
-  all_goals ring
+  ring
 
 theorem shell_comparison (n : ℕ) :
     1/((n:ℝ)+1)^2 ≤ 2*(1/((n:ℝ)+1)-1/((n:ℝ)+2)) := by

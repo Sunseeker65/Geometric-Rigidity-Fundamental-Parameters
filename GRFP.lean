@@ -3152,7 +3152,10 @@ namespace GRFP.Closure47Expanded
 theorem transverse_derivative_two (x y z b : ℝ → ℝ) (k t : ℝ)
     (hy : HasDerivAt y (2*(k*x t-b t*z t)) t) :
     HasDerivAt (fun u => -2*k*y u) (-4*k^2*x t+4*k*b t*z t) t := by
-  convert hy.const_mul (-2*k) using 1
+  have hc : (-2*k)*(2*(k*x t-b t*z t)) =
+      -4*k^2*x t+4*k*b t*z t := by ring
+  rw [← hc]
+  exact hy.const_mul (-2*k)
 
 theorem transverse_derivative_three (x y z b : ℝ → ℝ) (k t db : ℝ)
     (hx : HasDerivAt x (-2*k*y t) t)
@@ -3173,7 +3176,10 @@ theorem transverse_derivative_three (x y z b : ℝ → ℝ) (k t db : ℝ)
 theorem energy_derivative_two (x y b1 : ℝ → ℝ) (k t b2 : ℝ)
     (hx : HasDerivAt x (-2*k*y t) t) (hb : HasDerivAt b1 b2 t) :
     HasDerivAt (fun u => b1 u*x u) (b2*x t-2*k*b1 t*y t) t := by
-  convert hb.mul hx using 1
+  have hc : b2*x t+b1 t*(-2*k*y t) =
+      b2*x t-2*k*b1 t*y t := by ring
+  rw [← hc]
+  exact hb.mul hx
 
 theorem energy_derivative_three (x y z b b1 b2 : ℝ → ℝ) (k t b3 : ℝ)
     (hx : HasDerivAt x (-2*k*y t) t)

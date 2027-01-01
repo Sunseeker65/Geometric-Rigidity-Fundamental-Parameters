@@ -2787,20 +2787,20 @@ theorem anomaly_excluded (A P B : ℝ) (r : ℝ → ℝ)
     dsimp [T]
     linarith [div_nonneg (show 0 ≤ |P|+B+1 by linarith [abs_nonneg P]) ha.le]
   have hl : -T < 0 := by linarith
-  have hh : |A|*Real.exp (-4*(-T)) ≤ |P|*T+B := by
+  have hh : |A| *Real.exp (-4*(-T)) ≤ |P| *T+B := by
     calc
-      |A|*Real.exp (-4*(-T)) = |A*Real.exp (-4*(-T))| := by rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+      |A| *Real.exp (-4*(-T)) = |A*Real.exp (-4*(-T))| := by rw [abs_mul, abs_of_pos (Real.exp_pos _)]
       _ = |P*(-T)+r (-T)| := by rw [he (-T) hl]
       _ ≤ |P*(-T)|+|r (-T)| := abs_add_le _ _
-      _ ≤ |P|*T+B := by rw [abs_mul, abs_of_neg hl, neg_neg]; linarith [hr (-T) hl]
+      _ ≤ |P| *T+B := by rw [abs_mul, abs_of_neg hl, neg_neg]; linarith [hr (-T) hl]
   have hq := mul_le_mul_of_nonneg_left (anomaly_quadratic_lower (-T) hl) ha.le
-  have hT : |A|*T=|A|+|P|+B+1 := by
+  have hT : |A| *T=|A|+|P|+B+1 := by
     dsimp [T]
     field_simp [ha.ne']
     ring
-  have hmul := mul_le_mul_of_nonneg_left (show |P|+B+1 ≤ |A|*T by linarith) (show 0 ≤ T by linarith)
+  have hmul := mul_le_mul_of_nonneg_left (show |P|+B+1 ≤ |A| *T by linarith) (show 0 ≤ T by linarith)
   have hbt : B ≤ B*T := by nlinarith [mul_nonneg hb (show 0 ≤ T-1 by linarith)]
-  have hsmall : |A|*T*T ≤ |P|*T+B := by
+  have hsmall : |A| *T*T ≤ |P| *T+B := by
     nlinarith [mul_nonneg ha.le (sq_nonneg T)]
   nlinarith
 
@@ -2847,14 +2847,14 @@ theorem state_sum_bound {ι : Type*} (k m d : ι → ℝ) (a : ℝ → ℝ)
     (x z : ι → ℝ → ℝ) (M : ℝ)
     (ha : ∀ t, |a t| ≤ M) (hd : ∀ i, 0 ≤ d i)
     (hx : ∀ i t, |x i t| ≤ d i) (hz : ∀ i t, |z i t| ≤ d i)
-    (hs : Summable (fun i => (|k i|+|m i|*M)*d i)) (t : ℝ) :
-    |∑' i, (k i*z i t+m i*a t*x i t)| ≤ ∑' i, (|k i|+|m i|*M)*d i := by
+    (hs : Summable (fun i => (|k i|+|m i| *M)*d i)) (t : ℝ) :
+    |∑' i, (k i*z i t+m i*a t*x i t)| ≤ ∑' i, (|k i|+|m i| *M)*d i := by
   apply all_mode_difference_bound _ _ hs _ t
   intro i u
   calc
     |k i*z i u+m i*a u*x i u| ≤ (|k i|+|m i*a u|)*d i :=
       mode_difference_bound _ _ _ _ _ (hx i u) (hz i u)
-    _ ≤ (|k i|+|m i|*M)*d i := by
+    _ ≤ (|k i|+|m i| *M)*d i := by
       rw [abs_mul]
       exact mul_le_mul_of_nonneg_right (add_le_add_left (mul_le_mul_of_nonneg_left (ha u) (abs_nonneg _)) _) (hd i)
 
@@ -2889,3 +2889,90 @@ theorem state_fourth_log_rigidity {ι : Type*} (f g : ι → ℝ → ℝ) (w : �
 end GRFP.Admissible43
 #print axioms GRFP.Admissible43.state_sum_bound
 #print axioms GRFP.Admissible43.state_fourth_log_rigidity
+
+namespace GRFP.StateRegularity44
+
+-- The state-dependent energy has no explicit momentum term in its first derivative.
+theorem work_identity (k b db x y z : ℝ) :
+    k*(2*b*y)+db*x+b*(-2*k*y)=db*x := by ring
+
+theorem work_derivative (x z b : ℝ → ℝ) (t k y db : ℝ)
+    (hx : HasDerivAt x (-2*k*y) t)
+    (hz : HasDerivAt z (2*b t*y) t)
+    (hb : HasDerivAt b db t) :
+    HasDerivAt (fun s => k*z s+b s*x s) (db*x t) t := by
+  have h := (hz.const_mul k).add (hb.mul hx)
+  convert h using 1
+  ring
+
+-- Differentiated Bloch generator, with the geometric derivative retained.
+theorem transverse_second (k b x z : ℝ) :
+    -2*k*(2*(k*x-b*z)) = -4*k^2*x+4*k*b*z := by ring
+
+theorem transverse_third (k b db y z : ℝ) :
+    -4*k^2*(-2*k*y)+4*k*(db*z+b*(2*b*y)) =
+      8*k*(k^2+b^2)*y+4*k*db*z := by ring
+
+theorem work_fourth_expansion (k b b1 b2 b3 b4 x y z : ℝ) :
+    b4*x+3*b3*(-2*k*y)+3*b2*(-4*k^2*x+4*k*b*z)+
+      b1*(8*k*(k^2+b^2)*y+4*k*b1*z) =
+    (b4-12*b2*k^2)*x+(-6*b3*k+8*b1*k*(k^2+b^2))*y+
+      (12*b2*k*b+4*k*b1^2)*z := by ring
+
+-- A general three-component majorant, valid for every momentum shell.
+theorem linear_majorant (A B C x y z d : ℝ)
+    (hx : |x| ≤ d) (hy : |y| ≤ d) (hz : |z| ≤ d) :
+    |A*x+B*y+C*z| ≤ (|A|+|B|+|C|)*d := by
+  calc
+    |A*x+B*y+C*z| ≤ |A*x+B*y|+|C*z| := abs_add_le _ _
+    _ ≤ |A*x|+|B*y|+|C*z| := add_le_add_right (abs_add_le _ _) _
+    _ ≤ (|A|+|B|+|C|)*d := by
+      rw [abs_mul, abs_mul, abs_mul, add_mul, add_mul]
+      exact add_le_add (add_le_add (mul_le_mul_of_nonneg_left hx (abs_nonneg A))
+        (mul_le_mul_of_nonneg_left hy (abs_nonneg B)))
+        (mul_le_mul_of_nonneg_left hz (abs_nonneg C))
+
+theorem fourth_jet_majorant (k b b1 b2 b3 b4 x y z d : ℝ)
+    (hx : |x| ≤ d) (hy : |y| ≤ d) (hz : |z| ≤ d) :
+    |b4*x+3*b3*(-2*k*y)+3*b2*(-4*k^2*x+4*k*b*z)+
+      b1*(8*k*(k^2+b^2)*y+4*k*b1*z)| ≤
+    (|b4-12*b2*k^2|+| -6*b3*k+8*b1*k*(k^2+b^2)|+
+      |12*b2*k*b+4*k*b1^2|)*d := by
+  rw [work_fourth_expansion]
+  exact linear_majorant _ _ _ _ _ _ _ hx hy hz
+
+-- Fourth-order finite contrast annihilates every cubic Taylor polynomial.
+def contrast (f : ℝ → ℝ) (t : ℝ) : ℝ :=
+  f (5*t)-4*f (4*t)+6*f (3*t)-4*f (2*t)+f t
+
+theorem contrast_cubic (c0 c1 c2 c3 t : ℝ) :
+    contrast (fun a => c0+c1*a+c2*a^2+c3*a^3) t=0 := by
+  unfold contrast
+  ring
+
+theorem contrast_fourth (t : ℝ) : contrast (fun a => a^4) t=24*t^4 := by
+  unfold contrast
+  ring
+
+theorem contrast_add (f g : ℝ → ℝ) (t : ℝ) :
+    contrast (fun a => f a+g a) t=contrast f t+contrast g t := by
+  unfold contrast
+  ring
+
+-- Taylor polynomial terms need not agree between states.
+theorem contrast_removes_state_jets (r : ℝ → ℝ) (c0 c1 c2 c3 t : ℝ) :
+    contrast (fun a => (c0+c1*a+c2*a^2+c3*a^3)+r a) t=contrast r t := by
+  rw [contrast_add, contrast_cubic, zero_add]
+
+end GRFP.StateRegularity44
+#print axioms GRFP.StateRegularity44.work_identity
+#print axioms GRFP.StateRegularity44.work_derivative
+#print axioms GRFP.StateRegularity44.transverse_second
+#print axioms GRFP.StateRegularity44.transverse_third
+#print axioms GRFP.StateRegularity44.work_fourth_expansion
+#print axioms GRFP.StateRegularity44.linear_majorant
+#print axioms GRFP.StateRegularity44.fourth_jet_majorant
+#print axioms GRFP.StateRegularity44.contrast_cubic
+#print axioms GRFP.StateRegularity44.contrast_fourth
+#print axioms GRFP.StateRegularity44.contrast_add
+#print axioms GRFP.StateRegularity44.contrast_removes_state_jets

@@ -1596,7 +1596,8 @@ theorem longitudinal_second_jet (a y : ℝ → ℝ) (m c dy : ℝ)
     (ha : HasDerivAt a c 0) (hy : HasDerivAt y dy 0) (h0 : a 0=0) :
     HasDerivAt (fun t => 2*m*(a t*y t)) (2*m*(c*y 0)) 0 := by
   have h := (ha.mul hy).const_mul (2*m)
-  simpa only [h0, zero_mul, add_zero, zero_add] using h
+  rw [h0] at h
+  convert h using 1; ring
 
 -- Conservation of Bloch norm from the actual differential equations.
 theorem norm_derivative_zero (x y z : ℝ → ℝ) (k b t : ℝ)
@@ -1651,3 +1652,122 @@ end GRFP.BudgetRigidity
 #print axioms GRFP.BudgetRigidity.transverse_budget_bound
 #print axioms GRFP.BudgetRigidity.collision_budget_bound
 #print axioms GRFP.BudgetRigidity.full_energy_work_derivative
+
+namespace GRFP.MainClosure
+
+-- Energy at the bang determines the longitudinal component, not the transverse one.
+theorem energy_recovers_z (k z q : ℝ) (hk : k ≠ 0)
+    (h : k*(1+z)=k*(1+q)) : z=q := by
+  have hh : k*(z-q)=0 := by linear_combination h
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hh).resolve_left hk)
+
+-- Radiation is a nuisance parameter: equal geometry need not fix excitation.
+theorem radiation_budget_fibre (C e f : ℝ) (_hC : 0≤C) (_he : 0≤e)
+    (_hf : 0≤f) (h : f≤C+e) :
+    ∃ D : ℝ, 0≤D ∧ C+e=D+f := by
+  exact ⟨C+e-f, sub_nonneg.mpr h, by ring⟩
+
+-- If radiation is independently fixed at the entire geometric budget,
+-- positivity forces both excitations to vanish.
+theorem fixed_radiation_alignment (C G w v k l x y z X Y Z : ℝ)
+    (hw : 0<w) (hv : 0<v) (hk : 0<k) (hl : 0<l)
+    (hb : x^2+y^2+z^2≤1) (hB : X^2+Y^2+Z^2≤1)
+    (hG : G=C) (h : G=C+w*(k*(1+z))+v*(l*(1+Z))) :
+    (x=0 ∧ y=0 ∧ z = -1) ∧ (X=0 ∧ Y=0 ∧ Z = -1) := by
+  have he : 0≤k*(1+z) := by
+    apply mul_nonneg hk.le
+    nlinarith [sq_nonneg x, sq_nonneg y, sq_nonneg (z+1)]
+  have hf : 0≤l*(1+Z) := by
+    apply mul_nonneg hl.le
+    nlinarith [sq_nonneg X, sq_nonneg Y, sq_nonneg (Z+1)]
+  have hh : w*(k*(1+z))+v*(l*(1+Z))=0 := by linarith
+  obtain ⟨h1,h2⟩ := GRFP.StateClosure.pair_zero_budget w v _ _ hw hv he hf hh
+  exact ⟨GRFP.StateClosure.bang_zero_energy_alignment k x y z hk hb h1,
+    GRFP.StateClosure.bang_zero_energy_alignment l X Y Z hl hB h2⟩
+
+-- Exact local inverse: energy and work determine the two visible components
+-- for a proposed mass. The Bloch ball then imposes a necessary ellipse.
+theorem energy_work_inverse (m k a u x z E W : ℝ)
+    (hu : u ≠ 0) (hm : m ≠ 0) (hk : k ≠ 0)
+    (hs : u^2=k^2+m^2*a^2)
+    (he : E=u+k*z+m*a*x) (hw : u*W=m^2*a+u*m*x) :
+    x=(u*W-m^2*a)/(u*m) ∧ z=(u*(E-a*W)-k^2)/(u*k) := by
+  constructor
+  · apply (eq_div_iff (mul_ne_zero hu hm)).2
+    linear_combination -hw
+  · apply (eq_div_iff (mul_ne_zero hu hk)).2
+    linear_combination -u*he+a*hw-hs
+
+-- At a nonstationary point the work is fixed by the energy derivative.
+theorem work_from_geometry (c W V d : ℝ) (hc : c ≠ 0)
+    (h : d=c*W) (h' : d=c*V) : W=V := by
+  have hh : c*(W-V)=0 := by linear_combination h'-h
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hh).resolve_left hc)
+
+-- A sharp first-jet feasibility test, including the unobserved component X.
+theorem exact_bang_feasibility (m k c z J : ℝ) (hm : m ≠ 0) (hk : k ≠ 0) :
+    (∃ x y : ℝ, x^2+y^2+z^2≤1 ∧ J=m^2*c-2*k^2*m*y) ↔
+    (m^2*c-J)^2+(2*k^2*m)^2*z^2≤(2*k^2*m)^2 := by
+  have hd : 2*k^2*m ≠ 0 := mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero 2 hk)) hm
+  constructor
+  · rintro ⟨x,y,hb,hj⟩
+    have h : m^2*c-J=2*k^2*m*y := by linear_combination -hj
+    rw [h]
+    have hh := mul_nonneg (sq_nonneg (2*k^2*m)) (show 0≤1-y^2-z^2 by nlinarith [sq_nonneg x])
+    nlinarith only [hh]
+  · intro h
+    let y := (m^2*c-J)/(2*k^2*m)
+    have hy : y*(2*k^2*m)=m^2*c-J := div_mul_cancel₀ _ hd
+    have hsq : (m^2*c-J)^2=y^2*(2*k^2*m)^2 := by rw [← hy]; ring
+    rw [hsq] at h
+    have hh : (2*k^2*m)^2*(y^2+z^2-1)≤0 := by nlinarith only [h]
+    have hp : 0<(2*k^2*m)^2 := sq_pos_of_ne_zero hd
+    have hb : y^2+z^2-1≤0 := nonpos_of_mul_nonpos_right hh hp
+    refine ⟨0,y,?_,?_⟩
+    · nlinarith
+    · linear_combination -hy
+
+end GRFP.MainClosure
+#print axioms GRFP.MainClosure.energy_recovers_z
+#print axioms GRFP.MainClosure.radiation_budget_fibre
+#print axioms GRFP.MainClosure.fixed_radiation_alignment
+#print axioms GRFP.MainClosure.energy_work_inverse
+#print axioms GRFP.MainClosure.work_from_geometry
+#print axioms GRFP.MainClosure.exact_bang_feasibility
+
+namespace GRFP.MainClosure
+
+-- A genuine collision of the first and third jet equations on a prescribed
+-- geometry (k=c=1, a'''=11). Not a self-consistent cosmological solution.
+theorem third_jet_collision :
+    ∃ m n y v d : ℝ, (0<m) ∧ (m<n) ∧ (y^2≤1) ∧ (v^2≤1) ∧
+      (m^2-2*m*y=n^2-2*n*v) ∧
+      (m^2*d-3*m^4+8*m*y=n^2*d-3*n^4+8*n*v) := by
+  exact ⟨1,2,0,3/4,11,by norm_num,by norm_num,by norm_num,by norm_num,
+    by norm_num,by norm_num⟩
+
+-- In the flat negative-Lambda radiation geometry the cubic jet is zero.
+-- More generally d≤0 and sufficiently large masses rule out third-jet
+-- collisions, even for nonaligned states.
+theorem geometric_third_jet_exclusion (k c d z p q : ℝ)
+    (hc : 0<c) (hd : d≤0) (hz : z≤1)
+    (hp : 8*k^4 < 3*c^2*(p+q))
+    (h : p*(d*k^2+4*k^4*c*(1+z))-3*c^3*p^2 =
+         q*(d*k^2+4*k^4*c*(1+z))-3*c^3*q^2) : p=q := by
+  apply GRFP.DynamicSpectral.jet_mass_rigidity _ _ p q h
+  intro he
+  have h1 := mul_nonpos_of_nonpos_of_nonneg hd (sq_nonneg k)
+  have h2 := mul_nonneg (show 0≤4*k^4*c by positivity) (show 0≤1-z by linarith)
+  have h3 := mul_pos hc (sub_pos.mpr hp)
+  nlinarith only [he,h1,h2,h3]
+
+-- A finite positive weighted energy budget bounds every individual mode.
+theorem individual_budget (w e R B : ℝ) (hw : 0<w) (hR : 0≤R)
+    (h : w*e+R=B) : e≤B/w := by
+  apply (le_div_iff₀ hw).2
+  nlinarith only [h,hR]
+
+end GRFP.MainClosure
+#print axioms GRFP.MainClosure.third_jet_collision
+#print axioms GRFP.MainClosure.geometric_third_jet_exclusion
+#print axioms GRFP.MainClosure.individual_budget

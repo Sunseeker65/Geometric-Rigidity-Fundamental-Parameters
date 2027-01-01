@@ -1725,7 +1725,7 @@ theorem exact_bang_feasibility (m k c z J : ℝ) (hm : m ≠ 0) (hk : k ≠ 0) :
     have hb : y^2+z^2-1≤0 := nonpos_of_mul_nonpos_right hh hp
     refine ⟨0,y,?_,?_⟩
     · nlinarith
-    · linear_combination -hy
+    · linear_combination hy
 
 end GRFP.MainClosure
 #print axioms GRFP.MainClosure.energy_recovers_z
@@ -1740,7 +1740,7 @@ namespace GRFP.MainClosure
 -- A genuine collision of the first and third jet equations on a prescribed
 -- geometry (k=c=1, a'''=11). Not a self-consistent cosmological solution.
 theorem third_jet_collision :
-    ∃ m n y v d : ℝ, (0<m) ∧ (m<n) ∧ (y^2≤1) ∧ (v^2≤1) ∧
+    ∃ m n y v d : ℝ, (0 < m) ∧ (m < n) ∧ (y^2≤1) ∧ (v^2≤1) ∧
       (m^2-2*m*y=n^2-2*n*v) ∧
       (m^2*d-3*m^4+8*m*y=n^2*d-3*n^4+8*n*v) := by
   exact ⟨1,2,0,3/4,11,by norm_num,by norm_num,by norm_num,by norm_num,
@@ -1754,12 +1754,13 @@ theorem geometric_third_jet_exclusion (k c d z p q : ℝ)
     (hp : 8*k^4 < 3*c^2*(p+q))
     (h : p*(d*k^2+4*k^4*c*(1+z))-3*c^3*p^2 =
          q*(d*k^2+4*k^4*c*(1+z))-3*c^3*q^2) : p=q := by
-  apply GRFP.DynamicSpectral.jet_mass_rigidity _ _ p q h
-  intro he
-  have h1 := mul_nonpos_of_nonpos_of_nonneg hd (sq_nonneg k)
-  have h2 := mul_nonneg (show 0≤4*k^4*c by positivity) (show 0≤1-z by linarith)
-  have h3 := mul_pos hc (sub_pos.mpr hp)
-  nlinarith only [he,h1,h2,h3]
+  apply GRFP.DynamicSpectral.jet_mass_rigidity (d*k^2+4*k^4*c*(1+z)) (3*c^3) p q
+  · nlinarith only [h]
+  · intro he
+    have h1 := mul_nonpos_of_nonpos_of_nonneg hd (sq_nonneg k)
+    have h2 := mul_nonneg (show 0≤4*k^4*c by positivity) (show 0≤1-z by linarith)
+    have h3 := mul_pos hc (sub_pos.mpr hp)
+    nlinarith only [he,h1,h2,h3]
 
 -- A finite positive weighted energy budget bounds every individual mode.
 theorem individual_budget (w e R B : ℝ) (hw : 0<w) (hR : 0≤R)
@@ -1771,3 +1772,145 @@ end GRFP.MainClosure
 #print axioms GRFP.MainClosure.third_jet_collision
 #print axioms GRFP.MainClosure.geometric_third_jet_exclusion
 #print axioms GRFP.MainClosure.individual_budget
+
+namespace GRFP.GlobalAttack
+open scoped BigOperators
+
+-- A finite positive energy budget cannot hide a negative contribution.
+theorem finite_zero_budget {ι : Type*} (S : Finset ι) (e : ι → ℝ)
+    (he : ∀ i ∈ S, 0 ≤ e i) (h : ∑ i ∈ S, e i = 0) :
+    ∀ i ∈ S, e i = 0 := by
+  classical
+  intro i hi
+  have hh := Finset.single_le_sum (f := e) (fun j hj => he j hj) hi
+  rw [h] at hh
+  exact le_antisymm hh (he i hi)
+
+theorem finite_budget_bound {ι : Type*} (S : Finset ι) (e : ι → ℝ) (B : ℝ)
+    (he : ∀ i ∈ S, 0 ≤ e i) (h : ∑ i ∈ S, e i ≤ B) :
+    ∀ i ∈ S, e i ≤ B := by
+  classical
+  intro i hi
+  exact le_trans (Finset.single_le_sum (f := e) (fun j hj => he j hj) hi) h
+
+theorem finite_alignment {ι : Type*} (S : Finset ι) (w k x y z : ι → ℝ)
+    (hw : ∀ i ∈ S, 0 < w i) (hk : ∀ i ∈ S, 0 < k i)
+    (hb : ∀ i ∈ S, x i^2+y i^2+z i^2 ≤ 1)
+    (h : ∑ i ∈ S, w i*(k i*(1+z i)) = 0) :
+    ∀ i ∈ S, x i=0 ∧ y i=0 ∧ z i = -1 := by
+  have he : ∀ i ∈ S, 0 ≤ w i*(k i*(1+z i)) := by
+    intro i hi
+    apply mul_nonneg (hw i hi).le
+    apply mul_nonneg (hk i hi).le
+    nlinarith [hb i hi, sq_nonneg (x i), sq_nonneg (y i), sq_nonneg (z i+1)]
+  intro i hi
+  have hh := finite_zero_budget S _ he h i hi
+  exact GRFP.StateClosure.bang_zero_energy_alignment (k i) (x i) (y i) (z i)
+    (hk i hi) (hb i hi) ((mul_eq_zero.mp hh).resolve_left (ne_of_gt (hw i hi)))
+
+-- Same total geometry and independently fixed background imply same total energy.
+theorem fixed_background_energy (G C E F : ℝ) (h : G=C+E) (h' : G=C+F) : E=F := by linarith
+
+theorem budget_nonnegative (G C E : ℝ) (he : 0≤E) (h : G=C+E) : C≤G := by linarith
+
+theorem budget_saturation (G C E : ℝ) (h : G=C+E) (hc : G=C) : E=0 := by linarith
+
+theorem background_compensation (C D E F : ℝ) (h : C+E=D+F) : D-C=E-F := by linarith
+
+-- Exact dark-mode obstruction persists for an arbitrary differentiable geometry.
+theorem dark_energy_global (a : ℝ → ℝ) (m : ℝ) :
+    ∀ t, m*a t+m*a t*(-1)=0 := by intro t; ring
+
+theorem dark_work_global (m : ℝ) : m+m*(-1)=0 := by ring
+
+theorem dark_state_x (t : ℝ) : HasDerivAt (fun _ : ℝ => (-1:ℝ)) 0 t := by
+  exact hasDerivAt_const t _
+
+theorem dark_state_y (t : ℝ) : HasDerivAt (fun _ : ℝ => (0:ℝ)) 0 t := by
+  exact hasDerivAt_const t _
+
+theorem dark_distinct_global (a : ℝ → ℝ) :
+    ∃ m n : ℝ, 0 < m ∧ m < n ∧ ∀ t, m*a t+m*a t*(-1)=n*a t+n*a t*(-1) := by
+  refine ⟨1,2,by norm_num,by norm_num,?_⟩
+  intro t
+  ring
+
+-- Resolved work jets in the aligned sector identify each mass.
+theorem aligned_mass (m n c J : ℝ) (hm : 0 < m) (hn : 0 < n) (hc : c ≠ 0)
+    (h : J=m^2*c) (h' : J=n^2*c) : m=n := by
+  apply GRFP.DynamicSpectral.positive_mass_from_square m n hm hn
+  have hh : (m^2-n^2)*c=0 := by linear_combination h'-h
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hh).resolve_right hc)
+
+theorem resolved_spectrum {ι : Type*} (S : Finset ι) (m n J : ι → ℝ) (c : ℝ)
+    (hc : c ≠ 0) (hm : ∀ i ∈ S, 0 < m i) (hn : ∀ i ∈ S, 0 < n i)
+    (h : ∀ i ∈ S, J i=m i^2*c) (h' : ∀ i ∈ S, J i=n i^2*c) :
+    ∀ i ∈ S, m i=n i := by
+  intro i hi
+  exact aligned_mass _ _ _ _ (hm i hi) (hn i hi) hc (h i hi) (h' i hi)
+
+-- Aggregate first jets alone cannot identify even two aligned masses.
+theorem aggregate_collision : (1:ℝ)^2+8^2=4^2+7^2 := by norm_num
+
+theorem aggregate_collision_distinct : (1:ℝ) ≠ 4 := by norm_num
+
+theorem aggregate_fourth_separation : (1:ℝ)^4+8^4 ≠ 4^4+7^4 := by norm_num
+
+-- With fixed common momentum, aligned third jets separate the fourth moment.
+theorem aggregate_third_moment (A B p q r s : ℝ) (hB : B ≠ 0)
+    (h : p+q=r+s)
+    (hj : A*(p+q)-B*(p^2+q^2)=A*(r+s)-B*(r^2+s^2)) :
+    p^2+q^2=r^2+s^2 := by
+  have hh : B*(p^2+q^2-(r^2+s^2))=0 := by linear_combination A*h-hj
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hh).resolve_left hB)
+
+theorem aggregate_two_mass_rigidity (A B p q r s : ℝ) (hB : B ≠ 0)
+    (h : p+q=r+s)
+    (hj : A*(p+q)-B*(p^2+q^2)=A*(r+s)-B*(r^2+s^2)) :
+    (p=r ∧ q=s) ∨ (p=s ∧ q=r) := by
+  exact GRFP.DynamicSpectral.two_vacuum_jet_rigidity p q r s h
+    (aggregate_third_moment A B p q r s hB h hj)
+
+-- Distinct momenta introduce independent nuisance weights.
+theorem weighted_collision : (1:ℝ)*1+2*4=1*5+2*2 := by norm_num
+
+theorem weighted_unweighted_difference : (1:ℝ)+4 ≠ 5+2 := by norm_num
+
+-- Exact compensation requires the excitation budget to be large enough.
+theorem budget_excludes_collision (D B L : ℝ) (h : D≤L*B) (hs : L*B<D) : False := by linarith
+
+theorem budget_lower_bound (D B L : ℝ) (hL : 0<L) (h : D≤L*B) : D/L≤B := by
+  apply (div_le_iff₀ hL).2
+  nlinarith only [h]
+
+-- A free background defeats inference from a single total budget, even with positive energies.
+theorem positive_background_collision : ∃ C D E F : ℝ,
+    0 < C ∧ 0 < D ∧ 0 < E ∧ 0 < F ∧ E ≠ F ∧ C+E=D+F := by
+  exact ⟨3,2,1,2,by norm_num,by norm_num,by norm_num,by norm_num,by norm_num,by norm_num⟩
+
+end GRFP.GlobalAttack
+
+#print axioms GRFP.GlobalAttack.finite_zero_budget
+#print axioms GRFP.GlobalAttack.finite_budget_bound
+#print axioms GRFP.GlobalAttack.finite_alignment
+#print axioms GRFP.GlobalAttack.fixed_background_energy
+#print axioms GRFP.GlobalAttack.budget_nonnegative
+#print axioms GRFP.GlobalAttack.budget_saturation
+#print axioms GRFP.GlobalAttack.background_compensation
+#print axioms GRFP.GlobalAttack.dark_energy_global
+#print axioms GRFP.GlobalAttack.dark_work_global
+#print axioms GRFP.GlobalAttack.dark_state_x
+#print axioms GRFP.GlobalAttack.dark_state_y
+#print axioms GRFP.GlobalAttack.dark_distinct_global
+#print axioms GRFP.GlobalAttack.aligned_mass
+#print axioms GRFP.GlobalAttack.resolved_spectrum
+#print axioms GRFP.GlobalAttack.aggregate_collision
+#print axioms GRFP.GlobalAttack.aggregate_collision_distinct
+#print axioms GRFP.GlobalAttack.aggregate_fourth_separation
+#print axioms GRFP.GlobalAttack.aggregate_third_moment
+#print axioms GRFP.GlobalAttack.aggregate_two_mass_rigidity
+#print axioms GRFP.GlobalAttack.weighted_collision
+#print axioms GRFP.GlobalAttack.weighted_unweighted_difference
+#print axioms GRFP.GlobalAttack.budget_excludes_collision
+#print axioms GRFP.GlobalAttack.budget_lower_bound
+#print axioms GRFP.GlobalAttack.positive_background_collision

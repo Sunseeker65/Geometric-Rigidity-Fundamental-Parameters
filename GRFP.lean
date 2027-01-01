@@ -3770,3 +3770,123 @@ end GRFP.FHTBridge56
 #print axioms GRFP.FHTBridge56.smooth_sample_moments
 #print axioms GRFP.FHTBridge56.extracted_cubic_moment
 #print axioms GRFP.FHTBridge56.smooth_fourth_series
+
+namespace GRFP.FHTBridge57
+open FHTNTorusLattice FHTNTorusFourier FHTNTorusCriterion FHTLCompletion FHTLSeries FHTMResonance
+open scoped Matrix.Norms.L2Operator
+
+-- Exact extraction from the actual FHT projector norm.
+theorem projector_initial_distance (x y z u v w : ℝ) :
+    (x-u)^2+(y-v)^2+(z-w)^2 =
+      (2*‖FHTProjector.proj x y z-FHTProjector.proj u v w‖)^2 := by
+  have h := FHTKClosure.proj_distance_sq x y z u v w
+  rw [mul_pow]
+  nlinarith only [h]
+
+-- Identification with the sampled FHT matrices removes the extraction inequality.
+theorem sampled_initial_distance {M : ℝ → ℝ} {T τ : ℝ}
+    (G : GeneralCertificate M T τ) (θ : Shift) (l : ℝ) (i : Mode)
+    (x y z u v w : ℝ)
+    (hp : selected G (sampleK θ l i) = FHTProjector.proj x y z)
+    (hq : reference G (sampleK θ l i) = FHTProjector.proj u v w) :
+    (x-u)^2+(y-v)^2+(z-w)^2 = (2*sampledError G θ l i)^2 := by
+  unfold sampledError
+  rw [hp,hq]
+  exact projector_initial_distance x y z u v w
+
+-- The initial norm envelope is now obtained without an independent extraction premise.
+theorem exact_cubic_moment {M : ℝ → ℝ} {T τ : ℝ}
+    (G : GeneralCertificate M T τ) (θ : Shift) (l : ℝ)
+    (hθ : ∀ i, |θ i| ≤ 1) (hl : 0 < l)
+    (hs : SmoothPhysicalCoefficients G θ l) :
+    Summable (fun i : Mode => (1+(sampleK θ l i)^3)*(2*sampledError G θ l i)) := by
+  apply GRFP.FHTBridge56.extracted_cubic_moment G θ l hθ hl hs _ 2
+  · intro i
+    unfold sampledError
+    positivity
+  · norm_num
+  · intro i
+    exact le_refl _
+
+-- Actual FHT matrix identification on one slice, followed by exact Bloch transport.
+theorem matrix_transport {M : ℝ → ℝ} {T τ : ℝ}
+    (G : GeneralCertificate M T τ) (θ : Shift) (l : ℝ) (i : Mode)
+    (x y z b : ℝ → ℝ) (u v w t0 t : ℝ)
+    (hp : selected G (sampleK θ l i) = FHTProjector.proj (x t0+u) (y t0+v) (z t0+w))
+    (hq : reference G (sampleK θ l i) = FHTProjector.proj u v w)
+    (hx : ∀ s, HasDerivAt x (-2*sampleK θ l i*y s) s)
+    (hy : ∀ s, HasDerivAt y (2*(sampleK θ l i*x s-b s*z s)) s)
+    (hz : ∀ s, HasDerivAt z (2*b s*y s) s) :
+    |x t| ≤ 2*sampledError G θ l i ∧ |y t| ≤ 2*sampledError G θ l i ∧
+      |z t| ≤ 2*sampledError G θ l i := by
+  have h := sampled_initial_distance G θ l i (x t0+u) (y t0+v) (z t0+w) u v w hp hq
+  have h0 : x t0^2+y t0^2+z t0^2 ≤ (2*sampledError G θ l i)^2 := by
+    ring_nf at h ⊢
+    exact h.le
+  apply GRFP.Transport47.transported_components x y z b (sampleK θ l i) t0 t _ _ h0 hx hy hz
+  unfold sampledError
+  positivity
+
+-- The compact-interval estimate used in FHT N223, independently imported
+-- as a short proof, without assuming the newer universe existence theorem.
+theorem compact_jet_bound (f : ℝ → ℝ) (e : ℝ)
+    (h : ContinuousOn f (Icc 0 e)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ Icc 0 e, |f t| ≤ C := by
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn h
+  refine ⟨max C 0, le_max_right _ _, fun t ht => ?_⟩
+  rw [← Real.norm_eq_abs]
+  exact (hC t ht).trans (le_max_left _ _)
+
+-- One compact geometric bound for all five jets.
+theorem compact_geometry_envelope (b b1 b2 b3 b4 : ℝ → ℝ) (e : ℝ)
+    (h0 : ContinuousOn b (Icc 0 e)) (h1 : ContinuousOn b1 (Icc 0 e))
+    (h2 : ContinuousOn b2 (Icc 0 e)) (h3 : ContinuousOn b3 (Icc 0 e))
+    (h4 : ContinuousOn b4 (Icc 0 e)) :
+    ∃ H : ℝ, 0 ≤ H ∧ ∀ t ∈ Icc 0 e,
+      |b t| ≤ H ∧ |b1 t| ≤ H ∧ |b2 t| ≤ H ∧ |b3 t| ≤ H ∧ |b4 t| ≤ H := by
+  obtain ⟨C0,p0,q0⟩ := compact_jet_bound b e h0
+  obtain ⟨C1,p1,q1⟩ := compact_jet_bound b1 e h1
+  obtain ⟨C2,p2,q2⟩ := compact_jet_bound b2 e h2
+  obtain ⟨C3,p3,q3⟩ := compact_jet_bound b3 e h3
+  obtain ⟨C4,p4,q4⟩ := compact_jet_bound b4 e h4
+  refine ⟨C0+C1+C2+C3+C4, by linarith, fun t ht => ?_⟩
+  exact ⟨by linarith [q0 t ht], by linarith [q1 t ht], by linarith [q2 t ht],
+    by linarith [q3 t ht], by linarith [q4 t ht]⟩
+
+-- Combine actual sampled matrices, smooth physical data, transport and
+-- the compact geometric envelope. No independent decay or jet bounds.
+theorem transported_fourth_summable {M : ℝ → ℝ} {T τ : ℝ}
+    (G : GeneralCertificate M T τ) (θ : Shift) (l : ℝ)
+    (hθ : ∀ i, |θ i| ≤ 1) (hl : 0 < l) (hs : SmoothPhysicalCoefficients G θ l)
+    (x y z : Mode → ℝ → ℝ) (u v w : Mode → ℝ)
+    (b b1 b2 b3 b4 : ℝ → ℝ) (e t0 t : ℝ) (ht : t ∈ Icc 0 e)
+    (hp : ∀ i, selected G (sampleK θ l i) = FHTProjector.proj (x i t0+u i) (y i t0+v i) (z i t0+w i))
+    (hq : ∀ i, reference G (sampleK θ l i) = FHTProjector.proj (u i) (v i) (w i))
+    (hx : ∀ i s, HasDerivAt (x i) (-2*sampleK θ l i*y i s) s)
+    (hy : ∀ i s, HasDerivAt (y i) (2*(sampleK θ l i*x i s-b s*z i s)) s)
+    (hz : ∀ i s, HasDerivAt (z i) (2*b s*y i s) s)
+    (h0 : ContinuousOn b (Icc 0 e)) (h1 : ContinuousOn b1 (Icc 0 e))
+    (h2 : ContinuousOn b2 (Icc 0 e)) (h3 : ContinuousOn b3 (Icc 0 e))
+    (h4 : ContinuousOn b4 (Icc 0 e)) :
+    Summable (fun i => GRFP.Closure53.E4 (sampleK θ l i) (b t) (b1 t) (b2 t) (b3 t) (b4 t)
+      (x i t) (y i t) (z i t)) := by
+  obtain ⟨H,hH,hB⟩ := compact_geometry_envelope b b1 b2 b3 b4 e h0 h1 h2 h3 h4
+  obtain ⟨B0,B1,B2,B3,B4⟩ := hB t ht
+  have hc := fun i => matrix_transport G θ l i (x i) (y i) (z i) b (u i) (v i) (w i) t0 t
+    (hp i) (hq i) (hx i) (hy i) (hz i)
+  exact GRFP.Closure54.fourth_series_bound (sampleK θ l) (fun i => 2*sampledError G θ l i)
+    (fun _ => b t) (fun _ => b1 t) (fun _ => b2 t) (fun _ => b3 t) (fun _ => b4 t)
+    (fun i => x i t) (fun i => y i t) (fun i => z i t) H
+    (sampleK_nonnegative θ l hl) (fun i => by unfold sampledError; positivity) hH
+    (fun _ => B0) (fun _ => B1) (fun _ => B2) (fun _ => B3) (fun _ => B4)
+    (fun i => (hc i).1) (fun i => (hc i).2.1) (fun i => (hc i).2.2)
+    (exact_cubic_moment G θ l hθ hl hs)
+
+end GRFP.FHTBridge57
+#print axioms GRFP.FHTBridge57.projector_initial_distance
+#print axioms GRFP.FHTBridge57.sampled_initial_distance
+#print axioms GRFP.FHTBridge57.exact_cubic_moment
+#print axioms GRFP.FHTBridge57.matrix_transport
+#print axioms GRFP.FHTBridge57.compact_jet_bound
+#print axioms GRFP.FHTBridge57.compact_geometry_envelope
+#print axioms GRFP.FHTBridge57.transported_fourth_summable

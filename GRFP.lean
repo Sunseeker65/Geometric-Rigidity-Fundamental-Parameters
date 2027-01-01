@@ -3356,8 +3356,12 @@ theorem delta_derivative (f g : ℝ → ℝ) (h t : ℝ)
     HasDerivAt (delta h f) (delta h g t) t := by
   unfold delta
   have hc : HasDerivAt (fun u : ℝ => u+h) 1 t := (hasDerivAt_id t).add_const h
-  have hh := (hd (t+h)).comp t hc
-  simpa only [Function.comp_def, mul_one] using hh.sub (hd t)
+  have hh : HasDerivAt (fun u : ℝ => f (u+h)) (g (t+h)) t := by
+    have H := (hd (t+h)).comp t hc
+    change HasDerivAt (fun u : ℝ => f (u+h)) (g (t+h) * 1) t at H
+    rw [mul_one] at H
+    exact H
+  exact hh.sub (hd t)
 
 theorem delta_bound (f g : ℝ → ℝ) (B h : ℝ) (hh : 0 ≤ h)
     (hd : ∀ u, HasDerivAt f (g u) u) (hb : ∀ u, |g u| ≤ B) :
@@ -3628,3 +3632,83 @@ end GRFP.Closure53
 #print axioms GRFP.Closure53.actual_mode_chain
 #print axioms GRFP.Closure53.transported_fourth_bound
 #print axioms GRFP.Closure53.actual_state_series
+
+namespace GRFP.Closure54
+open Set
+
+-- The same cubic envelope controls all four derivative orders, without
+-- assuming a separate bound for each derivative of the state energy.
+theorem cubic_dominates (k : ℝ) (hk : 0 ≤ k) :
+    k ≤ 1+k^3 ∧ k^2 ≤ 1+k^3 := by
+  by_cases h : k ≤ 1
+  · have h2 := mul_le_mul_of_nonneg_left h hk
+    constructor <;> nlinarith [pow_nonneg hk 3]
+  · have h1 : 1 ≤ k := le_of_lt (lt_of_not_ge h)
+    have h2 := mul_le_mul_of_nonneg_left h1 hk
+    have h3 := mul_le_mul_of_nonneg_left h2 hk
+    constructor <;> linarith
+
+-- Uniform geometry jets imply a summable fourth derivative envelope.
+theorem fourth_envelope (k b b1 b2 b3 b4 x y z d M : ℝ)
+    (hk : 0 ≤ k) (hd : 0 ≤ d) (hM : 0 ≤ M)
+    (hb : |b| ≤ M) (h1 : |b1| ≤ M) (h2 : |b2| ≤ M)
+    (h3 : |b3| ≤ M) (h4 : |b4| ≤ M)
+    (hx : |x| ≤ d) (hy : |y| ≤ d) (hz : |z| ≤ d) :
+    |GRFP.Closure53.E4 k b b1 b2 b3 b4 x y z| ≤
+      (27*M+16*M^2+8*M^3)*(1+k^3)*d := by
+  obtain ⟨hk1,hk2⟩ := cubic_dominates k hk
+  have hbs : b^2 ≤ M^2 := by
+    rw [abs_le] at hb
+    nlinarith [mul_nonneg (sub_nonneg.mpr hb.2) (add_nonneg.mpr hb.1)]
+  have h1s : b1^2 ≤ M^2 := by
+    rw [abs_le] at h1
+    nlinarith [mul_nonneg (sub_nonneg.mpr h1.2) (add_nonneg.mpr h1.1)]
+  have hA : |b4-12*b2*k^2| ≤ M+12*M*k^2 := by
+    calc
+      _ ≤ |b4|+|12*b2*k^2| := abs_sub _ _
+      _ ≤ M+12*M*k^2 := by
+        rw [abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 12), abs_of_nonneg (sq_nonneg k)]
+        gcongr
+  have hB : |(-6*b3*k+8*b1*k*(k^2+b^2))| ≤ 6*M*k+8*M*k*(k^2+M^2) := by
+    calc
+      _ ≤ |(-6*b3*k)|+|8*b1*k*(k^2+b^2)| := abs_add_le _ _
+      _ ≤ _ := by
+        rw [abs_mul, abs_mul, abs_mul, abs_mul, abs_mul]
+        norm_num [abs_of_nonneg hk, abs_of_nonneg (add_nonneg (sq_nonneg k) (sq_nonneg b))]
+        gcongr
+  have hC : |12*b2*k*b+4*k*b1^2| ≤ 16*M^2*k := by
+    calc
+      _ ≤ |12*b2*k*b|+|4*k*b1^2| := abs_add_le _ _
+      _ ≤ 12*M*k*M+4*k*M^2 := by
+        rw [abs_mul, abs_mul, abs_mul, abs_mul, abs_mul]
+        norm_num [abs_of_nonneg hk, abs_of_nonneg (sq_nonneg b1)]
+        gcongr
+      _ = _ := by ring
+  have H := GRFP.StateRegularity44.linear_majorant (b4-12*b2*k^2)
+    (-6*b3*k+8*b1*k*(k^2+b^2)) (12*b2*k*b+4*k*b1^2) x y z d hx hy hz
+  unfold GRFP.Closure53.E4
+  apply H.trans
+  apply mul_le_mul_of_nonneg_right _ hd
+  have hsum := add_le_add (add_le_add hA hB) hC
+  apply hsum.trans
+  nlinarith [mul_le_mul_of_nonneg_left hk1 (show 0 ≤ 6*M+8*M^3+16*M^2 by positivity),
+    mul_le_mul_of_nonneg_left hk2 (show 0 ≤ 12*M by positivity), mul_nonneg hM (pow_nonneg hk 3)]
+
+-- A cubic weighted initial envelope suffices for the fourth-order sum.
+theorem fourth_series_bound {ι : Type*} (k d : ι → ℝ)
+    (b b1 b2 b3 b4 x y z : ι → ℝ) (M : ℝ)
+    (hk : ∀ i, 0 ≤ k i) (hd : ∀ i, 0 ≤ d i) (hM : 0 ≤ M)
+    (hb : ∀ i, |b i| ≤ M) (h1 : ∀ i, |b1 i| ≤ M) (h2 : ∀ i, |b2 i| ≤ M)
+    (h3 : ∀ i, |b3 i| ≤ M) (h4 : ∀ i, |b4 i| ≤ M)
+    (hx : ∀ i, |x i| ≤ d i) (hy : ∀ i, |y i| ≤ d i) (hz : ∀ i, |z i| ≤ d i)
+    (hs : Summable (fun i => (1+k i^3)*d i)) :
+    Summable (fun i => GRFP.Closure53.E4 (k i) (b i) (b1 i) (b2 i) (b3 i) (b4 i) (x i) (y i) (z i)) := by
+  apply Summable.of_norm_bounded (g := fun i => (27*M+16*M^2+8*M^3)*((1+k i^3)*d i)) (hs.mul_left _)
+  intro i
+  rw [Real.norm_eq_abs, ← mul_assoc]
+  exact fourth_envelope _ _ _ _ _ _ _ _ _ _ _ (hk i) (hd i) hM (hb i) (h1 i) (h2 i) (h3 i) (h4 i) (hx i) (hy i) (hz i)
+
+end GRFP.Closure54
+#print axioms GRFP.Closure54.cubic_dominates
+#print axioms GRFP.Closure54.fourth_envelope
+#print axioms GRFP.Closure54.fourth_series_bound

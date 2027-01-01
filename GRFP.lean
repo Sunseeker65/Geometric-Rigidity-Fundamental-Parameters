@@ -3299,3 +3299,127 @@ end GRFP.Closure47Expanded
 #print axioms GRFP.Closure47Expanded.shell_weight
 #print axioms GRFP.Closure47Expanded.shell_telescope
 #print axioms GRFP.Closure47Expanded.shell_comparison
+
+namespace GRFP.Closure51
+open Set
+
+-- Actual differentiation of a series on an open interval.
+theorem mode_series_derivative {ι : Type*} (f g : ι → ℝ → ℝ)
+    (w : ι → ℝ) (l r t : ℝ) (hw : Summable w)
+    (hd : ∀ i u, u ∈ Ioo l r → HasDerivAt (f i) (g i u) u)
+    (hb : ∀ i u, u ∈ Ioo l r → ‖g i u‖ ≤ w i)
+    (ht : t ∈ Ioo l r) (hs : Summable (fun i => f i t)) :
+    HasDerivAt (fun u => ∑' i, f i u) (∑' i, g i t) t := by
+  exact hasDerivAt_tsum_of_isPreconnected hw isOpen_Ioo isPreconnected_Ioo hd hb ht hs ht
+
+-- Four differentiations with summable envelopes, not formal jet identities.
+theorem mode_series_four_derivatives {ι : Type*}
+    (f g h j q : ι → ℝ → ℝ) (w1 w2 w3 w4 : ι → ℝ)
+    (l r t : ℝ) (ht : t ∈ Ioo l r)
+    (s1 : Summable w1) (s2 : Summable w2) (s3 : Summable w3) (s4 : Summable w4)
+    (d1 : ∀ i u, u ∈ Ioo l r → HasDerivAt (f i) (g i u) u)
+    (d2 : ∀ i u, u ∈ Ioo l r → HasDerivAt (g i) (h i u) u)
+    (d3 : ∀ i u, u ∈ Ioo l r → HasDerivAt (h i) (j i u) u)
+    (d4 : ∀ i u, u ∈ Ioo l r → HasDerivAt (j i) (q i u) u)
+    (b1 : ∀ i u, u ∈ Ioo l r → ‖g i u‖ ≤ w1 i)
+    (b2 : ∀ i u, u ∈ Ioo l r → ‖h i u‖ ≤ w2 i)
+    (b3 : ∀ i u, u ∈ Ioo l r → ‖j i u‖ ≤ w3 i)
+    (b4 : ∀ i u, u ∈ Ioo l r → ‖q i u‖ ≤ w4 i)
+    (sf : Summable (fun i => f i t)) :
+    HasDerivAt (fun u => ∑' i, f i u) (∑' i, g i t) t ∧
+    HasDerivAt (fun u => ∑' i, g i u) (∑' i, h i t) t ∧
+    HasDerivAt (fun u => ∑' i, h i u) (∑' i, j i t) t ∧
+    HasDerivAt (fun u => ∑' i, j i u) (∑' i, q i t) t := by
+  have sg : Summable (fun i => g i t) := Summable.of_norm_bounded s1 (fun i => b1 i t ht)
+  have sh : Summable (fun i => h i t) := Summable.of_norm_bounded s2 (fun i => b2 i t ht)
+  have sj : Summable (fun i => j i t) := Summable.of_norm_bounded s3 (fun i => b3 i t ht)
+  exact ⟨mode_series_derivative f g w1 l r t s1 d1 b1 ht sf,
+    mode_series_derivative g h w2 l r t s2 d2 b2 ht sg,
+    mode_series_derivative h j w3 l r t s3 d3 b3 ht sh,
+    mode_series_derivative j q w4 l r t s4 d4 b4 ht sj⟩
+
+-- Mean value estimate on the actual interval of an increment.
+theorem derivative_increment (f g : ℝ → ℝ) (B t h : ℝ)
+    (hh : 0 ≤ h) (hd : ∀ u, HasDerivAt f (g u) u)
+    (hb : ∀ u, |g u| ≤ B) : |f (t+h)-f t| ≤ B*h := by
+  have hm := norm_image_sub_le_of_norm_deriv_le_segment' (f := f) (f' := g) (C := B)
+    (a := t) (b := t+h) (fun x _ => (hd x).hasDerivWithinAt)
+    (fun x _ => by rw [Real.norm_eq_abs]; exact hb x) (t+h)
+    (show t+h ∈ Icc t (t+h) from ⟨by linarith, le_rfl⟩)
+  rw [Real.norm_eq_abs, show t+h-t=h by ring] at hm
+  exact hm
+
+def delta (h : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ := f (t+h)-f t
+
+theorem delta_derivative (f g : ℝ → ℝ) (h t : ℝ)
+    (hd : ∀ u, HasDerivAt f (g u) u) :
+    HasDerivAt (delta h f) (delta h g t) t := by
+  unfold delta
+  exact ((hd (t+h)).comp t ((hasDerivAt_id t).add_const h)).sub (hd t)
+
+theorem delta_bound (f g : ℝ → ℝ) (B h : ℝ) (hh : 0 ≤ h)
+    (hd : ∀ u, HasDerivAt f (g u) u) (hb : ∀ u, |g u| ≤ B) :
+    ∀ t, |delta h f t| ≤ B*h := by
+  intro t
+  exact derivative_increment f g B t h hh hd hb
+
+-- Fourth finite difference bound derived from derivatives by four mean value steps.
+theorem fourth_difference_bound (f g j p q : ℝ → ℝ) (B h : ℝ) (hh : 0 ≤ h)
+    (d1 : ∀ u, HasDerivAt f (g u) u) (d2 : ∀ u, HasDerivAt g (j u) u)
+    (d3 : ∀ u, HasDerivAt j (p u) u) (d4 : ∀ u, HasDerivAt p (q u) u)
+    (hb : ∀ u, |q u| ≤ B) (t : ℝ) :
+    |delta h (delta h (delta h (delta h f))) t| ≤ B*h^4 := by
+  have b1 := delta_bound p q B h hh d4 hb
+  have b2 := delta_bound (delta h j) (delta h p) (B*h) h hh
+    (fun u => delta_derivative j p h u d3) b1
+  have b3 := delta_bound (delta h (delta h g)) (delta h (delta h j)) (B*h*h) h hh
+    (fun u => delta_derivative (delta h g) (delta h j) h u
+      (fun v => delta_derivative g j h v d2)) b2
+  have b4 := delta_bound (delta h (delta h (delta h f))) (delta h (delta h (delta h g)))
+    (B*h*h*h) h hh (fun u => delta_derivative (delta h (delta h f)) (delta h (delta h g)) h u
+      (fun v => delta_derivative (delta h f) (delta h g) h v
+        (fun s => delta_derivative f g h s d1))) b3 t
+  calc
+    _ ≤ B*h*h*h*h := b4
+    _ = B*h^4 := by ring
+
+theorem fourth_contrast_bound (f g j p q : ℝ → ℝ) (B h : ℝ) (hh : 0 ≤ h)
+    (d1 : ∀ u, HasDerivAt f (g u) u) (d2 : ∀ u, HasDerivAt g (j u) u)
+    (d3 : ∀ u, HasDerivAt j (p u) u) (d4 : ∀ u, HasDerivAt p (q u) u)
+    (hb : ∀ u, |q u| ≤ B) : |GRFP.Hadamard46.D f h| ≤ B*h^4 := by
+  have he : delta h (delta h (delta h (delta h f))) h = GRFP.Hadamard46.D f h := by
+    unfold delta GRFP.Hadamard46.D GRFP.StateRegularity44.contrast
+    ring_nf
+  rw [← he]
+  exact fourth_difference_bound f g j p q B h hh d1 d2 d3 d4 hb h
+
+-- Negative attack: maximally mixed modes cannot form a pure mode covariance.
+theorem mixed_not_pure : ¬ ((0:ℝ)^2+0^2+0^2=1) := by norm_num
+
+-- The collision survives adding identical reference contributions, but not arbitrary ones.
+theorem common_reference_collision (a R : ℝ) :
+    GRFP.MainClosure42.energyAValue a+R=GRFP.MainClosure42.energyBValue a+R := by
+  rw [GRFP.MainClosure42.energyA, GRFP.MainClosure42.energyB]
+
+theorem reference_gap_exact (a R S : ℝ) :
+    (GRFP.MainClosure42.energyAValue a+R)-(GRFP.MainClosure42.energyBValue a+S)=R-S := by
+  rw [GRFP.MainClosure42.energyA, GRFP.MainClosure42.energyB]
+  ring
+
+theorem reference_gap_necessary (a R S : ℝ)
+    (he : GRFP.MainClosure42.energyAValue a+R=GRFP.MainClosure42.energyBValue a+S) : R=S := by
+  have h := reference_gap_exact a R S
+  linarith
+
+end GRFP.Closure51
+#print axioms GRFP.Closure51.mode_series_derivative
+#print axioms GRFP.Closure51.mode_series_four_derivatives
+#print axioms GRFP.Closure51.derivative_increment
+#print axioms GRFP.Closure51.delta_derivative
+#print axioms GRFP.Closure51.delta_bound
+#print axioms GRFP.Closure51.fourth_difference_bound
+#print axioms GRFP.Closure51.fourth_contrast_bound
+#print axioms GRFP.Closure51.mixed_not_pure
+#print axioms GRFP.Closure51.common_reference_collision
+#print axioms GRFP.Closure51.reference_gap_exact
+#print axioms GRFP.Closure51.reference_gap_necessary

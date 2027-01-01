@@ -3355,7 +3355,9 @@ theorem delta_derivative (f g : ℝ → ℝ) (h t : ℝ)
     (hd : ∀ u, HasDerivAt f (g u) u) :
     HasDerivAt (delta h f) (delta h g t) t := by
   unfold delta
-  exact ((hd (t+h)).comp t ((hasDerivAt_id t).add_const h)).sub (hd t)
+  have hc : HasDerivAt (fun u : ℝ => u+h) 1 t := (hasDerivAt_id t).add_const h
+  have hh := (hd (t+h)).comp t hc
+  simpa only [Function.comp_def, mul_one] using hh.sub (hd t)
 
 theorem delta_bound (f g : ℝ → ℝ) (B h : ℝ) (hh : 0 ≤ h)
     (hd : ∀ u, HasDerivAt f (g u) u) (hb : ∀ u, |g u| ≤ B) :
@@ -3423,3 +3425,70 @@ end GRFP.Closure51
 #print axioms GRFP.Closure51.common_reference_collision
 #print axioms GRFP.Closure51.reference_gap_exact
 #print axioms GRFP.Closure51.reference_gap_necessary
+
+namespace GRFP.Closure52
+open Set
+
+-- A single summable envelope suffices for all four differentiations.
+theorem common_envelope_series {ι : Type*} (f g j p q : ι → ℝ → ℝ)
+    (w : ι → ℝ) (l r t : ℝ) (ht : t ∈ Ioo l r) (sw : Summable w)
+    (d1 : ∀ i u, u ∈ Ioo l r → HasDerivAt (f i) (g i u) u)
+    (d2 : ∀ i u, u ∈ Ioo l r → HasDerivAt (g i) (j i u) u)
+    (d3 : ∀ i u, u ∈ Ioo l r → HasDerivAt (j i) (p i u) u)
+    (d4 : ∀ i u, u ∈ Ioo l r → HasDerivAt (p i) (q i u) u)
+    (b1 : ∀ i u, u ∈ Ioo l r → ‖g i u‖ ≤ w i)
+    (b2 : ∀ i u, u ∈ Ioo l r → ‖j i u‖ ≤ w i)
+    (b3 : ∀ i u, u ∈ Ioo l r → ‖p i u‖ ≤ w i)
+    (b4 : ∀ i u, u ∈ Ioo l r → ‖q i u‖ ≤ w i)
+    (sf : Summable (fun i => f i t)) :
+    HasDerivAt (fun u => ∑' i, f i u) (∑' i, g i t) t ∧
+    HasDerivAt (fun u => ∑' i, g i u) (∑' i, j i t) t ∧
+    HasDerivAt (fun u => ∑' i, j i u) (∑' i, p i t) t ∧
+    HasDerivAt (fun u => ∑' i, p i u) (∑' i, q i t) t := by
+  exact GRFP.Closure51.mode_series_four_derivatives f g j p q w w w w l r t ht
+    sw sw sw sw d1 d2 d3 d4 b1 b2 b3 b4 sf
+
+-- Independent smooth reference corrections cannot cancel a logarithmic contrast.
+theorem regular_reference_contrast_inverse (P Q A B M N : ℝ)
+    (f g j p q F G J R S : ℝ → ℝ)
+    (d1 : ∀ u, HasDerivAt f (g u) u) (d2 : ∀ u, HasDerivAt g (j u) u)
+    (d3 : ∀ u, HasDerivAt j (p u) u) (d4 : ∀ u, HasDerivAt p (q u) u)
+    (e1 : ∀ u, HasDerivAt F (G u) u) (e2 : ∀ u, HasDerivAt G (J u) u)
+    (e3 : ∀ u, HasDerivAt J (R u) u) (e4 : ∀ u, HasDerivAt R (S u) u)
+    (hm : ∀ u, |q u| ≤ M) (hn : ∀ u, |S u| ≤ N)
+    (he : ∀ t, 0 < t → t < 1 →
+      t^4*(24*P*Real.log t+A)+GRFP.Hadamard46.D f t =
+      t^4*(24*Q*Real.log t+B)+GRFP.Hadamard46.D F t) : P=Q := by
+  let r : ℝ → ℝ := fun L => GRFP.Hadamard46.D f (Real.exp L)/(Real.exp L)^4
+  let s : ℝ → ℝ := fun L => GRFP.Hadamard46.D F (Real.exp L)/(Real.exp L)^4
+  have hr : ∀ L, L < 0 → |r L| ≤ M := by
+    intro L _
+    have hp := Real.exp_pos L
+    dsimp [r]
+    rw [abs_div, abs_of_pos (pow_pos hp 4)]
+    exact (div_le_iff₀ (pow_pos hp 4)).2
+      (GRFP.Closure51.fourth_contrast_bound f g j p q M (Real.exp L) hp.le d1 d2 d3 d4 hm)
+  have hs : ∀ L, L < 0 → |s L| ≤ N := by
+    intro L _
+    have hp := Real.exp_pos L
+    dsimp [s]
+    rw [abs_div, abs_of_pos (pow_pos hp 4)]
+    exact (div_le_iff₀ (pow_pos hp 4)).2
+      (GRFP.Closure51.fourth_contrast_bound F G J R S N (Real.exp L) hp.le e1 e2 e3 e4 hn)
+  apply GRFP.Hadamard46.independent_reference_inverse P Q A B (|M|+|N|) r s
+  · intro L hL
+    linarith [hr L hL, le_abs_self M, abs_nonneg N]
+  · intro L hL
+    linarith [hs L hL, le_abs_self N, abs_nonneg M]
+  · intro L hL
+    have hp := Real.exp_pos L
+    have ht : Real.exp L < 1 := by simpa using Real.exp_lt_exp.mpr hL
+    have h := he (Real.exp L) hp ht
+    rw [Real.log_exp] at h
+    dsimp [r,s]
+    field_simp [hp.ne']
+    linear_combination h
+
+end GRFP.Closure52
+#print axioms GRFP.Closure52.common_envelope_series
+#print axioms GRFP.Closure52.regular_reference_contrast_inverse

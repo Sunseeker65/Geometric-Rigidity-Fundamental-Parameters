@@ -3712,3 +3712,61 @@ end GRFP.Closure54
 #print axioms GRFP.Closure54.cubic_dominates
 #print axioms GRFP.Closure54.fourth_envelope
 #print axioms GRFP.Closure54.fourth_series_bound
+
+namespace GRFP.FHTBridge56
+open FHTNTorusLattice FHTNTorusFourier FHTNTorusCriterion FHTLCompletion FHTLSeries
+open scoped BigOperators Matrix.Norms.L2Operator
+
+-- Use the actual certified torus Fourier converse, not a new decay axiom.
+theorem smooth_sample_moments {M : ℝ → ℝ} {T τ : ℝ}
+    (G : GeneralCertificate M T τ) (θ : Shift) (l : ℝ)
+    (hθ : ∀ i, |θ i| ≤ 1) (hl : 0 < l)
+    (hs : SmoothPhysicalCoefficients G θ l) (p : ℕ) :
+    Summable (fun m : Mode => (1+sampleK θ l m)^p*sampledError G θ l m) :=
+  sampled_weighted_summable G θ hθ l hl (smooth_to_rapid G θ l hl hs) p
+
+-- A bounded extraction of the Bloch distance from the sampled matrix
+-- suffices. The physical identification is deliberately explicit.
+theorem extracted_cubic_moment {M : ℝ → ℝ} {T τ : ℝ}
+    (G : GeneralCertificate M T τ) (θ : Shift) (l : ℝ)
+    (hθ : ∀ i, |θ i| ≤ 1) (hl : 0 < l)
+    (hs : SmoothPhysicalCoefficients G θ l) (d : Mode → ℝ) (B : ℝ)
+    (hd : ∀ i, 0 ≤ d i) (_hB : 0 ≤ B)
+    (he : ∀ i, d i ≤ B*sampledError G θ l i) :
+    Summable (fun i => (1+(sampleK θ l i)^3)*d i) := by
+  apply Summable.of_nonneg_of_le _ _ ((smooth_sample_moments G θ l hθ hl hs 3).mul_left B)
+  · intro i
+    have hk := sampleK_nonnegative θ l hl i
+    exact mul_nonneg (add_nonneg (by norm_num) (pow_nonneg hk 3)) (hd i)
+  · intro i
+    have hk := sampleK_nonnegative θ l hl i
+    have hp : 1+(sampleK θ l i)^3 ≤ (1+sampleK θ l i)^3 := by
+      nlinarith [sq_nonneg (sampleK θ l i)]
+    calc
+      _ ≤ (1+sampleK θ l i)^3*d i := mul_le_mul_of_nonneg_right hp (hd i)
+      _ ≤ (1+sampleK θ l i)^3*(B*sampledError G θ l i) :=
+        mul_le_mul_of_nonneg_left (he i) (pow_nonneg (by linarith) 3)
+      _ = _ := by ring
+
+-- Fourth derivative summability now follows from smooth FHT data and
+-- bounded extraction, without a separate weighted summability premise.
+theorem smooth_fourth_series {M : ℝ → ℝ} {T τ : ℝ}
+    (G : GeneralCertificate M T τ) (θ : Shift) (l : ℝ)
+    (hθ : ∀ i, |θ i| ≤ 1) (hl : 0 < l)
+    (hs : SmoothPhysicalCoefficients G θ l) (d : Mode → ℝ) (B H : ℝ)
+    (hd : ∀ i, 0 ≤ d i) (hB : 0 ≤ B) (hH : 0 ≤ H)
+    (he : ∀ i, d i ≤ B*sampledError G θ l i)
+    (b b1 b2 b3 b4 x y z : Mode → ℝ)
+    (hb : ∀ i, |b i| ≤ H) (h1 : ∀ i, |b1 i| ≤ H)
+    (h2 : ∀ i, |b2 i| ≤ H) (h3 : ∀ i, |b3 i| ≤ H)
+    (h4 : ∀ i, |b4 i| ≤ H)
+    (hx : ∀ i, |x i| ≤ d i) (hy : ∀ i, |y i| ≤ d i) (hz : ∀ i, |z i| ≤ d i) :
+    Summable (fun i => GRFP.Closure53.E4 (sampleK θ l i) (b i) (b1 i) (b2 i) (b3 i) (b4 i) (x i) (y i) (z i)) :=
+  GRFP.Closure54.fourth_series_bound (sampleK θ l) d b b1 b2 b3 b4 x y z H
+    (sampleK_nonnegative θ l hl) hd hH hb h1 h2 h3 h4 hx hy hz
+    (extracted_cubic_moment G θ l hθ hl hs d B hd hB he)
+
+end GRFP.FHTBridge56
+#print axioms GRFP.FHTBridge56.smooth_sample_moments
+#print axioms GRFP.FHTBridge56.extracted_cubic_moment
+#print axioms GRFP.FHTBridge56.smooth_fourth_series

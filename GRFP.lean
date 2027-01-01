@@ -3911,7 +3911,8 @@ theorem lower_envelopes (k b b1 b2 b3 x y z d H : ℝ)
     unfold E0
     apply (GRFP.Admissible43.mode_difference_bound k b x z d hx hz).trans
     rw [abs_of_nonneg hk]
-    exact mul_le_mul_of_nonneg_right (add_le_add_left hb k) hd
+    apply mul_le_mul_of_nonneg_right _ hd
+    linarith [hb]
   have B : |E1 b1 x| ≤ H*d := by
     unfold E1
     rw [abs_mul]
@@ -4073,3 +4074,136 @@ theorem fht_state_derivative_chain {M : ℝ → ℝ} {T τ : ℝ}
 
 end GRFP.Closure58
 #print axioms GRFP.Closure58.fht_state_derivative_chain
+
+namespace GRFP.Reference60
+
+-- Exact subtraction from FHT N200, with M=m*a and M1=m*v.
+noncomputable def rest (k m a v x z : ℝ) : ℝ :=
+  k*z+m*a*x+k+(m*a)^2*k⁻¹/2-((m*v)^2+(m*a)^4)*k⁻¹^3/8
+
+theorem same_mass_difference (k m a v x z X Z : ℝ) :
+    rest k m a v x z-rest k m a v X Z=k*(z-Z)+m*a*(x-X) := by
+  unfold rest
+  ring
+
+theorem different_mass_difference (k m n a v x z X Z : ℝ) :
+    rest k m a v x z-rest k n a v X Z =
+    k*(z-Z)+a*(m*x-n*X)+(m^2-n^2)*a^2*k⁻¹/2-
+    ((m^2-n^2)*v^2+(m^4-n^4)*a^4)*k⁻¹^3/8 := by
+  unfold rest
+  ring
+
+-- The actual N216 high momentum bang state has z=-sqrt(1-u), u=m²c²/(4k⁴).
+-- Its subtracted energy is k times this nonnegative residual.
+noncomputable def tail (u : ℝ) : ℝ := 1-Real.sqrt (1-u)-u/2
+
+theorem tail_square (u : ℝ) (hu : u ≤ 1) :
+    tail u=(1-Real.sqrt (1-u))^2/2 := by
+  have h := Real.sq_sqrt (sub_nonneg.mpr hu)
+  unfold tail
+  nlinarith
+
+theorem tail_rational (u : ℝ) (hu : u ≤ 1) :
+    tail u=u^2/(2*(1+Real.sqrt (1-u))^2) := by
+  have h := Real.sq_sqrt (sub_nonneg.mpr hu)
+  have hs := Real.sqrt_nonneg (1-u)
+  have hn : 1+Real.sqrt (1-u) ≠ 0 := by linarith
+  have he : (1-Real.sqrt (1-u))*(1+Real.sqrt (1-u))=u := by nlinarith
+  rw [tail_square u hu]
+  field_simp [hn]
+  nlinarith [congrArg (fun x : ℝ => x^2) he]
+
+theorem tail_nonnegative (u : ℝ) (hu : u ≤ 1) : 0 ≤ tail u := by
+  rw [tail_square u hu]
+  positivity
+
+theorem tail_positive (u : ℝ) (h0 : 0 < u) (h1 : u ≤ 1) : 0 < tail u := by
+  rw [tail_rational u h1]
+  have hs := Real.sqrt_nonneg (1-u)
+  positivity
+
+theorem tail_bounds (u : ℝ) (h0 : 0 ≤ u) (h1 : u ≤ 1) :
+    u^2/8 ≤ tail u ∧ tail u ≤ u^2/2 := by
+  have hs := Real.sqrt_nonneg (1-u)
+  have hsq := Real.sq_sqrt (sub_nonneg.mpr h1)
+  have hle : Real.sqrt (1-u) ≤ 1 := by nlinarith
+  have hd : 0 < 2*(1+Real.sqrt (1-u))^2 := by positivity
+  rw [tail_rational u h1]
+  constructor
+  · apply (le_div_iff₀ hd).2
+    have hh : 2*(1+Real.sqrt (1-u))^2 ≤ 8 := by nlinarith
+    nlinarith [mul_le_mul_of_nonneg_left hh (sq_nonneg u)]
+  · apply (div_le_iff₀ hd).2
+    have hh : 2 ≤ 2*(1+Real.sqrt (1-u))^2 := by nlinarith
+    nlinarith [mul_le_mul_of_nonneg_left hh (sq_nonneg u)]
+
+theorem tail_strict_mono (u v : ℝ) (hu : 0 ≤ u) (huv : u < v) (hv : v ≤ 1) :
+    tail u < tail v := by
+  have hu1 : u ≤ 1 := by linarith
+  have su := Real.sqrt_nonneg (1-u)
+  have sv := Real.sqrt_nonneg (1-v)
+  have eu := Real.sq_sqrt (sub_nonneg.mpr hu1)
+  have ev := Real.sq_sqrt (sub_nonneg.mpr hv)
+  have hs : Real.sqrt (1-v) < Real.sqrt (1-u) := by
+    by_contra hn
+    have h := mul_le_mul (le_of_not_gt hn) (le_of_not_gt hn) su sv
+    nlinarith
+  have hle : Real.sqrt (1-u) ≤ 1 := by nlinarith
+  rw [tail_square u hu1, tail_square v hv]
+  have h := mul_pos (show 0 < Real.sqrt (1-u)-Real.sqrt (1-v) by linarith)
+    (show 0 < 2-Real.sqrt (1-u)-Real.sqrt (1-v) by linarith)
+  nlinarith
+
+theorem bang_rest (k m c u : ℝ) (hk : k ≠ 0)
+    (hu : u=m^2*c^2/(4*k^4)) :
+    rest k m 0 c 0 (-Real.sqrt (1-u))=k*tail u := by
+  unfold rest tail
+  rw [hu]
+  field_simp [hk]
+  <;> ring
+
+-- A reference comparison at a common momentum already distinguishes a single positive mass.
+theorem bang_reference_injective (k u v : ℝ) (hk : 0 < k)
+    (hu : 0 ≤ u) (hv : 0 ≤ v) (hu1 : u ≤ 1) (hv1 : v ≤ 1)
+    (he : k*tail u=k*tail v) : u=v := by
+  rcases lt_trichotomy u v with h|h|h
+  · have H := mul_lt_mul_of_pos_left (tail_strict_mono u v hu h hv1) hk
+    linarith
+  · exact h
+  · have H := mul_lt_mul_of_pos_left (tail_strict_mono v u hv h hu1) hk
+    linarith
+
+-- Leading logarithmic coefficient of the exact FHT Friedmann equation.
+-- Normalize by the common nonzero velocity squared. All bounded terms,
+-- including the fourth-moment log term, must be included in the residual.
+theorem leading_mass_inverse (G P Q B : ℝ) (hG : G ≠ 0)
+    (r s : ℝ → ℝ)
+    (hr : ∀ L, L < 0 → |r L| ≤ B) (hs : ∀ L, L < 0 → |s L| ≤ B)
+    (he : ∀ L, L < 0 → G*P*L+r L=G*Q*L+s L) : P=Q := by
+  have H := GRFP.LogClosure40.bounded_log_inverse (G*P) (G*Q) B r s hr hs he
+  exact mul_left_cancel₀ hG H
+
+-- The lower bound on velocity makes division of bounded reference terms safe.
+theorem normalized_reference_bound (r v c B : ℝ) (hc : 0 < c)
+    (hv : c ≤ v) (hr : |r| ≤ B) : |r/v^2| ≤ B/c^2 := by
+  have hv0 : 0 < v := hc.trans_le hv
+  have hB : 0 ≤ B := (abs_nonneg r).trans hr
+  rw [abs_div, abs_of_pos (pow_pos hv0 2)]
+  apply (div_le_div_iff₀ (pow_pos hv0 2) (pow_pos hc 2)).2
+  have hsq : c^2 ≤ v^2 := by nlinarith
+  exact (mul_le_mul_of_nonneg_right hr (sq_nonneg c)).trans
+    (mul_le_mul_of_nonneg_left hsq hB)
+
+end GRFP.Reference60
+#print axioms GRFP.Reference60.same_mass_difference
+#print axioms GRFP.Reference60.different_mass_difference
+#print axioms GRFP.Reference60.tail_square
+#print axioms GRFP.Reference60.tail_rational
+#print axioms GRFP.Reference60.tail_nonnegative
+#print axioms GRFP.Reference60.tail_positive
+#print axioms GRFP.Reference60.tail_bounds
+#print axioms GRFP.Reference60.tail_strict_mono
+#print axioms GRFP.Reference60.bang_rest
+#print axioms GRFP.Reference60.bang_reference_injective
+#print axioms GRFP.Reference60.leading_mass_inverse
+#print axioms GRFP.Reference60.normalized_reference_bound

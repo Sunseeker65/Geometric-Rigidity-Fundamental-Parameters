@@ -2241,7 +2241,9 @@ theorem fifth_order_normalized (l : Filter ℝ) (t r : ℝ → ℝ) (C : ℝ)
     Tendsto r l (𝓝 0) := by
   have h : Tendsto (fun x => C*t x) l (𝓝 0) := by
     simpa only [mul_zero] using (tendsto_const_nhds.mul ht : Tendsto (fun x => C*t x) l (𝓝 (C*0)))
-  exact h.congr' hr.symm
+  refine h.congr' ?_
+  filter_upwards [hr] with x hx
+  exact hx.symm
 
 -- Two channels are not enough if the finite counterterm is itself logarithmic.
 theorem logarithmic_counterterm_collision (P Q L : ℝ) :
@@ -2405,7 +2407,6 @@ theorem bounded_log_inverse (P Q B : ℝ) (r s : ℝ → ℝ)
   have hx : |P-Q| * (-L) = 2*B+1 := by
     dsimp [L]
     field_simp [ne_of_gt hd]
-    <;> ring
   linarith
 
 -- The coefficient of a^4 log a is identifiable with O(a^4), not only o(a^4 log a).
@@ -2418,8 +2419,15 @@ theorem fourth_log_inverse (P Q B : ℝ) (a r s : ℝ → ℝ)
   apply bounded_log_inverse P Q B (fun L => r L / (a L)^4) (fun L => s L / (a L)^4) hr hs
   intro L hL
   have hz : (a L)^4 ≠ 0 := pow_ne_zero _ (ne_of_gt (ha L hL))
-  field_simp [hz]
-  <;> linarith [h L hL]
+  apply (mul_right_cancel₀ hz)
+  calc
+    (P * L + r L / (a L)^4) * (a L)^4 = P*(a L)^4*L+r L := by
+      rw [add_mul, div_mul_cancel₀ _ hz]
+      ring
+    _ = Q*(a L)^4*L+s L := h L hL
+    _ = (Q * L + s L / (a L)^4) * (a L)^4 := by
+      rw [add_mul, div_mul_cancel₀ _ hz]
+      ring
 
 -- Geometric velocity jet: the leading mass moment also contributes to order four.
 theorem velocity_log_mixing (P Q c d e a L : ℝ) :
@@ -2432,7 +2440,7 @@ theorem corrected_fourth_coefficient (P Q R e : ℝ) (h : P*e+Q=P*e+R) : Q=R := 
 theorem free_velocity_collision (P Q R e : ℝ) (hP : P ≠ 0) :
     P*(e+(Q-R)/P)+R=P*e+Q := by
   field_simp
-  <;> ring
+  ring
 
 -- In the flat radiation/negative-Lambda model v²=C-h²a⁴.
 theorem lemniscatic_log_channels (P Q C h a L : ℝ) :
@@ -2476,3 +2484,104 @@ end GRFP.LogClosure40
 #print axioms GRFP.LogClosure40.collision_leading_separation
 #print axioms GRFP.LogClosure40.collision_subleading_gap
 #print axioms GRFP.LogClosure40.three_species_joint_closure
+
+namespace GRFP.ExactGeometry41
+open Filter
+open scoped Topology BigOperators
+
+-- FHT N202 numerator, evaluated on the exact radiation/negative-Lambda jets.
+theorem curvature_numerator (a v h : ℝ) :
+    36*a*v*(-6*h^2*a^2*v)-72*v^2*(-2*h^2*a^3)-18*a*(-2*h^2*a^3)^2 =
+      -72*h^2*a^3*(v^2+h^2*a^4) := by ring
+
+theorem curvature_constant (a v h C : ℝ) (ha : a ≠ 0)
+    (hv : v^2=C-h^2*a^4) :
+    (36*a*v*(-6*h^2*a^2*v)-72*v^2*(-2*h^2*a^3)-18*a*(-2*h^2*a^3)^2)/a^3 = -72*h^2*C := by
+  rw [curvature_numerator, show v^2+h^2*a^4=C by linarith]
+  field_simp
+  ring
+
+-- The local quartic logarithm is uniformly bounded in log-scale coordinates.
+theorem quartic_log_bound (L : ℝ) (hL : L < 0) : |Real.exp (4*L)*L| ≤ 1 := by
+  have hp : 0 < Real.exp (-4*L) := Real.exp_pos _
+  have he : 1 + (-4*L) ≤ Real.exp (-4*L) := by
+    linarith [Real.add_one_le_exp (-4*L)]
+  rw [abs_mul, abs_of_pos (Real.exp_pos _), abs_of_neg hL]
+  have hi : Real.exp (4*L) = (Real.exp (-4*L))⁻¹ := by
+    rw [← Real.exp_neg]
+    congr 1
+    ring
+  rw [hi, inv_mul_eq_div]
+  apply (div_le_iff₀ hp).2
+  linarith
+
+-- A bounded classical plus mode remainder cannot support a nonzero leading log.
+theorem leading_no_go (P Q B D : ℝ) (r : ℝ → ℝ)
+    (hr : ∀ L : ℝ, L < 0 → |r L| ≤ B)
+    (he : ∀ L : ℝ, L < 0 → D=P*L+Q*(Real.exp (4*L)*L)+r L) : P=0 := by
+  apply GRFP.LogClosure40.bounded_log_inverse P 0 (|D|+|Q|+B)
+    (fun L => Q*(Real.exp (4*L)*L)+r L) (fun _ => D)
+  · intro L hL
+    calc
+      |Q*(Real.exp (4*L)*L)+r L| ≤ |Q*(Real.exp (4*L)*L)|+|r L| := abs_add_le _ _
+      _ ≤ |D|+|Q|+B := by
+        rw [abs_mul]
+        have hm := mul_le_mul_of_nonneg_left (quartic_log_bound L hL) (abs_nonneg Q)
+        linarith [hr L hL, abs_nonneg D]
+  · intro L hL
+    have hb := le_trans (abs_nonneg _) (hr L hL)
+    linarith [abs_nonneg Q]
+  · intro L hL
+    linarith [he L hL]
+
+-- The Einstein velocity term is bounded and can be absorbed without a fourth-order estimate.
+theorem exact_geometry_no_go (G C h α P Q B : ℝ) (r : ℝ → ℝ)
+    (hG : G ≠ 0) (hC : C ≠ 0)
+    (hr : ∀ L : ℝ, L < 0 → |r L| ≤ B)
+    (he : ∀ L : ℝ, L < 0 →
+      C-h^2*Real.exp (4*L)-72*α*h^2*C =
+      G*C*P*L+G*(Q-h^2*P)*(Real.exp (4*L)*L)+r L) : P=0 := by
+  have hz : G*C*P=0 := by
+    apply leading_no_go (G*C*P) (G*(Q-h^2*P)) (B+h^2) (C-72*α*h^2*C)
+      (fun L => r L+h^2*Real.exp (4*L))
+    · intro L hL
+      have hx : Real.exp (4*L) ≤ 1 := by
+        rw [← Real.exp_zero]
+        exact Real.exp_le_exp.mpr (by linarith)
+      calc
+        |r L+h^2*Real.exp (4*L)| ≤ |r L|+|h^2*Real.exp (4*L)| := abs_add_le _ _
+        _ ≤ B+h^2 := by
+          rw [abs_of_nonneg (mul_nonneg (sq_nonneg h) (Real.exp_pos _).le)]
+          have hm := mul_le_mul_of_nonneg_left hx (sq_nonneg h)
+          linarith [hr L hL]
+    · intro L hL
+      linarith [he L hL]
+  exact (mul_eq_zero.mp hz).resolve_left (mul_ne_zero hG hC)
+
+-- All real masses vanish, not just a selected mass or a spectral moment.
+theorem all_masses_zero {ι : Type*} [Fintype ι] (m : ι → ℝ)
+    (hs : ∑ i, (m i)^2 = 0) (j : ι) : m j=0 := by
+  have hb : (m j)^2 ≤ ∑ i, (m i)^2 :=
+    Finset.single_le_sum (fun i _ => sq_nonneg (m i)) (Finset.mem_univ j)
+  rw [hs] at hb
+  nlinarith [sq_nonneg (m j)]
+
+-- Direct exclusion of a massive spectrum on the exact anomaly-free geometry.
+theorem massive_geometry_excluded {ι : Type*} [Fintype ι] (m : ι → ℝ) (j : ι)
+    (G C h α B : ℝ) (r : ℝ → ℝ) (hG : G ≠ 0) (hC : C ≠ 0) (hm : m j ≠ 0)
+    (hr : ∀ L : ℝ, L < 0 → |r L| ≤ B)
+    (he : ∀ L : ℝ, L < 0 →
+      C-h^2*Real.exp (4*L)-72*α*h^2*C =
+      G*C*(∑ i, (m i)^2)*L+
+      G*((∑ i, (m i)^4)-h^2*(∑ i, (m i)^2))*(Real.exp (4*L)*L)+r L) : False := by
+  exact hm (all_masses_zero m (exact_geometry_no_go G C h α _ _ B r hG hC hr he) j)
+
+end GRFP.ExactGeometry41
+
+#print axioms GRFP.ExactGeometry41.curvature_numerator
+#print axioms GRFP.ExactGeometry41.curvature_constant
+#print axioms GRFP.ExactGeometry41.quartic_log_bound
+#print axioms GRFP.ExactGeometry41.leading_no_go
+#print axioms GRFP.ExactGeometry41.exact_geometry_no_go
+#print axioms GRFP.ExactGeometry41.all_masses_zero
+#print axioms GRFP.ExactGeometry41.massive_geometry_excluded

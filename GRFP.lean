@@ -2982,16 +2982,16 @@ end GRFP.StateRegularity44
 namespace GRFP.Hadamard46
 
 -- Fourier elliptic weight: an eighth-order bound controls a cubic moment.
-theorem cubic_weight (k : ℝ) (hk : 0 ≤ k) :
+theorem cubic_weight (k : ℝ) (_hk : 0 ≤ k) :
     1+k^3 ≤ 2*(1+k^2)^2 := by
-  nlinarith [mul_nonneg hk (sq_nonneg (k-1)), sq_nonneg (k^2)]
+  nlinarith [mul_nonneg _hk (sq_nonneg (k-1)), sq_nonneg (k^2)]
 
 theorem weighted_decay (k d M : ℝ) (hk : 0 ≤ k) (hd : 0 ≤ d)
     (h : (1+k^2)^4*d ≤ M) :
     (1+k^3)*d ≤ 2*M/(1+k^2)^2 := by
   have hp : 0 < (1+k^2)^2 := by positivity
   apply (le_div_iff₀ hp).2
-  have h1 := mul_le_mul_of_nonneg_right (cubic_weight k hk) d
+  have h1 := mul_le_mul_of_nonneg_right (cubic_weight k hk) hd
   have h2 := mul_le_mul_of_nonneg_right h1 hp.le
   calc
     (1+k^3)*d*(1+k^2)^2 ≤ (2*(1+k^2)^2)*d*(1+k^2)^2 := h2
@@ -3005,7 +3005,7 @@ theorem weighted_summable {ι : Type*} (k d w : ι → ℝ)
     Summable (fun i => (1+k i^3)*d i) := by
   apply Summable.of_nonneg_of_le _ hb hw
   intro i
-  exact mul_nonneg (by positivity) (hd i)
+  exact mul_nonneg (add_nonneg (by norm_num) (pow_nonneg (hk i) 3)) (hd i)
 
 -- Independent reference states: their regular corrections may differ.
 theorem two_reference_bound (u v A B t : ℝ)
@@ -3040,6 +3040,9 @@ theorem actual_log_contrast (P t : ℝ) (ht : 0 < t) :
     t^4*(24*P*Real.log t+P*(625*Real.log 5-1024*Real.log 4+
       486*Real.log 3-64*Real.log 2)) := by
   unfold D GRFP.StateRegularity44.contrast
+  change P*(5*t)^4*Real.log (5*t)-4*(P*(4*t)^4*Real.log (4*t))+
+    6*(P*(3*t)^4*Real.log (3*t))-4*(P*(2*t)^4*Real.log (2*t))+
+    P*t^4*Real.log t = _
   rw [Real.log_mul (by norm_num : (5:ℝ) ≠ 0) ht.ne',
       Real.log_mul (by norm_num : (4:ℝ) ≠ 0) ht.ne',
       Real.log_mul (by norm_num : (3:ℝ) ≠ 0) ht.ne',
@@ -3066,3 +3069,199 @@ end GRFP.Hadamard46
 #print axioms GRFP.Hadamard46.contrast_remainder
 #print axioms GRFP.Hadamard46.actual_log_contrast
 #print axioms GRFP.Hadamard46.independent_reference_inverse
+
+namespace GRFP.Transport47
+
+-- A regular conformal evolution transports the initial norm without loss.
+theorem norm_transport (x y z b : ℝ → ℝ) (k t0 t : ℝ)
+    (hx : ∀ u, HasDerivAt x (-2*k*y u) u)
+    (hy : ∀ u, HasDerivAt y (2*(k*x u-b u*z u)) u)
+    (hz : ∀ u, HasDerivAt z (2*b u*y u) u) :
+    x t*x t+y t*y t+z t*z t = x t0*x t0+y t0*y t0+z t0*z t0 := by
+  let f : ℝ → ℝ := fun u => x u*x u+y u*y u+z u*z u
+  have hf : ∀ u, HasDerivAt f 0 u := fun u =>
+    GRFP.Admissible43.difference_norm_analytic x y z u k (b u) (hx u) (hy u) (hz u)
+  have hd : ∀ u, deriv f u = 0 := fun u => (hf u).deriv
+  change f t = f t0
+  first
+  | exact isConst_of_deriv_eq_zero hd t t0
+  | exact isConst_of_deriv_eq_zero (fun u => (hf u).differentiableAt) hd t t0
+  | exact (isConst_of_deriv_eq_zero hd).eq t t0
+  | exact?
+
+-- The envelope is prescribed on one regular slice only.
+theorem transported_components (x y z b : ℝ → ℝ) (k t0 t d : ℝ)
+    (hd : 0 ≤ d) (h0 : x t0^2+y t0^2+z t0^2 ≤ d^2)
+    (hx : ∀ u, HasDerivAt x (-2*k*y u) u)
+    (hy : ∀ u, HasDerivAt y (2*(k*x u-b u*z u)) u)
+    (hz : ∀ u, HasDerivAt z (2*b u*y u) u) :
+    |x t| ≤ d ∧ |y t| ≤ d ∧ |z t| ≤ d := by
+  apply GRFP.Admissible43.mode_distance_components _ _ _ _ hd
+  have h := norm_transport x y z b k t0 t hx hy hz
+  nlinarith only [h,h0]
+
+-- Uniform summability is transported from the slice, not assumed at the bang.
+theorem transported_energy_sum {ι : Type*} (k m d : ι → ℝ) (a : ℝ → ℝ)
+    (x y z : ι → ℝ → ℝ) (M t0 t : ℝ)
+    (ha : ∀ u, |a u| ≤ M) (hd : ∀ i, 0 ≤ d i)
+    (h0 : ∀ i, x i t0^2+y i t0^2+z i t0^2 ≤ d i^2)
+    (hx : ∀ i u, HasDerivAt (x i) (-2*k i*y i u) u)
+    (hy : ∀ i u, HasDerivAt (y i) (2*(k i*x i u-(m i*a u)*z i u)) u)
+    (hz : ∀ i u, HasDerivAt (z i) (2*(m i*a u)*y i u) u)
+    (hs : Summable (fun i => (|k i|+|m i| *M)*d i)) :
+    |∑' i, (k i*z i t+m i*a t*x i t)| ≤ ∑' i, (|k i|+|m i| *M)*d i := by
+  have hc : ∀ i u, |x i u| ≤ d i ∧ |y i u| ≤ d i ∧ |z i u| ≤ d i := by
+    intro i u
+    exact transported_components (x i) (y i) (z i) (fun v => m i*a v)
+      (k i) t0 u (d i) (hd i) (h0 i) (hx i) (hy i) (hz i)
+  exact GRFP.Admissible43.state_sum_bound k m d a x z M ha hd
+    (fun i u => (hc i u).1) (fun i u => (hc i u).2.2) hs t
+
+-- Cubic momentum majorant with bounded conformal geometry jets.
+theorem cubic_majorant (k B : ℝ) (hk : 0 ≤ k) (hB : 0 ≤ B) :
+    B*(1+k+k^2+k^3) ≤ 4*B*(1+k^3) := by
+  have h : k+k^2 ≤ 2*(1+k^3) := by
+    by_cases h1 : k ≤ 1
+    · have h2 := mul_le_mul_of_nonneg_left h1 hk
+      nlinarith [pow_nonneg hk 3]
+    · have h1' : 1 ≤ k := le_of_lt (lt_of_not_ge h1)
+      have h2 := mul_le_mul_of_nonneg_left h1' hk
+      have h3 := mul_le_mul_of_nonneg_left h2 hk
+      nlinarith
+  have hh := mul_le_mul_of_nonneg_left h hB
+  nlinarith [mul_nonneg hB (pow_nonneg hk 3)]
+
+-- A bounded correction from each mass-specific reference cannot hide a log.
+theorem reference_log_inverse (P Q M N : ℝ) (r s : ℝ → ℝ)
+    (hr : ∀ L, L < 0 → |r L| ≤ M)
+    (hs : ∀ L, L < 0 → |s L| ≤ N)
+    (he : ∀ L, L < 0 → P*L+r L=Q*L+s L) : P=Q := by
+  apply GRFP.LogClosure40.bounded_log_inverse P Q (|M|+|N|) r s
+  · intro L hL
+    linarith [hr L hL, le_abs_self M, abs_nonneg N]
+  · intro L hL
+    linarith [hs L hL, le_abs_self N, abs_nonneg M]
+  · exact he
+
+end GRFP.Transport47
+#print axioms GRFP.Transport47.norm_transport
+#print axioms GRFP.Transport47.transported_components
+#print axioms GRFP.Transport47.transported_energy_sum
+#print axioms GRFP.Transport47.cubic_majorant
+#print axioms GRFP.Transport47.reference_log_inverse
+
+namespace GRFP.Closure47Expanded
+
+-- Actual derivative chain, rather than formal jet substitution.
+theorem transverse_derivative_two (x y z b : ℝ → ℝ) (k t : ℝ)
+    (hy : HasDerivAt y (2*(k*x t-b t*z t)) t) :
+    HasDerivAt (fun u => -2*k*y u) (-4*k^2*x t+4*k*b t*z t) t := by
+  convert hy.const_mul (-2*k) using 1 <;> ring
+
+theorem transverse_derivative_three (x y z b : ℝ → ℝ) (k t db : ℝ)
+    (hx : HasDerivAt x (-2*k*y t) t)
+    (hz : HasDerivAt z (2*b t*y t) t) (hb : HasDerivAt b db t) :
+    HasDerivAt (fun u => -4*k^2*x u+4*k*b u*z u)
+      (8*k*(k^2+b t^2)*y t+4*k*db*z t) t := by
+  convert (hx.const_mul (-4*k^2)).add ((hb.mul hz).const_mul (4*k)) using 1 <;> ring
+
+theorem energy_derivative_two (x y b1 : ℝ → ℝ) (k t b2 : ℝ)
+    (hx : HasDerivAt x (-2*k*y t) t) (hb : HasDerivAt b1 b2 t) :
+    HasDerivAt (fun u => b1 u*x u) (b2*x t-2*k*b1 t*y t) t := by
+  convert hb.mul hx using 1 <;> ring
+
+theorem energy_derivative_three (x y z b b1 b2 : ℝ → ℝ) (k t b3 : ℝ)
+    (hx : HasDerivAt x (-2*k*y t) t)
+    (hy : HasDerivAt y (2*(k*x t-b t*z t)) t)
+    (h1 : HasDerivAt b1 (b2 t) t) (h2 : HasDerivAt b2 b3 t) :
+    HasDerivAt (fun u => b2 u*x u-2*k*b1 u*y u)
+      (b3*x t-4*k*b2 t*y t+b1 t*(-4*k^2*x t+4*k*b t*z t)) t := by
+  convert (h2.mul hx).sub ((h1.mul hy).const_mul (2*k)) using 1 <;> ring
+
+theorem energy_derivative_four (x y z b b1 b2 b3 : ℝ → ℝ) (k t b4 : ℝ)
+    (hx : HasDerivAt x (-2*k*y t) t)
+    (hy : HasDerivAt y (2*(k*x t-b t*z t)) t)
+    (hz : HasDerivAt z (2*b t*y t) t)
+    (hb : HasDerivAt b (b1 t) t)
+    (h1 : HasDerivAt b1 (b2 t) t) (h2 : HasDerivAt b2 (b3 t) t)
+    (h3 : HasDerivAt b3 b4 t) :
+    HasDerivAt (fun u => b3 u*x u-4*k*b2 u*y u+
+      b1 u*(-4*k^2*x u+4*k*b u*z u))
+      ((b4-12*b2 t*k^2)*x t+(-6*b3 t*k+8*b1 t*k*(k^2+b t^2))*y t+
+      (12*b2 t*k*b t+4*k*b1 t^2)*z t) t := by
+  have h := transverse_derivative_three x y z b k t (b1 t) hx hz hb
+  convert ((h3.mul hx).sub ((h2.mul hy).const_mul (4*k))).add (h1.mul h) using 1 <;> ring
+
+-- Polynomial envelopes for the actual fourth derivative coefficients.
+theorem fourth_x_bound (k b2 b4 M : ℝ) (hk : 0 ≤ k) (hM : 0 ≤ M)
+    (h2 : |b2| ≤ M) (h4 : |b4| ≤ M) :
+    |b4-12*b2*k^2| ≤ M*(1+12*k^2) := by
+  calc
+    |b4-12*b2*k^2| ≤ |b4|+|12*b2*k^2| := abs_sub _ _
+    _ ≤ M*(1+12*k^2) := by
+      rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg k), abs_of_nonneg (by norm_num : (0:ℝ) ≤ 12)]
+      have h := mul_le_mul_of_nonneg_right h2 (sq_nonneg k)
+      nlinarith only [h,h4, mul_nonneg hM hk]
+
+theorem fourth_z_bound (k b b1 b2 M : ℝ) (hk : 0 ≤ k) (hM : 0 ≤ M)
+    (hb : |b| ≤ M) (h1 : |b1| ≤ M) (h2 : |b2| ≤ M) :
+    |12*b2*k*b+4*k*b1^2| ≤ 16*k*M^2 := by
+  have hA : |b2|*|b| ≤ M*M := mul_le_mul h2 hb (abs_nonneg _) hM
+  have hB : |b1|*|b1| ≤ M*M := mul_le_mul h1 h1 (abs_nonneg _) hM
+  calc
+    |12*b2*k*b+4*k*b1^2| ≤ |12*b2*k*b|+|4*k*b1^2| := abs_add_le _ _
+    _ ≤ 16*k*M^2 := by
+      simp only [abs_mul, abs_pow, abs_of_nonneg hk, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 12), abs_of_nonneg (by norm_num : (0:ℝ) ≤ 4)]
+      nlinarith only [mul_le_mul_of_nonneg_left hA hk, mul_le_mul_of_nonneg_left hB hk]
+
+-- A finite difference of order four is bounded by four successive
+-- increment estimates; this interface does not assume Taylor coefficients.
+def inc (f : ℝ → ℝ) (h t : ℝ) : ℝ := f (t+h)-f t
+
+theorem inc_four_identity (f : ℝ → ℝ) (h : ℝ) :
+    inc (fun t => inc (fun s => inc (fun u => inc f h u) h s) h t) h h =
+      GRFP.StateRegularity44.contrast f h := by
+  unfold inc GRFP.StateRegularity44.contrast
+  ring_nf
+
+theorem inc_bound (f : ℝ → ℝ) (h t M : ℝ)
+    (hf : ∀ u v, |f u-f v| ≤ M*|u-v|) :
+    |inc f h t| ≤ M*|h| := by
+  unfold inc
+  convert hf (t+h) t using 1 <;> ring_nf
+
+-- Shell multiplicities: an explicit summable majorant on natural shells.
+theorem shell_weight (n : ℕ) :
+    ((n:ℝ)+1)^2 / ((n:ℝ)+1)^4 = 1/((n:ℝ)+1)^2 := by
+  have h : (n:ℝ)+1 ≠ 0 := by positivity
+  field_simp
+
+theorem shell_telescope (n : ℕ) :
+    1/((n:ℝ)+1)-1/((n:ℝ)+2) = 1/(((n:ℝ)+1)*((n:ℝ)+2)) := by
+  have h1 : (n:ℝ)+1 ≠ 0 := by positivity
+  have h2 : (n:ℝ)+2 ≠ 0 := by positivity
+  field_simp
+  <;> ring
+
+theorem shell_comparison (n : ℕ) :
+    1/((n:ℝ)+1)^2 ≤ 2*(1/((n:ℝ)+1)-1/((n:ℝ)+2)) := by
+  rw [shell_telescope]
+  apply (div_le_iff₀ (by positivity : 0 < ((n:ℝ)+1)^2)).2
+  have hp : 0 < ((n:ℝ)+1)*((n:ℝ)+2) := by positivity
+  field_simp
+  nlinarith [show 0 ≤ (n:ℝ) by positivity]
+
+end GRFP.Closure47Expanded
+
+#print axioms GRFP.Closure47Expanded.transverse_derivative_two
+#print axioms GRFP.Closure47Expanded.transverse_derivative_three
+#print axioms GRFP.Closure47Expanded.energy_derivative_two
+#print axioms GRFP.Closure47Expanded.energy_derivative_three
+#print axioms GRFP.Closure47Expanded.energy_derivative_four
+#print axioms GRFP.Closure47Expanded.fourth_x_bound
+#print axioms GRFP.Closure47Expanded.fourth_z_bound
+#print axioms GRFP.Closure47Expanded.inc_four_identity
+#print axioms GRFP.Closure47Expanded.inc_bound
+#print axioms GRFP.Closure47Expanded.shell_weight
+#print axioms GRFP.Closure47Expanded.shell_telescope
+#print axioms GRFP.Closure47Expanded.shell_comparison

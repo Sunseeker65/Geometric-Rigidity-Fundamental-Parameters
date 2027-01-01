@@ -3772,6 +3772,7 @@ end GRFP.FHTBridge56
 #print axioms GRFP.FHTBridge56.smooth_fourth_series
 
 namespace GRFP.FHTBridge57
+open Set
 open FHTNTorusLattice FHTNTorusFourier FHTNTorusCriterion FHTLCompletion FHTLSeries FHTMResonance
 open scoped Matrix.Norms.L2Operator
 
@@ -3830,8 +3831,8 @@ theorem matrix_transport {M : ℝ → ℝ} {T τ : ℝ}
 -- The compact-interval estimate used in FHT N223, independently imported
 -- as a short proof, without assuming the newer universe existence theorem.
 theorem compact_jet_bound (f : ℝ → ℝ) (e : ℝ)
-    (h : ContinuousOn f (Icc 0 e)) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ Icc 0 e, |f t| ≤ C := by
+    (h : ContinuousOn f (Set.Icc 0 e)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ Set.Icc 0 e, |f t| ≤ C := by
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn h
   refine ⟨max C 0, le_max_right _ _, fun t ht => ?_⟩
   rw [← Real.norm_eq_abs]
@@ -3839,10 +3840,10 @@ theorem compact_jet_bound (f : ℝ → ℝ) (e : ℝ)
 
 -- One compact geometric bound for all five jets.
 theorem compact_geometry_envelope (b b1 b2 b3 b4 : ℝ → ℝ) (e : ℝ)
-    (h0 : ContinuousOn b (Icc 0 e)) (h1 : ContinuousOn b1 (Icc 0 e))
-    (h2 : ContinuousOn b2 (Icc 0 e)) (h3 : ContinuousOn b3 (Icc 0 e))
-    (h4 : ContinuousOn b4 (Icc 0 e)) :
-    ∃ H : ℝ, 0 ≤ H ∧ ∀ t ∈ Icc 0 e,
+    (h0 : ContinuousOn b (Set.Icc 0 e)) (h1 : ContinuousOn b1 (Set.Icc 0 e))
+    (h2 : ContinuousOn b2 (Set.Icc 0 e)) (h3 : ContinuousOn b3 (Set.Icc 0 e))
+    (h4 : ContinuousOn b4 (Set.Icc 0 e)) :
+    ∃ H : ℝ, 0 ≤ H ∧ ∀ t ∈ Set.Icc 0 e,
       |b t| ≤ H ∧ |b1 t| ≤ H ∧ |b2 t| ≤ H ∧ |b3 t| ≤ H ∧ |b4 t| ≤ H := by
   obtain ⟨C0,p0,q0⟩ := compact_jet_bound b e h0
   obtain ⟨C1,p1,q1⟩ := compact_jet_bound b1 e h1
@@ -3859,15 +3860,15 @@ theorem transported_fourth_summable {M : ℝ → ℝ} {T τ : ℝ}
     (G : GeneralCertificate M T τ) (θ : Shift) (l : ℝ)
     (hθ : ∀ i, |θ i| ≤ 1) (hl : 0 < l) (hs : SmoothPhysicalCoefficients G θ l)
     (x y z : Mode → ℝ → ℝ) (u v w : Mode → ℝ)
-    (b b1 b2 b3 b4 : ℝ → ℝ) (e t0 t : ℝ) (ht : t ∈ Icc 0 e)
+    (b b1 b2 b3 b4 : ℝ → ℝ) (e t0 t : ℝ) (ht : t ∈ Set.Icc 0 e)
     (hp : ∀ i, selected G (sampleK θ l i) = FHTProjector.proj (x i t0+u i) (y i t0+v i) (z i t0+w i))
     (hq : ∀ i, reference G (sampleK θ l i) = FHTProjector.proj (u i) (v i) (w i))
     (hx : ∀ i s, HasDerivAt (x i) (-2*sampleK θ l i*y i s) s)
     (hy : ∀ i s, HasDerivAt (y i) (2*(sampleK θ l i*x i s-b s*z i s)) s)
     (hz : ∀ i s, HasDerivAt (z i) (2*b s*y i s) s)
-    (h0 : ContinuousOn b (Icc 0 e)) (h1 : ContinuousOn b1 (Icc 0 e))
-    (h2 : ContinuousOn b2 (Icc 0 e)) (h3 : ContinuousOn b3 (Icc 0 e))
-    (h4 : ContinuousOn b4 (Icc 0 e)) :
+    (h0 : ContinuousOn b (Set.Icc 0 e)) (h1 : ContinuousOn b1 (Set.Icc 0 e))
+    (h2 : ContinuousOn b2 (Set.Icc 0 e)) (h3 : ContinuousOn b3 (Set.Icc 0 e))
+    (h4 : ContinuousOn b4 (Set.Icc 0 e)) :
     Summable (fun i => GRFP.Closure53.E4 (sampleK θ l i) (b t) (b1 t) (b2 t) (b3 t) (b4 t)
       (x i t) (y i t) (z i t)) := by
   obtain ⟨H,hH,hB⟩ := compact_geometry_envelope b b1 b2 b3 b4 e h0 h1 h2 h3 h4
@@ -3890,3 +3891,136 @@ end GRFP.FHTBridge57
 #print axioms GRFP.FHTBridge57.compact_jet_bound
 #print axioms GRFP.FHTBridge57.compact_geometry_envelope
 #print axioms GRFP.FHTBridge57.transported_fourth_summable
+
+namespace GRFP.Closure58
+open Set
+open GRFP.Closure53
+
+-- One envelope for the lower derivatives, including the energy itself.
+theorem lower_envelopes (k b b1 b2 b3 x y z d H : ℝ)
+    (hk : 0 ≤ k) (hd : 0 ≤ d) (hH : 0 ≤ H)
+    (hb : |b| ≤ H) (h1 : |b1| ≤ H) (h2 : |b2| ≤ H) (h3 : |b3| ≤ H)
+    (hx : |x| ≤ d) (hy : |y| ≤ d) (hz : |z| ≤ d) :
+    |E0 k b x z| ≤ (1+H)*(1+k^3)*d ∧
+    |E1 b1 x| ≤ H*(1+k^3)*d ∧
+    |E2 k b1 b2 x y| ≤ (3*H)*(1+k^3)*d ∧
+    |E3 k b b1 b2 b3 x y z| ≤ (9*H+4*H^2)*(1+k^3)*d := by
+  obtain ⟨K1,K2⟩ := GRFP.Closure54.cubic_dominates k hk
+  have K0 : 1 ≤ 1+k^3 := by linarith [pow_nonneg hk 3]
+  have A : |E0 k b x z| ≤ (k+H)*d := by
+    unfold E0
+    apply (GRFP.Admissible43.mode_difference_bound k b x z d hx hz).trans
+    rw [abs_of_nonneg hk]
+    gcongr
+  have B : |E1 b1 x| ≤ H*d := by
+    unfold E1
+    rw [abs_mul]
+    gcongr
+  have C : |E2 k b1 b2 x y| ≤ (H+2*k*H)*d := by
+    unfold E2
+    calc
+      _ ≤ |b2*x|+|2*k*b1*y| := abs_sub _ _
+      _ ≤ H*d+2*k*H*d := by
+        rw [abs_mul, abs_mul, abs_mul, abs_mul, abs_of_nonneg hk]
+        norm_num
+        gcongr
+      _ = _ := by ring
+  have D : |E3 k b b1 b2 b3 x y z| ≤ (H+4*k*H+4*k^2*H+4*k*H^2)*d := by
+    have eq : E3 k b b1 b2 b3 x y z = (b3-4*k^2*b1)*x+(-4*k*b2)*y+(4*k*b*b1)*z := by
+      unfold E3
+      ring
+    rw [eq]
+    apply (GRFP.StateRegularity44.linear_majorant _ _ _ _ _ _ _ hx hy hz).trans
+    apply mul_le_mul_of_nonneg_right _ hd
+    have D1 : |b3-4*k^2*b1| ≤ H+4*k^2*H := by
+      apply (abs_sub _ _).trans
+      rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg k)]
+      norm_num
+      gcongr
+    have D2 : |(-4*k*b2)| ≤ 4*k*H := by
+      rw [abs_mul, abs_mul, abs_of_nonneg hk]
+      norm_num
+      gcongr
+    have D3 : |4*k*b*b1| ≤ 4*k*H^2 := by
+      rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg hk]
+      norm_num
+      rw [pow_two]
+      calc
+        4*k*|b|*|b1| ≤ 4*k*H*H := by gcongr
+        _ = 4*k*(H*H) := by ring
+    linarith only [D1,D2,D3]
+  refine ⟨A.trans ?_, B.trans ?_, C.trans ?_, D.trans ?_⟩
+  · apply mul_le_mul_of_nonneg_right _ hd
+    nlinarith [mul_le_mul_of_nonneg_left K0 hH]
+  · apply mul_le_mul_of_nonneg_right _ hd
+    exact le_mul_of_one_le_right hH K0
+  · apply mul_le_mul_of_nonneg_right _ hd
+    nlinarith [mul_le_mul_of_nonneg_left K0 hH, mul_le_mul_of_nonneg_left K1 hH]
+  · apply mul_le_mul_of_nonneg_right _ hd
+    nlinarith [mul_le_mul_of_nonneg_left K0 hH, mul_le_mul_of_nonneg_left K1 hH,
+      mul_le_mul_of_nonneg_left K2 hH, mul_le_mul_of_nonneg_left K1 (sq_nonneg H)]
+
+-- The common constant is deliberately larger than every order-specific one.
+theorem common_mode_envelope (k b b1 b2 b3 b4 x y z d H : ℝ)
+    (hk : 0 ≤ k) (hd : 0 ≤ d) (hH : 0 ≤ H)
+    (hb : |b| ≤ H) (h1 : |b1| ≤ H) (h2 : |b2| ≤ H) (h3 : |b3| ≤ H) (h4 : |b4| ≤ H)
+    (hx : |x| ≤ d) (hy : |y| ≤ d) (hz : |z| ≤ d) :
+    let W := (1+27*H+16*H^2+8*H^3)*(1+k^3)*d
+    |E0 k b x z| ≤ W ∧ |E1 b1 x| ≤ W ∧ |E2 k b1 b2 x y| ≤ W ∧
+    |E3 k b b1 b2 b3 x y z| ≤ W ∧ |E4 k b b1 b2 b3 b4 x y z| ≤ W := by
+  obtain ⟨A,B,C,D⟩ := lower_envelopes k b b1 b2 b3 x y z d H hk hd hH hb h1 h2 h3 hx hy hz
+  have E := GRFP.Closure54.fourth_envelope k b b1 b2 b3 b4 x y z d H hk hd hH hb h1 h2 h3 h4 hx hy hz
+  have p : 0 ≤ 1+k^3 := by positivity
+  have q : 0 ≤ H^3 := pow_nonneg hH 3
+  dsimp
+  refine ⟨A.trans ?_, B.trans ?_, C.trans ?_, D.trans ?_, E.trans ?_⟩
+  all_goals
+    apply mul_le_mul_of_nonneg_right _ hd
+    apply mul_le_mul_of_nonneg_right _ p
+    nlinarith [sq_nonneg H]
+
+end GRFP.Closure58
+#print axioms GRFP.Closure58.lower_envelopes
+#print axioms GRFP.Closure58.common_mode_envelope
+
+namespace GRFP.Closure58
+open Set GRFP.Closure53
+open FHTNTorusLattice FHTNTorusFourier FHTNTorusCriterion FHTLCompletion FHTLSeries FHTMResonance
+open scoped Matrix.Norms.L2Operator
+
+-- A single time-independent summable majorant obtained from actual FHT data.
+theorem uniform_fht_envelope {M : ℝ → ℝ} {T τ : ℝ}
+    (G : GeneralCertificate M T τ) (θ : Shift) (l : ℝ)
+    (hθ : ∀ i, |θ i| ≤ 1) (hl : 0 < l) (hs : SmoothPhysicalCoefficients G θ l)
+    (x y z : Mode → ℝ → ℝ) (u v w : Mode → ℝ)
+    (b b1 b2 b3 b4 : ℝ → ℝ) (e t0 : ℝ)
+    (hp : ∀ i, selected G (sampleK θ l i) = FHTProjector.proj (x i t0+u i) (y i t0+v i) (z i t0+w i))
+    (hq : ∀ i, reference G (sampleK θ l i) = FHTProjector.proj (u i) (v i) (w i))
+    (hx : ∀ i s, HasDerivAt (x i) (-2*sampleK θ l i*y i s) s)
+    (hy : ∀ i s, HasDerivAt (y i) (2*(sampleK θ l i*x i s-b s*z i s)) s)
+    (hz : ∀ i s, HasDerivAt (z i) (2*b s*y i s) s)
+    (h0 : ContinuousOn b (Set.Icc 0 e)) (h1 : ContinuousOn b1 (Set.Icc 0 e))
+    (h2 : ContinuousOn b2 (Set.Icc 0 e)) (h3 : ContinuousOn b3 (Set.Icc 0 e))
+    (h4 : ContinuousOn b4 (Set.Icc 0 e)) :
+    ∃ W : Mode → ℝ, Summable W ∧ ∀ i t, t ∈ Set.Icc 0 e →
+      |E0 (sampleK θ l i) (b t) (x i t) (z i t)| ≤ W i ∧
+      |E1 (b1 t) (x i t)| ≤ W i ∧
+      |E2 (sampleK θ l i) (b1 t) (b2 t) (x i t) (y i t)| ≤ W i ∧
+      |E3 (sampleK θ l i) (b t) (b1 t) (b2 t) (b3 t) (x i t) (y i t) (z i t)| ≤ W i ∧
+      |E4 (sampleK θ l i) (b t) (b1 t) (b2 t) (b3 t) (b4 t) (x i t) (y i t) (z i t)| ≤ W i := by
+  obtain ⟨H,hH,hB⟩ := GRFP.FHTBridge57.compact_geometry_envelope b b1 b2 b3 b4 e h0 h1 h2 h3 h4
+  let C := 1+27*H+16*H^2+8*H^3
+  refine ⟨fun i => C*((1+(sampleK θ l i)^3)*(2*sampledError G θ l i)),
+    (GRFP.FHTBridge57.exact_cubic_moment G θ l hθ hl hs).mul_left C, ?_⟩
+  intro i t ht
+  obtain ⟨B0,B1,B2,B3,B4⟩ := hB t ht
+  obtain ⟨X,Y,Z⟩ := GRFP.FHTBridge57.matrix_transport G θ l i (x i) (y i) (z i) b (u i) (v i) (w i) t0 t
+    (hp i) (hq i) (hx i) (hy i) (hz i)
+  have hd : 0 ≤ 2*sampledError G θ l i := by unfold sampledError; positivity
+  have Q := common_mode_envelope (sampleK θ l i) (b t) (b1 t) (b2 t) (b3 t) (b4 t)
+    (x i t) (y i t) (z i t) (2*sampledError G θ l i) H
+    (sampleK_nonnegative θ l hl i) hd hH B0 B1 B2 B3 B4 X Y Z
+  simpa only [C, mul_assoc] using Q
+
+end GRFP.Closure58
+#print axioms GRFP.Closure58.uniform_fht_envelope

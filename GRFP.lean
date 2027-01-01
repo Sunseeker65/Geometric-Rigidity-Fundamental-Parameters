@@ -2978,3 +2978,91 @@ end GRFP.StateRegularity44
 #print axioms GRFP.StateRegularity44.contrast_fourth
 #print axioms GRFP.StateRegularity44.contrast_add
 #print axioms GRFP.StateRegularity44.contrast_removes_state_jets
+
+namespace GRFP.Hadamard46
+
+-- Fourier elliptic weight: an eighth-order bound controls a cubic moment.
+theorem cubic_weight (k : ℝ) (hk : 0 ≤ k) :
+    1+k^3 ≤ 2*(1+k^2)^2 := by
+  nlinarith [mul_nonneg hk (sq_nonneg (k-1)), sq_nonneg (k^2)]
+
+theorem weighted_decay (k d M : ℝ) (hk : 0 ≤ k) (hd : 0 ≤ d)
+    (h : (1+k^2)^4*d ≤ M) :
+    (1+k^3)*d ≤ 2*M/(1+k^2)^2 := by
+  have hp : 0 < (1+k^2)^2 := by positivity
+  apply (le_div_iff₀ hp).2
+  have h1 := mul_le_mul_of_nonneg_right (cubic_weight k hk) d
+  have h2 := mul_le_mul_of_nonneg_right h1 hp.le
+  calc
+    (1+k^3)*d*(1+k^2)^2 ≤ (2*(1+k^2)^2)*d*(1+k^2)^2 := h2
+    _ = 2*((1+k^2)^4*d) := by ring
+    _ ≤ 2*M := by linarith
+
+-- A summable Fourier envelope yields the required weighted moment.
+theorem weighted_summable {ι : Type*} (k d w : ι → ℝ)
+    (hd : ∀ i, 0 ≤ d i) (hk : ∀ i, 0 ≤ k i)
+    (hw : Summable w) (hb : ∀ i, (1+k i^3)*d i ≤ w i) :
+    Summable (fun i => (1+k i^3)*d i) := by
+  apply Summable.of_nonneg_of_le _ hb hw
+  intro i
+  exact mul_nonneg (by positivity) (hd i)
+
+-- Independent reference states: their regular corrections may differ.
+theorem two_reference_bound (u v A B t : ℝ)
+    (hu : |u| ≤ A*t^4) (hv : |v| ≤ B*t^4) :
+    |u-v| ≤ (A+B)*t^4 := by
+  rw [abs_le] at hu hv ⊢
+  constructor <;> linarith
+
+-- Fourth contrast, expressed in units of t^4, retains the divergent log.
+def D (f : ℝ → ℝ) (t : ℝ) : ℝ :=
+  GRFP.StateRegularity44.contrast f t
+
+theorem log_contrast (P L l2 l3 l4 l5 t : ℝ) :
+    P*((5*t)^4*(L+l5)-4*(4*t)^4*(L+l4)+6*(3*t)^4*(L+l3)
+      -4*(2*t)^4*(L+l2)+t^4*L) =
+    t^4*(24*P*L+P*(625*l5-1024*l4+486*l3-64*l2)) := by ring
+
+theorem contrast_remainder (e1 e2 e3 e4 e5 B t : ℝ)
+    (h1 : |e1| ≤ B*t^4) (h2 : |e2| ≤ B*(2*t)^4)
+    (h3 : |e3| ≤ B*(3*t)^4) (h4 : |e4| ≤ B*(4*t)^4)
+    (h5 : |e5| ≤ B*(5*t)^4) :
+    |e5-4*e4+6*e3-4*e2+e1| ≤ 2200*B*t^4 := by
+  rw [abs_le] at h1 h2 h3 h4 h5 ⊢
+  constructor <;> linarith [show B*(2*t)^4=16*B*t^4 by ring,
+    show B*(3*t)^4=81*B*t^4 by ring,
+    show B*(4*t)^4=256*B*t^4 by ring,
+    show B*(5*t)^4=625*B*t^4 by ring]
+
+-- Actual logarithm at positive dilations.
+theorem actual_log_contrast (P t : ℝ) (ht : 0 < t) :
+    D (fun a => P*a^4*Real.log a) t =
+    t^4*(24*P*Real.log t+P*(625*Real.log 5-1024*Real.log 4+
+      486*Real.log 3-64*Real.log 2)) := by
+  unfold D GRFP.StateRegularity44.contrast
+  rw [Real.log_mul (by norm_num : (5:ℝ) ≠ 0) ht.ne',
+      Real.log_mul (by norm_num : (4:ℝ) ≠ 0) ht.ne',
+      Real.log_mul (by norm_num : (3:ℝ) ≠ 0) ht.ne',
+      Real.log_mul (by norm_num : (2:ℝ) ≠ 0) ht.ne']
+  ring
+
+-- The normalized contrast can absorb independent constant offsets, but not a log slope.
+theorem independent_reference_inverse (P Q A B M : ℝ) (r s : ℝ → ℝ)
+    (hr : ∀ L, L < 0 → |r L| ≤ M) (hs : ∀ L, L < 0 → |s L| ≤ M)
+    (he : ∀ L, L < 0 → 24*P*L+A+r L=24*Q*L+B+s L) : P=Q := by
+  have h := GRFP.LogClosure40.bounded_log_inverse (24*P) (24*Q)
+    (|A|+|B|+M) (fun L => A+r L) (fun L => B+s L)
+    (by intro L hL; exact le_trans (abs_add_le _ _) (by linarith [hr L hL, abs_nonneg B]))
+    (by intro L hL; exact le_trans (abs_add_le _ _) (by linarith [hs L hL, abs_nonneg A]))
+    (by intro L hL; linarith [he L hL])
+  linarith
+
+end GRFP.Hadamard46
+#print axioms GRFP.Hadamard46.cubic_weight
+#print axioms GRFP.Hadamard46.weighted_decay
+#print axioms GRFP.Hadamard46.weighted_summable
+#print axioms GRFP.Hadamard46.two_reference_bound
+#print axioms GRFP.Hadamard46.log_contrast
+#print axioms GRFP.Hadamard46.contrast_remainder
+#print axioms GRFP.Hadamard46.actual_log_contrast
+#print axioms GRFP.Hadamard46.independent_reference_inverse

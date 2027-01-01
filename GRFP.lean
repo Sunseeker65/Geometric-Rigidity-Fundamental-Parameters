@@ -4159,8 +4159,7 @@ theorem bang_rest (k m c u : ℝ) (hk : k ≠ 0)
     rest k m 0 c 0 (-Real.sqrt (1-u))=k*tail u := by
   unfold rest tail
   rw [hu]
-  field_simp [hk]
-  <;> ring
+  field_simp [hk]; ring
 
 -- A reference comparison at a common momentum already distinguishes a single positive mass.
 theorem bang_reference_injective (k u v : ℝ) (hk : 0 < k)
@@ -4207,3 +4206,79 @@ end GRFP.Reference60
 #print axioms GRFP.Reference60.bang_reference_injective
 #print axioms GRFP.Reference60.leading_mass_inverse
 #print axioms GRFP.Reference60.normalized_reference_bound
+
+namespace GRFP.Reference61
+open GRFP.Reference60
+
+-- Exact successive residuals, not a formal Taylor assumption.
+theorem quadratic_residual (u : ℝ) (hu : u ≤ 1) :
+    tail u - u^2/8 = tail u * (u/2 + tail u)/2 + u*tail u/4 := by
+  have h := Real.sq_sqrt (sub_nonneg.mpr hu)
+  unfold tail
+  nlinarith
+
+theorem tail_equation (u : ℝ) (hu : u ≤ 1) :
+    2*tail u = (u/2+tail u)^2 := by
+  have h := Real.sq_sqrt (sub_nonneg.mpr hu)
+  unfold tail
+  nlinarith
+
+theorem cubic_residual (u : ℝ) (hu : u ≤ 1) :
+    tail u-u^2/8-u^3/16 = u*(tail u-u^2/8)/2+(tail u)^2/2 := by
+  have h := tail_equation u hu
+  nlinarith
+
+theorem quadratic_error (u : ℝ) (h0 : 0 ≤ u) (h1 : u ≤ 1) :
+    0 ≤ tail u-u^2/8 ∧ tail u-u^2/8 ≤ 3*u^3/8 := by
+  obtain ⟨hl, hh⟩ := tail_bounds u h0 h1
+  have ht := tail_nonnegative u h1
+  have he := tail_equation u h1
+  have htu : tail u ≤ u/2 := by nlinarith [mul_nonneg h0 (sub_nonneg.mpr h1)]
+  have hA := mul_le_mul_of_nonneg_left hh h0
+  have hB := mul_le_mul_of_nonneg_left htu ht
+  constructor
+  · linarith
+  · nlinarith
+
+theorem cubic_error (u : ℝ) (h0 : 0 ≤ u) (h1 : u ≤ 1) :
+    0 ≤ tail u-u^2/8-u^3/16 ∧ tail u-u^2/8-u^3/16 ≤ 5*u^4/16 := by
+  obtain ⟨hl, hh⟩ := quadratic_error u h0 h1
+  obtain ⟨_, ht⟩ := tail_bounds u h0 h1
+  have hn := tail_nonnegative u h1
+  have hA := mul_le_mul_of_nonneg_left hh h0
+  have hB := mul_le_mul ht ht hn (by positivity : 0 ≤ u^2/2)
+  rw [cubic_residual u h1]
+  constructor
+  · positivity
+  · nlinarith
+
+-- A fourth-moment collision can be separated by a sixth-moment gap
+-- whenever the controlled fourth-order residual is smaller than the gap.
+theorem finite_tail_separation {ι : Type*} [Fintype ι]
+    (u v : ι → ℝ) (h0 : ∀ i, 0 ≤ u i) (h1 : ∀ i, u i ≤ 1)
+    (g0 : ∀ i, 0 ≤ v i) (g1 : ∀ i, v i ≤ 1)
+    (h2 : ∑ i, (u i)^2 = ∑ i, (v i)^2)
+    (hgap : (∑ i, (v i)^3) + 5*(∑ i, (v i)^4) < ∑ i, (u i)^3) :
+    (∑ i, tail (v i)) < ∑ i, tail (u i) := by
+  classical
+  have A : (∑ i, ((u i)^2/8+(u i)^3/16)) ≤ ∑ i, tail (u i) := by
+    apply Finset.sum_le_sum
+    intro i _
+    linarith [(cubic_error (u i) (h0 i) (h1 i)).1]
+  have B : (∑ i, tail (v i)) ≤ ∑ i, ((v i)^2/8+(v i)^3/16+5*(v i)^4/16) := by
+    apply Finset.sum_le_sum
+    intro i _
+    linarith [(cubic_error (v i) (g0 i) (g1 i)).2]
+  simp only [Finset.sum_add_distrib, div_eq_mul_inv, Finset.sum_mul] at A B
+  have C : (∑ i, 5*(v i)^4) = 5*(∑ i, (v i)^4) := by rw [Finset.mul_sum]
+  rw [C] at B
+  linarith
+
+end GRFP.Reference61
+
+#print axioms GRFP.Reference61.quadratic_residual
+#print axioms GRFP.Reference61.tail_equation
+#print axioms GRFP.Reference61.cubic_residual
+#print axioms GRFP.Reference61.quadratic_error
+#print axioms GRFP.Reference61.cubic_error
+#print axioms GRFP.Reference61.finite_tail_separation

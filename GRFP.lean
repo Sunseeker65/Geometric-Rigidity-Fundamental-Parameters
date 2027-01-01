@@ -1937,18 +1937,18 @@ theorem mixed_energy_square (k m a : ℝ) :
 theorem mixed_energy_nonnegative (k m a : ℝ) : 0 ≤ mixedEnergy k m a := by
   exact Real.sqrt_nonneg _
 
-theorem mixed_energy_positive (k m a : ℝ) (hk : 0<k) : 0<mixedEnergy k m a := by
+theorem mixed_energy_positive (k m a : ℝ) (hk : 0 < k) : 0 < mixedEnergy k m a := by
   unfold mixedEnergy
   apply Real.sqrt_pos.2
   positivity
 
-theorem positive_root_unique (u v : ℝ) (hu : 0≤u) (hv : 0≤v) (h : u^2=v^2) : u=v := by
+theorem positive_root_unique (u v : ℝ) (hu : 0 ≤ u) (hv : 0 ≤ v) (h : u^2=v^2) : u=v := by
   have hf : (u-v)*(u+v)=0 := by linear_combination h
   rcases mul_eq_zero.mp hf with h' | h'
   · linarith
   · linarith
 
-theorem mixed_energy_scale (k m a l : ℝ) (hl : 0≤l) :
+theorem mixed_energy_scale (k m a l : ℝ) (hl : 0 ≤ l) :
     mixedEnergy (l*k) (l*m) a=l*mixedEnergy k m a := by
   apply positive_root_unique
   · exact mixed_energy_nonnegative _ _ _
@@ -1958,13 +1958,13 @@ theorem mixed_energy_scale (k m a l : ℝ) (hl : 0≤l) :
       (l*k)^2+(l*m)^2*a^2 = l^2*(k^2+m^2*a^2) := by ring
       _ = (l*mixedEnergy k m a)^2 := by rw [← mixed_energy_square k m a]; ring
 
-theorem mixed_pair_scale (k m a l r : ℝ) (hl : 0≤l) (hr : 0≤r) :
+theorem mixed_pair_scale (k m a l r : ℝ) (hl : 0 ≤ l) (hr : 0 ≤ r) :
     mixedEnergy (l*k) (l*m) a+mixedEnergy (r*k) (r*m) a=(l+r)*mixedEnergy k m a := by
   rw [mixed_energy_scale _ _ _ _ hl, mixed_energy_scale _ _ _ _ hr]
   ring
 
-theorem mixed_pair_collision (k m a l r s v : ℝ) (hl : 0≤l) (hr : 0≤r)
-    (hs : 0≤s) (hv : 0≤v) (h : l+r=s+v) :
+theorem mixed_pair_collision (k m a l r s v : ℝ) (hl : 0 ≤ l) (hr : 0 ≤ r)
+    (hs : 0 ≤ s) (hv : 0 ≤ v) (h : l+r=s+v) :
     mixedEnergy (l*k) (l*m) a+mixedEnergy (r*k) (r*m) a=
     mixedEnergy (s*k) (s*m) a+mixedEnergy (v*k) (v*m) a := by
   rw [mixed_pair_scale _ _ _ _ _ hl hr, mixed_pair_scale _ _ _ _ _ hs hv, h]
@@ -2008,7 +2008,7 @@ theorem collision_log_coefficient_difference (v a : ℝ) :
 
 theorem collision_log_coefficient_positive (v a : ℝ) (hv : v ≠ 0) :
     0 < 4*v^2+160*a^4 := by
-  have h : 0<v^2 := sq_pos_of_ne_zero hv
+  have h : 0 < v^2 := sq_pos_of_ne_zero hv
   nlinarith [sq_nonneg (a^2)]
 
 theorem collision_log_channel_excludes (v a : ℝ) (hv : v ≠ 0)
@@ -2017,16 +2017,16 @@ theorem collision_log_channel_excludes (v a : ℝ) (hv : v ≠ 0)
   linarith [collision_log_coefficient_difference v a, collision_log_coefficient_positive v a hv]
 
 -- On a fixed momentum shell the mixed energy is strictly ordered in mass.
-theorem fixed_shell_mass_order (k a m n : ℝ) (ha : a ≠ 0) (hm : 0≤m) (hn : m<n) :
+theorem fixed_shell_mass_order (k a m n : ℝ) (ha : a ≠ 0) (hm : 0 ≤ m) (hn : m < n) :
     mixedEnergy k m a < mixedEnergy k n a := by
-  have hmn : 0<(n-m)*(n+m) := mul_pos (sub_pos.mpr hn) (by linarith)
-  have hsq : 0<(n^2-m^2)*a^2 := mul_pos (by nlinarith only [hmn]) (sq_pos_of_ne_zero ha)
+  have hmn : 0 < (n-m)*(n+m) := mul_pos (sub_pos.mpr hn) (by linarith)
+  have hsq : 0 < (n^2-m^2)*a^2 := mul_pos (by nlinarith only [hmn]) (sq_pos_of_ne_zero ha)
   by_contra! h
   have hh := mul_nonneg (sub_nonneg.mpr h)
     (add_nonneg (mixed_energy_nonnegative k m a) (mixed_energy_nonnegative k n a))
   nlinarith only [hh, hsq, mixed_energy_square k m a, mixed_energy_square k n a]
 
-theorem fixed_shell_mass_inverse (k a m n : ℝ) (ha : a ≠ 0) (hm : 0≤m) (hn : 0≤n)
+theorem fixed_shell_mass_inverse (k a m n : ℝ) (ha : a ≠ 0) (hm : 0 ≤ m) (hn : 0 ≤ n)
     (h : mixedEnergy k m a=mixedEnergy k n a) : m=n := by
   rcases lt_trichotomy m n with hl | he | hg
   · exact False.elim ((ne_of_lt (fixed_shell_mass_order k a m n ha hm hl)) h)
@@ -2035,17 +2035,17 @@ theorem fixed_shell_mass_inverse (k a m n : ℝ) (ha : a ≠ 0) (hm : 0≤m) (hn
 
 -- Finite collective order gives an actual injectivity result without zero budget.
 theorem finite_ordered_shell_inverse {ι : Type*} (S : Finset ι) (k m n : ι → ℝ) (a : ℝ)
-    (ha : a ≠ 0) (hm : ∀ i ∈ S, 0≤m i) (ho : ∀ i ∈ S, m i≤n i)
-    (h : ∑ i ∈ S, mixedEnergy (k i) (m i) a = ∑ i ∈ S, mixedEnergy (k i) (n i) a) :
+    (ha : a ≠ 0) (hm : ∀ i ∈ S, 0 ≤ m i) (ho : ∀ i ∈ S, m i ≤ n i)
+    (h : (∑ i ∈ S, mixedEnergy (k i) (m i) a) = (∑ i ∈ S, mixedEnergy (k i) (n i) a)) :
     ∀ i ∈ S, m i=n i := by
   classical
-  have hp : ∀ i ∈ S, 0≤mixedEnergy (k i) (n i) a-mixedEnergy (k i) (m i) a := by
+  have hp : ∀ i ∈ S, 0 ≤ mixedEnergy (k i) (n i) a-mixedEnergy (k i) (m i) a := by
     intro i hi
     rcases lt_or_eq_of_le (ho i hi) with hl | he
     · exact sub_nonneg.mpr (fixed_shell_mass_order _ _ _ _ ha (hm i hi) hl).le
     · rw [he, sub_self]
-  have hz : ∑ i ∈ S, (mixedEnergy (k i) (n i) a-mixedEnergy (k i) (m i) a)=0 := by
-    rw [Finset.sum_sub_distrib, h, sub_self]
+  have hz : (∑ i ∈ S, (mixedEnergy (k i) (n i) a-mixedEnergy (k i) (m i) a)) = 0 := by
+    rw [Finset.sum_sub_distrib, ← h, sub_self]
   intro i hi
   exact fixed_shell_mass_inverse _ _ _ _ ha (hm i hi) (le_trans (hm i hi) (ho i hi))
     (sub_eq_zero.mp (GRFP.GlobalAttack.finite_zero_budget S _ hp hz i hi)).symm
@@ -2073,12 +2073,12 @@ theorem log_remainder_obstruction (A B R S L : ℝ) (h : A*L+R=B*L+S) :
     (A-B)*L=S-R := by linear_combination h
 
 theorem log_remainder_bound (A B R S L M : ℝ) (h : A*L+R=B*L+S)
-    (hb : |S-R|≤M) : |A-B|*|L|≤M := by
+    (hb : abs (S-R) ≤ M) : abs (A-B) * abs L ≤ M := by
   rw [← abs_mul, log_remainder_obstruction A B R S L h]
   exact hb
 
 theorem log_coefficient_separation (A B R S L M : ℝ) (h : A*L+R=B*L+S)
-    (hb : |S-R|≤M) (hs : M<|A-B|*|L|) : False := by
+    (hb : abs (S-R) ≤ M) (hs : M < abs (A-B) * abs L) : False := by
   exact (not_lt_of_ge (log_remainder_bound A B R S L M h hb)) hs
 
 end GRFP.Closure37

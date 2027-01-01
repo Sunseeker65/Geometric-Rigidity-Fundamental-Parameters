@@ -2499,7 +2499,6 @@ theorem curvature_constant (a v h C : ℝ) (ha : a ≠ 0)
     (36*a*v*(-6*h^2*a^2*v)-72*v^2*(-2*h^2*a^3)-18*a*(-2*h^2*a^3)^2)/a^3 = -72*h^2*C := by
   rw [curvature_numerator, show v^2+h^2*a^4=C by linarith]
   field_simp
-  ring
 
 -- The local quartic logarithm is uniformly bounded in log-scale coordinates.
 theorem quartic_log_bound (L : ℝ) (hL : L < 0) : |Real.exp (4*L)*L| ≤ 1 := by
@@ -2585,3 +2584,111 @@ end GRFP.ExactGeometry41
 #print axioms GRFP.ExactGeometry41.exact_geometry_no_go
 #print axioms GRFP.ExactGeometry41.all_masses_zero
 #print axioms GRFP.ExactGeometry41.massive_geometry_excluded
+
+namespace GRFP.MainClosure42
+open scoped BigOperators
+
+-- Exact fixed-momentum collision, including both local renormalization moments.
+-- Mixed Bloch states are used only in the finite reduced model.
+def shell (k m a : ℝ) : ℝ := Real.sqrt (k^2+m^2*a^2)
+
+theorem shell_scale (k r a : ℝ) (hk : 0 ≤ k) :
+    shell k (k*r) a = k * Real.sqrt (1+r^2*a^2) := by
+  unfold shell
+  rw [show k^2+(k*r)^2*a^2 = k^2*(1+r^2*a^2) by ring,
+    Real.sqrt_mul (sq_nonneg k), Real.sqrt_sq_eq_abs, abs_of_nonneg hk]
+
+def energyAValue (a : ℝ) : ℝ := shell 1 1 a + shell 4 4 a + shell 10 10 a + shell 12 12 a + shell 13 13 a + shell 7 14 a + shell 8 16 a + shell 11 22 a + shell 14 28 a
+def moment2A : ℝ := (1:ℝ)^2 + (4:ℝ)^2 + (10:ℝ)^2 + (12:ℝ)^2 + (13:ℝ)^2 + (14:ℝ)^2 + (16:ℝ)^2 + (22:ℝ)^2 + (28:ℝ)^2
+def moment4A : ℝ := (1:ℝ)^4 + (4:ℝ)^4 + (10:ℝ)^4 + (12:ℝ)^4 + (13:ℝ)^4 + (14:ℝ)^4 + (16:ℝ)^4 + (22:ℝ)^4 + (28:ℝ)^4
+def moment6A : ℝ := (1:ℝ)^6 + (4:ℝ)^6 + (10:ℝ)^6 + (12:ℝ)^6 + (13:ℝ)^6 + (14:ℝ)^6 + (16:ℝ)^6 + (22:ℝ)^6 + (28:ℝ)^6
+def energyBValue (a : ℝ) : ℝ := shell 1 2 a + shell 4 8 a + shell 10 20 a + shell 12 24 a + shell 13 26 a + shell 7 7 a + shell 8 8 a + shell 11 11 a + shell 14 14 a
+def moment2B : ℝ := (2:ℝ)^2 + (8:ℝ)^2 + (20:ℝ)^2 + (24:ℝ)^2 + (26:ℝ)^2 + (7:ℝ)^2 + (8:ℝ)^2 + (11:ℝ)^2 + (14:ℝ)^2
+def moment4B : ℝ := (2:ℝ)^4 + (8:ℝ)^4 + (20:ℝ)^4 + (24:ℝ)^4 + (26:ℝ)^4 + (7:ℝ)^4 + (8:ℝ)^4 + (11:ℝ)^4 + (14:ℝ)^4
+def moment6B : ℝ := (2:ℝ)^6 + (8:ℝ)^6 + (20:ℝ)^6 + (24:ℝ)^6 + (26:ℝ)^6 + (7:ℝ)^6 + (8:ℝ)^6 + (11:ℝ)^6 + (14:ℝ)^6
+
+theorem moment2_equal : moment2A = moment2B := by
+  norm_num [moment2A, moment2B]
+
+theorem moment4_equal : moment4A = moment4B := by
+  norm_num [moment4A, moment4B]
+
+theorem moment6_distinct : moment6A ≠ moment6B := by
+  norm_num [moment6A, moment6B]
+
+theorem energyA (a : ℝ) : energyAValue a =
+    40*Real.sqrt (1+a^2)+40*Real.sqrt (1+4*a^2) := by
+  unfold energyAValue
+  rw [show shell 1 1 a = 1 * Real.sqrt (1+(1:ℝ)^2*a^2) by
+    simpa only [show (1:ℝ)*1 = 1 by norm_num] using shell_scale 1 1 a (by norm_num)]
+  rw [show shell 4 4 a = 4 * Real.sqrt (1+(1:ℝ)^2*a^2) by
+    simpa only [show (4:ℝ)*1 = 4 by norm_num] using shell_scale 4 1 a (by norm_num)]
+  rw [show shell 10 10 a = 10 * Real.sqrt (1+(1:ℝ)^2*a^2) by
+    simpa only [show (10:ℝ)*1 = 10 by norm_num] using shell_scale 10 1 a (by norm_num)]
+  rw [show shell 12 12 a = 12 * Real.sqrt (1+(1:ℝ)^2*a^2) by
+    simpa only [show (12:ℝ)*1 = 12 by norm_num] using shell_scale 12 1 a (by norm_num)]
+  rw [show shell 13 13 a = 13 * Real.sqrt (1+(1:ℝ)^2*a^2) by
+    simpa only [show (13:ℝ)*1 = 13 by norm_num] using shell_scale 13 1 a (by norm_num)]
+  rw [show shell 7 14 a = 7 * Real.sqrt (1+(2:ℝ)^2*a^2) by
+    simpa only [show (7:ℝ)*2 = 14 by norm_num] using shell_scale 7 2 a (by norm_num)]
+  rw [show shell 8 16 a = 8 * Real.sqrt (1+(2:ℝ)^2*a^2) by
+    simpa only [show (8:ℝ)*2 = 16 by norm_num] using shell_scale 8 2 a (by norm_num)]
+  rw [show shell 11 22 a = 11 * Real.sqrt (1+(2:ℝ)^2*a^2) by
+    simpa only [show (11:ℝ)*2 = 22 by norm_num] using shell_scale 11 2 a (by norm_num)]
+  rw [show shell 14 28 a = 14 * Real.sqrt (1+(2:ℝ)^2*a^2) by
+    simpa only [show (14:ℝ)*2 = 28 by norm_num] using shell_scale 14 2 a (by norm_num)]
+  simp only [one_pow, one_mul, show (2:ℝ)^2 = 4 by norm_num]
+  ring
+
+theorem energyB (a : ℝ) : energyBValue a =
+    40*Real.sqrt (1+a^2)+40*Real.sqrt (1+4*a^2) := by
+  unfold energyBValue
+  rw [show shell 1 2 a = 1 * Real.sqrt (1+(2:ℝ)^2*a^2) by
+    simpa only [show (1:ℝ)*2 = 2 by norm_num] using shell_scale 1 2 a (by norm_num)]
+  rw [show shell 4 8 a = 4 * Real.sqrt (1+(2:ℝ)^2*a^2) by
+    simpa only [show (4:ℝ)*2 = 8 by norm_num] using shell_scale 4 2 a (by norm_num)]
+  rw [show shell 10 20 a = 10 * Real.sqrt (1+(2:ℝ)^2*a^2) by
+    simpa only [show (10:ℝ)*2 = 20 by norm_num] using shell_scale 10 2 a (by norm_num)]
+  rw [show shell 12 24 a = 12 * Real.sqrt (1+(2:ℝ)^2*a^2) by
+    simpa only [show (12:ℝ)*2 = 24 by norm_num] using shell_scale 12 2 a (by norm_num)]
+  rw [show shell 13 26 a = 13 * Real.sqrt (1+(2:ℝ)^2*a^2) by
+    simpa only [show (13:ℝ)*2 = 26 by norm_num] using shell_scale 13 2 a (by norm_num)]
+  rw [show shell 7 7 a = 7 * Real.sqrt (1+(1:ℝ)^2*a^2) by
+    simpa only [show (7:ℝ)*1 = 7 by norm_num] using shell_scale 7 1 a (by norm_num)]
+  rw [show shell 8 8 a = 8 * Real.sqrt (1+(1:ℝ)^2*a^2) by
+    simpa only [show (8:ℝ)*1 = 8 by norm_num] using shell_scale 8 1 a (by norm_num)]
+  rw [show shell 11 11 a = 11 * Real.sqrt (1+(1:ℝ)^2*a^2) by
+    simpa only [show (11:ℝ)*1 = 11 by norm_num] using shell_scale 11 1 a (by norm_num)]
+  rw [show shell 14 14 a = 14 * Real.sqrt (1+(1:ℝ)^2*a^2) by
+    simpa only [show (14:ℝ)*1 = 14 by norm_num] using shell_scale 14 1 a (by norm_num)]
+  simp only [one_pow, one_mul, show (2:ℝ)^2 = 4 by norm_num]
+  ring
+
+theorem same_energy (a : ℝ) : energyAValue a =
+    energyBValue a := by
+  rw [energyA, energyB]
+
+theorem same_log_channel (a v : ℝ) :
+    (moment2A*v^2+moment4A*a^4)*Real.log a =
+    (moment2B*v^2+moment4B*a^4)*Real.log a := by
+  rw [moment2_equal, moment4_equal]
+
+-- The joint reduced observation map is not injective even at fixed momenta.
+theorem joint_observation_not_injective :
+    (∀ a : ℝ, energyAValue a = energyBValue a) ∧
+    (∀ a v : ℝ, (moment2A*v^2+moment4A*a^4)*Real.log a =
+      (moment2B*v^2+moment4B*a^4)*Real.log a) ∧
+    moment6A ≠ moment6B :=
+  ⟨same_energy, same_log_channel, moment6_distinct⟩
+
+end GRFP.MainClosure42
+
+#print axioms GRFP.MainClosure42.shell_scale
+#print axioms GRFP.MainClosure42.moment2_equal
+#print axioms GRFP.MainClosure42.moment4_equal
+#print axioms GRFP.MainClosure42.moment6_distinct
+#print axioms GRFP.MainClosure42.energyA
+#print axioms GRFP.MainClosure42.energyB
+#print axioms GRFP.MainClosure42.same_energy
+#print axioms GRFP.MainClosure42.same_log_channel
+#print axioms GRFP.MainClosure42.joint_observation_not_injective

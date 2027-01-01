@@ -2230,7 +2230,7 @@ theorem contrast_error (e1 e2 e3 e4 e5 e6 b : ℝ)
 
 theorem contrast_inverse (Q R K e f b : ℝ) (hK : 0 < K)
     (he : |e| ≤ b) (hf : |f| ≤ b) (h : Q*K+e=R*K+f) :
-    |Q-R|*K ≤ 2*b := by
+    |Q-R| * K ≤ 2*b := by
   rw [← abs_of_pos hK, ← abs_mul]
   rw [abs_le] at he hf ⊢
   constructor <;> linarith [show (Q-R)*K = f-e by linear_combination h]
@@ -2240,7 +2240,7 @@ theorem fifth_order_normalized (l : Filter ℝ) (t r : ℝ → ℝ) (C : ℝ)
     (ht : Tendsto t l (𝓝 0)) (hr : ∀ᶠ x in l, r x = C*t x) :
     Tendsto r l (𝓝 0) := by
   have h : Tendsto (fun x => C*t x) l (𝓝 0) := by
-    simpa only [mul_zero] using tendsto_const_nhds.mul ht
+    simpa only [mul_zero] using (tendsto_const_nhds.mul ht : Tendsto (fun x => C*t x) l (𝓝 (C*0)))
   exact h.congr' hr.symm
 
 -- Two channels are not enough if the finite counterterm is itself logarithmic.
@@ -2380,3 +2380,99 @@ end GRFP.Closure39Expanded
 #print axioms GRFP.Closure39Expanded.three_geometry_inverse
 #print axioms GRFP.Closure39Expanded.common_factor_inverse
 #print axioms GRFP.Closure39Expanded.free_factor_collision
+
+namespace GRFP.LogClosure40
+open Filter
+open scoped Topology
+
+-- Uniformly bounded residuals cannot hide an unbounded logarithmic channel.
+theorem bounded_log_inverse (P Q B : ℝ) (r s : ℝ → ℝ)
+    (hr : ∀ L : ℝ, L < 0 → |r L| ≤ B)
+    (hs : ∀ L : ℝ, L < 0 → |s L| ≤ B)
+    (h : ∀ L : ℝ, L < 0 → P*L+r L=Q*L+s L) : P=Q := by
+  by_contra hn
+  have hd : 0 < |P-Q| := abs_pos.mpr (sub_ne_zero.mpr hn)
+  have hb : 0 ≤ B := le_trans (abs_nonneg _) (hr (-1) (by norm_num))
+  let L : ℝ := -(2*B+1)/|P-Q|
+  have hl : L < 0 := div_neg_of_neg_of_pos (by linarith) hd
+  have he : (P-Q)*L=s L-r L := by linarith [h L hl]
+  have ha : |(P-Q)*L| ≤ 2*B := by
+    rw [he, abs_le]
+    have hrb := abs_le.mp (hr L hl)
+    have hsb := abs_le.mp (hs L hl)
+    constructor <;> linarith
+  rw [abs_mul, abs_of_neg hl] at ha
+  have hx : |P-Q| * (-L) = 2*B+1 := by
+    dsimp [L]
+    field_simp [ne_of_gt hd]
+    <;> ring
+  linarith
+
+-- The coefficient of a^4 log a is identifiable with O(a^4), not only o(a^4 log a).
+-- The parameter L represents log a; the scale is allowed to be arbitrary positive.
+theorem fourth_log_inverse (P Q B : ℝ) (a r s : ℝ → ℝ)
+    (ha : ∀ L : ℝ, L < 0 → 0 < a L)
+    (hr : ∀ L : ℝ, L < 0 → |r L / (a L)^4| ≤ B)
+    (hs : ∀ L : ℝ, L < 0 → |s L / (a L)^4| ≤ B)
+    (h : ∀ L : ℝ, L < 0 → P*(a L)^4*L+r L=Q*(a L)^4*L+s L) : P=Q := by
+  apply bounded_log_inverse P Q B (fun L => r L / (a L)^4) (fun L => s L / (a L)^4) hr hs
+  intro L hL
+  have hz : (a L)^4 ≠ 0 := pow_ne_zero _ (ne_of_gt (ha L hL))
+  field_simp [hz]
+  <;> linarith [h L hL]
+
+-- Geometric velocity jet: the leading mass moment also contributes to order four.
+theorem velocity_log_mixing (P Q c d e a L : ℝ) :
+    (P*(c+d*a^2+e*a^4)+Q*a^4)*L =
+    P*c*L+P*d*a^2*L+(P*e+Q)*a^4*L := by ring
+
+theorem corrected_fourth_coefficient (P Q R e : ℝ) (h : P*e+Q=P*e+R) : Q=R := by linarith
+
+-- If the velocity coefficient is not fixed by geometry, the fourth channel is ambiguous.
+theorem free_velocity_collision (P Q R e : ℝ) (hP : P ≠ 0) :
+    P*(e+(Q-R)/P)+R=P*e+Q := by
+  field_simp
+  <;> ring
+
+-- In the flat radiation/negative-Lambda model v²=C-h²a⁴.
+theorem lemniscatic_log_channels (P Q C h a L : ℝ) :
+    (P*(C-h^2*a^4)+Q*a^4)*L=P*C*L+(Q-P*h^2)*a^4*L := by ring
+
+theorem lemniscatic_channel_inverse (P Q R S C h : ℝ) (hC : C ≠ 0)
+    (h1 : P*C=R*C) (h2 : Q-P*h^2=S-R*h^2) : P=R ∧ Q=S := by
+  have hp : P=R := by
+    have hz : (P-R)*C=0 := by linear_combination h1
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right hC)
+  exact ⟨hp,by rw [hp] at h2; linarith⟩
+
+-- The actual positive-momentum collision has distinct corrected coefficients,
+-- except at a specific curvature scale; its leading channel remains distinct.
+theorem collision_leading_separation (C : ℝ) (hC : 0 < C) : 17*C ≠ 13*C := by
+  intro he
+  linarith
+
+theorem collision_subleading_gap (h : ℝ) :
+    (257-17*h^2)-(97-13*h^2)=160-4*h^2 := by ring
+
+-- Three species: a single additional independent sixth moment closes the inverse.
+theorem three_species_joint_closure (a b c d e f C h : ℝ)
+    (hab : a ≤ b) (hbc : b ≤ c) (hde : d ≤ e) (hef : e ≤ f) (hC : C ≠ 0)
+    (h1 : (a+b+c)*C=(d+e+f)*C)
+    (h2 : a^2+b^2+c^2-(a+b+c)*h^2=d^2+e^2+f^2-(d+e+f)*h^2)
+    (h3 : a^3+b^3+c^3=d^3+e^3+f^3) : a=d ∧ b=e ∧ c=f := by
+  obtain ⟨hp,hq⟩ := lemniscatic_channel_inverse (a+b+c) (a^2+b^2+c^2)
+    (d+e+f) (d^2+e^2+f^2) C h hC h1 h2
+  exact GRFP.Closure39Expanded.ordered_cubic_inverse a b c d e f hab hbc hde hef hp hq h3
+
+end GRFP.LogClosure40
+
+#print axioms GRFP.LogClosure40.bounded_log_inverse
+#print axioms GRFP.LogClosure40.fourth_log_inverse
+#print axioms GRFP.LogClosure40.velocity_log_mixing
+#print axioms GRFP.LogClosure40.corrected_fourth_coefficient
+#print axioms GRFP.LogClosure40.free_velocity_collision
+#print axioms GRFP.LogClosure40.lemniscatic_log_channels
+#print axioms GRFP.LogClosure40.lemniscatic_channel_inverse
+#print axioms GRFP.LogClosure40.collision_leading_separation
+#print axioms GRFP.LogClosure40.collision_subleading_gap
+#print axioms GRFP.LogClosure40.three_species_joint_closure

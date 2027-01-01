@@ -3911,7 +3911,7 @@ theorem lower_envelopes (k b b1 b2 b3 x y z d H : ℝ)
     unfold E0
     apply (GRFP.Admissible43.mode_difference_bound k b x z d hx hz).trans
     rw [abs_of_nonneg hk]
-    gcongr
+    exact mul_le_mul_of_nonneg_right (add_le_add_left hb k) hd
   have B : |E1 b1 x| ≤ H*d := by
     unfold E1
     rw [abs_mul]
@@ -3946,9 +3946,9 @@ theorem lower_envelopes (k b b1 b2 b3 x y z d H : ℝ)
       norm_num
       rw [pow_two]
       calc
-        4*k*|b|*|b1| ≤ 4*k*H*H := by gcongr
+        4*k * |b| * |b1| ≤ 4*k*H*H := by gcongr
         _ = 4*k*(H*H) := by ring
-    linarith only [D1,D2,D3]
+    nlinarith only [D1,D2,D3]
   refine ⟨A.trans ?_, B.trans ?_, C.trans ?_, D.trans ?_⟩
   · apply mul_le_mul_of_nonneg_right _ hd
     nlinarith [mul_le_mul_of_nonneg_left K0 hH]
@@ -4024,3 +4024,52 @@ theorem uniform_fht_envelope {M : ℝ → ℝ} {T τ : ℝ}
 
 end GRFP.Closure58
 #print axioms GRFP.Closure58.uniform_fht_envelope
+
+namespace GRFP.Closure58
+open Set GRFP.Closure53
+open FHTNTorusLattice FHTNTorusFourier FHTNTorusCriterion FHTLCompletion FHTLSeries FHTMResonance
+open scoped Matrix.Norms.L2Operator
+
+theorem fht_state_derivative_chain {M : ℝ → ℝ} {T τ : ℝ}
+    (G : GeneralCertificate M T τ) (θ : Shift) (l : ℝ)
+    (hθ : ∀ i, |θ i| ≤ 1) (hl : 0 < l) (hs : SmoothPhysicalCoefficients G θ l)
+    (x y z : Mode → ℝ → ℝ) (u v w : Mode → ℝ)
+    (b b1 b2 b3 b4 : ℝ → ℝ) (e t0 t : ℝ)
+    (hp : ∀ i, selected G (sampleK θ l i) = FHTProjector.proj (x i t0+u i) (y i t0+v i) (z i t0+w i))
+    (hq : ∀ i, reference G (sampleK θ l i) = FHTProjector.proj (u i) (v i) (w i))
+    (hx : ∀ i s, HasDerivAt (x i) (-2*sampleK θ l i*y i s) s)
+    (hy : ∀ i s, HasDerivAt (y i) (2*(sampleK θ l i*x i s-b s*z i s)) s)
+    (hz : ∀ i s, HasDerivAt (z i) (2*b s*y i s) s)
+    (h0 : ContinuousOn b (Set.Icc 0 e)) (h1 : ContinuousOn b1 (Set.Icc 0 e))
+    (h2 : ContinuousOn b2 (Set.Icc 0 e)) (h3 : ContinuousOn b3 (Set.Icc 0 e))
+    (h4 : ContinuousOn b4 (Set.Icc 0 e))
+    (ht : t ∈ Set.Ioo 0 e)
+    (hb : ∀ u, HasDerivAt b (b1 u) u)
+    (hb1 : ∀ u, HasDerivAt b1 (b2 u) u)
+    (hb2 : ∀ u, HasDerivAt b2 (b3 u) u)
+    (hb3 : ∀ u, HasDerivAt b3 (b4 u) u) :
+    HasDerivAt (fun u => ∑' i : Mode, E0 ((sampleK θ l i)) (b u) (x i u) (z i u))
+      (∑' i : Mode, E1 (b1 t) (x i t)) t ∧
+    HasDerivAt (fun u => ∑' i : Mode, E1 (b1 u) (x i u))
+      (∑' i : Mode, E2 ((sampleK θ l i)) (b1 t) (b2 t) (x i t) (y i t)) t ∧
+    HasDerivAt (fun u => ∑' i : Mode, E2 ((sampleK θ l i)) (b1 u) (b2 u) (x i u) (y i u))
+      (∑' i : Mode, E3 ((sampleK θ l i)) (b t) (b1 t) (b2 t) (b3 t) (x i t) (y i t) (z i t)) t ∧
+    HasDerivAt (fun u => ∑' i : Mode, E3 ((sampleK θ l i)) (b u) (b1 u) (b2 u) (b3 u) (x i u) (y i u) (z i u))
+      (∑' i : Mode, E4 ((sampleK θ l i)) (b t) (b1 t) (b2 t) (b3 t) (b4 t) (x i t) (y i t) (z i t)) t := by
+  obtain ⟨W, sW, BW⟩ := uniform_fht_envelope G θ l hθ hl hs x y z u v w b b1 b2 b3 b4 e t0 hp hq hx hy hz h0 h1 h2 h3 h4
+  have H : ∀ i q, q ∈ Set.Ioo 0 e → _ := fun i q hq' => BW i q ⟨le_of_lt hq'.1, le_of_lt hq'.2⟩
+  apply GRFP.Closure53.actual_state_series (sampleK θ l) W x y z (fun _ => b) (fun _ => b1) (fun _ => b2) (fun _ => b3) (fun _ => b4) 0 e t ht sW hx hy hz (fun _ => hb) (fun _ => hb1) (fun _ => hb2) (fun _ => hb3)
+  · intro i q hq'
+    simpa only [Real.norm_eq_abs] using (H i q hq').2.1
+  · intro i q hq'
+    simpa only [Real.norm_eq_abs] using (H i q hq').2.2.1
+  · intro i q hq'
+    simpa only [Real.norm_eq_abs] using (H i q hq').2.2.2.1
+  · intro i q hq'
+    simpa only [Real.norm_eq_abs] using (H i q hq').2.2.2.2
+  · apply Summable.of_norm_bounded sW
+    intro i
+    simpa only [Real.norm_eq_abs] using (H i t ht).1
+
+end GRFP.Closure58
+#print axioms GRFP.Closure58.fht_state_derivative_chain

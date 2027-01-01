@@ -3659,10 +3659,10 @@ theorem fourth_envelope (k b b1 b2 b3 b4 x y z d M : ℝ)
   obtain ⟨hk1,hk2⟩ := cubic_dominates k hk
   have hbs : b^2 ≤ M^2 := by
     rw [abs_le] at hb
-    nlinarith [mul_nonneg (sub_nonneg.mpr hb.2) (add_nonneg.mpr hb.1)]
+    nlinarith [mul_nonneg (sub_nonneg.mpr hb.2) (show 0 ≤ M + b by linarith [hb.1])]
   have h1s : b1^2 ≤ M^2 := by
     rw [abs_le] at h1
-    nlinarith [mul_nonneg (sub_nonneg.mpr h1.2) (add_nonneg.mpr h1.1)]
+    nlinarith [mul_nonneg (sub_nonneg.mpr h1.2) (show 0 ≤ M + b1 by linarith [h1.1])]
   have hA : |b4-12*b2*k^2| ≤ M+12*M*k^2 := by
     calc
       _ ≤ |b4|+|12*b2*k^2| := abs_sub _ _

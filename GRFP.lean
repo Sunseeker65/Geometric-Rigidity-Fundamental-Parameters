@@ -2856,7 +2856,8 @@ theorem state_sum_bound {ι : Type*} (k m d : ι → ℝ) (a : ℝ → ℝ)
       mode_difference_bound _ _ _ _ _ (hx i u) (hz i u)
     _ ≤ (|k i|+|m i| *M)*d i := by
       rw [abs_mul]
-      exact mul_le_mul_of_nonneg_right (add_le_add_left (mul_le_mul_of_nonneg_left (ha u) (abs_nonneg _)) _) (hd i)
+      apply mul_le_mul_of_nonneg_right _ (hd i)
+      exact add_le_add (le_refl (|k i|)) (mul_le_mul_of_nonneg_left (ha u) (abs_nonneg (m i)))
 
 -- Any fourth-order summable state remainder is incapable of hiding the fourth logarithm.
 theorem state_fourth_log_rigidity {ι : Type*} (f g : ι → ℝ → ℝ) (w : ι → ℝ)
@@ -2893,7 +2894,7 @@ end GRFP.Admissible43
 namespace GRFP.StateRegularity44
 
 -- The state-dependent energy has no explicit momentum term in its first derivative.
-theorem work_identity (k b db x y z : ℝ) :
+theorem work_identity (k b db x y _z : ℝ) :
     k*(2*b*y)+db*x+b*(-2*k*y)=db*x := by ring
 
 theorem work_derivative (x z b : ℝ → ℝ) (t k y db : ℝ)
@@ -2925,7 +2926,8 @@ theorem linear_majorant (A B C x y z d : ℝ)
     |A*x+B*y+C*z| ≤ (|A|+|B|+|C|)*d := by
   calc
     |A*x+B*y+C*z| ≤ |A*x+B*y|+|C*z| := abs_add_le _ _
-    _ ≤ |A*x|+|B*y|+|C*z| := add_le_add_right (abs_add_le _ _) _
+    _ ≤ |A*x|+|B*y|+|C*z| :=
+      add_le_add (abs_add_le (A*x) (B*y)) (le_refl (|C*z|))
     _ ≤ (|A|+|B|+|C|)*d := by
       rw [abs_mul, abs_mul, abs_mul, add_mul, add_mul]
       exact add_le_add (add_le_add (mul_le_mul_of_nonneg_left hx (abs_nonneg A))
@@ -2936,7 +2938,7 @@ theorem fourth_jet_majorant (k b b1 b2 b3 b4 x y z d : ℝ)
     (hx : |x| ≤ d) (hy : |y| ≤ d) (hz : |z| ≤ d) :
     |b4*x+3*b3*(-2*k*y)+3*b2*(-4*k^2*x+4*k*b*z)+
       b1*(8*k*(k^2+b^2)*y+4*k*b1*z)| ≤
-    (|b4-12*b2*k^2|+| -6*b3*k+8*b1*k*(k^2+b^2)|+
+    (|b4-12*b2*k^2|+|(-6*b3*k+8*b1*k*(k^2+b^2))|+
       |12*b2*k*b+4*k*b1^2|)*d := by
   rw [work_fourth_expansion]
   exact linear_majorant _ _ _ _ _ _ _ hx hy hz

@@ -3083,11 +3083,7 @@ theorem norm_transport (x y z b : ℝ → ℝ) (k t0 t : ℝ)
     GRFP.Admissible43.difference_norm_analytic x y z u k (b u) (hx u) (hy u) (hz u)
   have hd : ∀ u, deriv f u = 0 := fun u => (hf u).deriv
   change f t = f t0
-  first
-  | exact isConst_of_deriv_eq_zero hd t t0
-  | exact isConst_of_deriv_eq_zero (fun u => (hf u).differentiableAt) hd t t0
-  | exact (isConst_of_deriv_eq_zero hd).eq t t0
-  | exact?
+  exact is_const_of_deriv_eq_zero (fun u => (hf u).differentiableAt) hd t t0
 
 -- The envelope is prescribed on one regular slice only.
 theorem transported_components (x y z b : ℝ → ℝ) (k t0 t d : ℝ)
@@ -3156,19 +3152,22 @@ namespace GRFP.Closure47Expanded
 theorem transverse_derivative_two (x y z b : ℝ → ℝ) (k t : ℝ)
     (hy : HasDerivAt y (2*(k*x t-b t*z t)) t) :
     HasDerivAt (fun u => -2*k*y u) (-4*k^2*x t+4*k*b t*z t) t := by
-  convert hy.const_mul (-2*k) using 1 <;> ring
+  convert hy.const_mul (-2*k) using 1
+  all_goals first | rfl | (funext u; ring) | ring
 
 theorem transverse_derivative_three (x y z b : ℝ → ℝ) (k t db : ℝ)
     (hx : HasDerivAt x (-2*k*y t) t)
     (hz : HasDerivAt z (2*b t*y t) t) (hb : HasDerivAt b db t) :
     HasDerivAt (fun u => -4*k^2*x u+4*k*b u*z u)
       (8*k*(k^2+b t^2)*y t+4*k*db*z t) t := by
-  convert (hx.const_mul (-4*k^2)).add ((hb.mul hz).const_mul (4*k)) using 1 <;> ring
+  convert (hx.const_mul (-4*k^2)).add ((hb.mul hz).const_mul (4*k)) using 1
+  all_goals first | rfl | (funext u; ring) | ring
 
 theorem energy_derivative_two (x y b1 : ℝ → ℝ) (k t b2 : ℝ)
     (hx : HasDerivAt x (-2*k*y t) t) (hb : HasDerivAt b1 b2 t) :
     HasDerivAt (fun u => b1 u*x u) (b2*x t-2*k*b1 t*y t) t := by
-  convert hb.mul hx using 1 <;> ring
+  convert hb.mul hx using 1
+  all_goals first | rfl | (funext u; ring) | ring
 
 theorem energy_derivative_three (x y z b b1 b2 : ℝ → ℝ) (k t b3 : ℝ)
     (hx : HasDerivAt x (-2*k*y t) t)
@@ -3176,7 +3175,8 @@ theorem energy_derivative_three (x y z b b1 b2 : ℝ → ℝ) (k t b3 : ℝ)
     (h1 : HasDerivAt b1 (b2 t) t) (h2 : HasDerivAt b2 b3 t) :
     HasDerivAt (fun u => b2 u*x u-2*k*b1 u*y u)
       (b3*x t-4*k*b2 t*y t+b1 t*(-4*k^2*x t+4*k*b t*z t)) t := by
-  convert (h2.mul hx).sub ((h1.mul hy).const_mul (2*k)) using 1 <;> ring
+  convert (h2.mul hx).sub ((h1.mul hy).const_mul (2*k)) using 1
+  all_goals first | rfl | (funext u; ring) | ring
 
 theorem energy_derivative_four (x y z b b1 b2 b3 : ℝ → ℝ) (k t b4 : ℝ)
     (hx : HasDerivAt x (-2*k*y t) t)
@@ -3190,10 +3190,11 @@ theorem energy_derivative_four (x y z b b1 b2 b3 : ℝ → ℝ) (k t b4 : ℝ)
       ((b4-12*b2 t*k^2)*x t+(-6*b3 t*k+8*b1 t*k*(k^2+b t^2))*y t+
       (12*b2 t*k*b t+4*k*b1 t^2)*z t) t := by
   have h := transverse_derivative_three x y z b k t (b1 t) hx hz hb
-  convert ((h3.mul hx).sub ((h2.mul hy).const_mul (4*k))).add (h1.mul h) using 1 <;> ring
+  convert ((h3.mul hx).sub ((h2.mul hy).const_mul (4*k))).add (h1.mul h) using 1
+  all_goals first | rfl | (funext u; ring) | ring
 
 -- Polynomial envelopes for the actual fourth derivative coefficients.
-theorem fourth_x_bound (k b2 b4 M : ℝ) (hk : 0 ≤ k) (hM : 0 ≤ M)
+theorem fourth_x_bound (k b2 b4 M : ℝ) (_hk : 0 ≤ k) (_hM : 0 ≤ M)
     (h2 : |b2| ≤ M) (h4 : |b4| ≤ M) :
     |b4-12*b2*k^2| ≤ M*(1+12*k^2) := by
   calc
@@ -3201,18 +3202,20 @@ theorem fourth_x_bound (k b2 b4 M : ℝ) (hk : 0 ≤ k) (hM : 0 ≤ M)
     _ ≤ M*(1+12*k^2) := by
       rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg k), abs_of_nonneg (by norm_num : (0:ℝ) ≤ 12)]
       have h := mul_le_mul_of_nonneg_right h2 (sq_nonneg k)
-      nlinarith only [h,h4, mul_nonneg hM hk]
+      nlinarith only [h,h4]
 
 theorem fourth_z_bound (k b b1 b2 M : ℝ) (hk : 0 ≤ k) (hM : 0 ≤ M)
     (hb : |b| ≤ M) (h1 : |b1| ≤ M) (h2 : |b2| ≤ M) :
     |12*b2*k*b+4*k*b1^2| ≤ 16*k*M^2 := by
-  have hA : |b2|*|b| ≤ M*M := mul_le_mul h2 hb (abs_nonneg _) hM
-  have hB : |b1|*|b1| ≤ M*M := mul_le_mul h1 h1 (abs_nonneg _) hM
+  have hA : |b2| * |b| ≤ M*M := mul_le_mul h2 hb (abs_nonneg _) hM
+  have hB : |b1| * |b1| ≤ M*M := mul_le_mul h1 h1 (abs_nonneg _) hM
   calc
     |12*b2*k*b+4*k*b1^2| ≤ |12*b2*k*b|+|4*k*b1^2| := abs_add_le _ _
     _ ≤ 16*k*M^2 := by
       simp only [abs_mul, abs_pow, abs_of_nonneg hk, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 12), abs_of_nonneg (by norm_num : (0:ℝ) ≤ 4)]
-      nlinarith only [mul_le_mul_of_nonneg_left hA hk, mul_le_mul_of_nonneg_left hB hk]
+      have hA' := mul_le_mul_of_nonneg_left hA hk
+      have hB' := mul_le_mul_of_nonneg_left hB hk
+      nlinarith only [hA', hB']
 
 -- A finite difference of order four is bounded by four successive
 -- increment estimates; this interface does not assume Taylor coefficients.
@@ -3228,7 +3231,8 @@ theorem inc_bound (f : ℝ → ℝ) (h t M : ℝ)
     (hf : ∀ u v, |f u-f v| ≤ M*|u-v|) :
     |inc f h t| ≤ M*|h| := by
   unfold inc
-  convert hf (t+h) t using 1 <;> ring_nf
+  convert hf (t+h) t using 1
+  all_goals ring_nf
 
 -- Shell multiplicities: an explicit summable majorant on natural shells.
 theorem shell_weight (n : ℕ) :
@@ -3241,7 +3245,7 @@ theorem shell_telescope (n : ℕ) :
   have h1 : (n:ℝ)+1 ≠ 0 := by positivity
   have h2 : (n:ℝ)+2 ≠ 0 := by positivity
   field_simp
-  <;> ring
+  all_goals ring
 
 theorem shell_comparison (n : ℕ) :
     1/((n:ℝ)+1)^2 ≤ 2*(1/((n:ℝ)+1)-1/((n:ℝ)+2)) := by

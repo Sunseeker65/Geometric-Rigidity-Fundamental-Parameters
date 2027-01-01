@@ -2692,3 +2692,200 @@ end GRFP.MainClosure42
 #print axioms GRFP.MainClosure42.same_energy
 #print axioms GRFP.MainClosure42.same_log_channel
 #print axioms GRFP.MainClosure42.joint_observation_not_injective
+
+namespace GRFP.Admissible43
+open scoped BigOperators
+
+-- Difference of two solutions of the same Dirac system: the vacuum subtraction cancels.
+theorem difference_energy (k m a x z X Z U : ℝ) :
+    (U+k*z+m*a*x)-(U+k*Z+m*a*X)=k*(z-Z)+m*a*(x-X) := by ring
+
+-- The difference evolves by the same skew generator, not by an inhomogeneous source.
+theorem difference_generator (k b x y z X Y Z : ℝ) :
+    (-2*k*y)-(-2*k*Y) = -2*k*(y-Y) ∧
+    2*(k*x-b*z)-2*(k*X-b*Z)=2*(k*(x-X)-b*(z-Z)) ∧
+    2*b*y-2*b*Y=2*b*(y-Y) := by
+  constructor
+  · ring
+  · constructor <;> ring
+
+theorem difference_norm_derivative (k b x y z : ℝ) :
+    2*x*(-2*k*y)+2*y*(2*(k*x-b*z))+2*z*(2*b*y)=0 := by ring
+
+theorem difference_norm_analytic (x y z : ℝ → ℝ) (t k b : ℝ)
+    (hx : HasDerivAt x (-2*k*y t) t)
+    (hy : HasDerivAt y (2*(k*x t-b*z t)) t)
+    (hz : HasDerivAt z (2*b*y t) t) :
+    HasDerivAt (fun s => x s*x s+y s*y s+z s*z s) 0 t := by
+  have h := ((hx.mul hx).add (hy.mul hy)).add (hz.mul hz)
+  convert h using 1; ring
+
+-- Componentwise energy control from a conserved distance bound.
+theorem mode_difference_bound (k b x z d : ℝ) (hx : |x| ≤ d) (hz : |z| ≤ d) :
+    |k*z+b*x| ≤ (|k|+|b|)*d := by
+  calc
+    |k*z+b*x| ≤ |k*z|+|b*x| := abs_add_le _ _
+    _ ≤ (|k|+|b|)*d := by
+      rw [abs_mul, abs_mul, add_mul]
+      exact add_le_add (mul_le_mul_of_nonneg_left hz (abs_nonneg k))
+        (mul_le_mul_of_nonneg_left hx (abs_nonneg b))
+
+theorem mode_distance_components (x y z d : ℝ) (hd : 0 ≤ d)
+    (h : x^2+y^2+z^2 ≤ d^2) : |x| ≤ d ∧ |y| ≤ d ∧ |z| ≤ d := by
+  have hx : |x|^2 = x^2 := sq_abs x
+  have hy : |y|^2 = y^2 := sq_abs y
+  have hz : |z|^2 = z^2 := sq_abs z
+  constructor
+  · by_contra hn
+    have hh := mul_pos (sub_pos.mpr (lt_of_not_ge hn)) (show 0 < |x|+d by linarith [abs_nonneg x])
+    nlinarith [sq_nonneg y, sq_nonneg z]
+  · constructor
+    · by_contra hn
+      have hh := mul_pos (sub_pos.mpr (lt_of_not_ge hn)) (show 0 < |y|+d by linarith [abs_nonneg y])
+      nlinarith [sq_nonneg x, sq_nonneg z]
+    · by_contra hn
+      have hh := mul_pos (sub_pos.mpr (lt_of_not_ge hn)) (show 0 < |z|+d by linarith [abs_nonneg z])
+      nlinarith [sq_nonneg x, sq_nonneg y]
+
+-- Infinite-mode comparison: a summable majorant rules out unbounded state compensation.
+theorem all_mode_difference_bound {ι : Type*} (f : ι → ℝ → ℝ) (w : ι → ℝ)
+    (hw : Summable w) (hf : ∀ i t, |f i t| ≤ w i) (t : ℝ) :
+    |∑' i, f i t| ≤ ∑' i, w i := by
+  rw [← Real.norm_eq_abs]
+  apply tsum_of_norm_bounded hw.hasSum
+  intro i
+  rw [Real.norm_eq_abs]
+  exact hf i t
+
+-- A summable fourth-order Taylor majorant survives the full mode sum.
+theorem all_mode_fourth_bound {ι : Type*} (f : ι → ℝ → ℝ) (w : ι → ℝ)
+    (hw : Summable w) (hf : ∀ i t, |f i t| ≤ w i*t^4) (t : ℝ) :
+    |∑' i, f i t| ≤ (∑' i, w i)*t^4 := by
+  rw [← tsum_mul_right]
+  rw [← Real.norm_eq_abs]
+  apply tsum_of_norm_bounded (hw.mul_right (t^4)).hasSum
+  intro i
+  rw [Real.norm_eq_abs]
+  exact hf i t
+
+-- The exponential anomaly cannot be cancelled by a logarithm and a bounded remainder.
+theorem anomaly_quadratic_lower (L : ℝ) (hL : L < 0) :
+    4*L^2 ≤ Real.exp (-4*L) := by
+  have he : 1-2*L ≤ Real.exp (-2*L) := by linarith [Real.add_one_le_exp (-2*L)]
+  have hs := mul_le_mul he he (show 0 ≤ 1-2*L by linarith) (Real.exp_pos _).le
+  rw [← Real.exp_add, show -2*L + -2*L = -4*L by ring] at hs
+  nlinarith
+
+theorem anomaly_excluded (A P B : ℝ) (r : ℝ → ℝ)
+    (hr : ∀ L : ℝ, L < 0 → |r L| ≤ B)
+    (he : ∀ L : ℝ, L < 0 → A*Real.exp (-4*L)=P*L+r L) : A=0 := by
+  by_contra hn
+  have ha : 0 < |A| := abs_pos.mpr hn
+  have hb : 0 ≤ B := le_trans (abs_nonneg _) (hr (-1) (by norm_num))
+  let T : ℝ := 1+(|P|+B+1)/|A|
+  have ht : 1 ≤ T := by
+    dsimp [T]
+    linarith [div_nonneg (show 0 ≤ |P|+B+1 by linarith [abs_nonneg P]) ha.le]
+  have hl : -T < 0 := by linarith
+  have hh : |A|*Real.exp (-4*(-T)) ≤ |P|*T+B := by
+    calc
+      |A|*Real.exp (-4*(-T)) = |A*Real.exp (-4*(-T))| := by rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+      _ = |P*(-T)+r (-T)| := by rw [he (-T) hl]
+      _ ≤ |P*(-T)|+|r (-T)| := abs_add_le _ _
+      _ ≤ |P|*T+B := by rw [abs_mul, abs_of_neg hl, neg_neg]; linarith [hr (-T) hl]
+  have hq := mul_le_mul_of_nonneg_left (anomaly_quadratic_lower (-T) hl) ha.le
+  have hT : |A|*T=|A|+|P|+B+1 := by
+    dsimp [T]
+    field_simp [ha.ne']
+    ring
+  have hmul := mul_le_mul_of_nonneg_left (show |P|+B+1 ≤ |A|*T by linarith) (show 0 ≤ T by linarith)
+  have hbt : B ≤ B*T := by nlinarith [mul_nonneg hb (show 0 ≤ T-1 by linarith)]
+  have hsmall : |A|*T*T ≤ |P|*T+B := by
+    nlinarith [mul_nonneg ha.le (sq_nonneg T)]
+  nlinarith
+
+-- Exact geometry anomaly separates into a singular term and bounded terms.
+theorem anomaly_geometry_split (C h A a : ℝ) (ha : a ≠ 0) :
+    A*(C-h^2*a^4)^2/a^4 = A*C^2/a^4-2*A*C*h^2+A*h^4*a^4 := by
+  field_simp
+  ring
+
+-- Joint leading channels: once the anomaly is eliminated the mass coefficient is forced to zero.
+theorem joint_singular_closure (A P B : ℝ) (r : ℝ → ℝ)
+    (hr : ∀ L : ℝ, L < 0 → |r L| ≤ B)
+    (he : ∀ L : ℝ, L < 0 → A*Real.exp (-4*L)=P*L+r L) : A=0 ∧ P=0 := by
+  have hA := anomaly_excluded A P B r hr he
+  refine ⟨hA, ?_⟩
+  apply GRFP.LogClosure40.bounded_log_inverse P 0 B r (fun _ => 0) hr
+  · intro L hL
+    have hb := le_trans (abs_nonneg _) (hr L hL)
+    simpa using hb
+  · intro L hL
+    have hh := he L hL
+    rw [hA, zero_mul] at hh
+    linarith
+
+end GRFP.Admissible43
+
+#print axioms GRFP.Admissible43.difference_energy
+#print axioms GRFP.Admissible43.difference_generator
+#print axioms GRFP.Admissible43.difference_norm_derivative
+#print axioms GRFP.Admissible43.difference_norm_analytic
+#print axioms GRFP.Admissible43.mode_difference_bound
+#print axioms GRFP.Admissible43.mode_distance_components
+#print axioms GRFP.Admissible43.all_mode_difference_bound
+#print axioms GRFP.Admissible43.all_mode_fourth_bound
+#print axioms GRFP.Admissible43.anomaly_quadratic_lower
+#print axioms GRFP.Admissible43.anomaly_excluded
+#print axioms GRFP.Admissible43.anomaly_geometry_split
+#print axioms GRFP.Admissible43.joint_singular_closure
+
+namespace GRFP.Admissible43
+
+-- Uniform control for a full state difference, with no truncation of the momentum sum.
+theorem state_sum_bound {ι : Type*} (k m d : ι → ℝ) (a : ℝ → ℝ)
+    (x z : ι → ℝ → ℝ) (M : ℝ)
+    (ha : ∀ t, |a t| ≤ M) (hd : ∀ i, 0 ≤ d i)
+    (hx : ∀ i t, |x i t| ≤ d i) (hz : ∀ i t, |z i t| ≤ d i)
+    (hs : Summable (fun i => (|k i|+|m i|*M)*d i)) (t : ℝ) :
+    |∑' i, (k i*z i t+m i*a t*x i t)| ≤ ∑' i, (|k i|+|m i|*M)*d i := by
+  apply all_mode_difference_bound _ _ hs _ t
+  intro i u
+  calc
+    |k i*z i u+m i*a u*x i u| ≤ (|k i|+|m i*a u|)*d i :=
+      mode_difference_bound _ _ _ _ _ (hx i u) (hz i u)
+    _ ≤ (|k i|+|m i|*M)*d i := by
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_right (add_le_add_left (mul_le_mul_of_nonneg_left (ha u) (abs_nonneg _)) _) (hd i)
+
+-- Any fourth-order summable state remainder is incapable of hiding the fourth logarithm.
+theorem state_fourth_log_rigidity {ι : Type*} (f g : ι → ℝ → ℝ) (w : ι → ℝ)
+    (a : ℝ → ℝ) (P Q : ℝ) (hw : Summable w)
+    (ha : ∀ L : ℝ, L < 0 → 0 < a L)
+    (hf : ∀ i L, |f i L| ≤ w i*(a L)^4)
+    (hg : ∀ i L, |g i L| ≤ w i*(a L)^4)
+    (he : ∀ L : ℝ, L < 0 → P*(a L)^4*L+(∑' i, f i L)=Q*(a L)^4*L+(∑' i, g i L)) : P=Q := by
+  apply GRFP.LogClosure40.fourth_log_inverse P Q (∑' i, w i) a (fun L => ∑' i, f i L) (fun L => ∑' i, g i L) ha
+  · intro L hL
+    rw [abs_div, abs_of_pos (pow_pos (ha L hL) 4)]
+    apply (div_le_iff₀ (pow_pos (ha L hL) 4)).2
+    rw [← tsum_mul_right]
+    rw [← Real.norm_eq_abs]
+    apply tsum_of_norm_bounded (hw.mul_right ((a L)^4)).hasSum
+    intro i
+    rw [Real.norm_eq_abs]
+    exact hf i L
+  · intro L hL
+    rw [abs_div, abs_of_pos (pow_pos (ha L hL) 4)]
+    apply (div_le_iff₀ (pow_pos (ha L hL) 4)).2
+    rw [← tsum_mul_right]
+    rw [← Real.norm_eq_abs]
+    apply tsum_of_norm_bounded (hw.mul_right ((a L)^4)).hasSum
+    intro i
+    rw [Real.norm_eq_abs]
+    exact hg i L
+  · exact he
+
+end GRFP.Admissible43
+#print axioms GRFP.Admissible43.state_sum_bound
+#print axioms GRFP.Admissible43.state_fourth_log_rigidity

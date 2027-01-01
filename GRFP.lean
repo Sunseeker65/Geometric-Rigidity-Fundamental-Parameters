@@ -1914,3 +1914,201 @@ end GRFP.GlobalAttack
 #print axioms GRFP.GlobalAttack.budget_excludes_collision
 #print axioms GRFP.GlobalAttack.budget_lower_bound
 #print axioms GRFP.GlobalAttack.positive_background_collision
+
+namespace GRFP.Closure37
+
+-- Exact mixed-state solutions of the finite Bloch system.
+def mixedEnergy (k m a : ℝ) : ℝ := Real.sqrt (k^2+m^2*a^2)
+
+theorem mixed_state_admissible : (0:ℝ)^2+0^2+0^2 ≤ 1 := by norm_num
+
+theorem mixed_state_stationary (k m a : ℝ) :
+    -2*k*0=0 ∧ 2*(k*0-m*a*0)=0 ∧ 2*m*a*0=0 := by simp
+
+theorem mixed_state_derivative (t : ℝ) : HasDerivAt (fun _ : ℝ => (0:ℝ)) 0 t := by
+  exact hasDerivAt_const t _
+
+theorem mixed_energy_square (k m a : ℝ) :
+    mixedEnergy k m a ^ 2=k^2+m^2*a^2 := by
+  unfold mixedEnergy
+  apply Real.sq_sqrt
+  positivity
+
+theorem mixed_energy_nonnegative (k m a : ℝ) : 0 ≤ mixedEnergy k m a := by
+  exact Real.sqrt_nonneg _
+
+theorem mixed_energy_positive (k m a : ℝ) (hk : 0<k) : 0<mixedEnergy k m a := by
+  unfold mixedEnergy
+  apply Real.sqrt_pos.2
+  positivity
+
+theorem positive_root_unique (u v : ℝ) (hu : 0≤u) (hv : 0≤v) (h : u^2=v^2) : u=v := by
+  have hf : (u-v)*(u+v)=0 := by linear_combination h
+  rcases mul_eq_zero.mp hf with h' | h'
+  · linarith
+  · linarith
+
+theorem mixed_energy_scale (k m a l : ℝ) (hl : 0≤l) :
+    mixedEnergy (l*k) (l*m) a=l*mixedEnergy k m a := by
+  apply positive_root_unique
+  · exact mixed_energy_nonnegative _ _ _
+  · exact mul_nonneg hl (mixed_energy_nonnegative _ _ _)
+  · rw [mixed_energy_square]
+    calc
+      (l*k)^2+(l*m)^2*a^2 = l^2*(k^2+m^2*a^2) := by ring
+      _ = (l*mixedEnergy k m a)^2 := by rw [← mixed_energy_square k m a]; ring
+
+theorem mixed_pair_scale (k m a l r : ℝ) (hl : 0≤l) (hr : 0≤r) :
+    mixedEnergy (l*k) (l*m) a+mixedEnergy (r*k) (r*m) a=(l+r)*mixedEnergy k m a := by
+  rw [mixed_energy_scale _ _ _ _ hl, mixed_energy_scale _ _ _ _ hr]
+  ring
+
+theorem mixed_pair_collision (k m a l r s v : ℝ) (hl : 0≤l) (hr : 0≤r)
+    (hs : 0≤s) (hv : 0≤v) (h : l+r=s+v) :
+    mixedEnergy (l*k) (l*m) a+mixedEnergy (r*k) (r*m) a=
+    mixedEnergy (s*k) (s*m) a+mixedEnergy (v*k) (v*m) a := by
+  rw [mixed_pair_scale _ _ _ _ _ hl hr, mixed_pair_scale _ _ _ _ _ hs hv, h]
+
+-- Equal total energy at every scale, with positive momenta and unequal spectra.
+theorem global_positive_momentum_collision (a : ℝ) :
+    mixedEnergy 1 1 a+mixedEnergy 4 4 a=mixedEnergy 2 2 a+mixedEnergy 3 3 a := by
+  simpa using mixed_pair_collision 1 1 a 1 4 2 3 (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+
+theorem global_geometry_collision (a : ℝ → ℝ) : ∀ t,
+    mixedEnergy 1 1 (a t)+mixedEnergy 4 4 (a t)=
+    mixedEnergy 2 2 (a t)+mixedEnergy 3 3 (a t) := by
+  intro t
+  exact global_positive_momentum_collision (a t)
+
+theorem collision_not_permutation : ¬ (((1:ℝ)=2 ∧ (4:ℝ)=3) ∨ ((1:ℝ)=3 ∧ (4:ℝ)=2)) := by norm_num
+
+theorem collision_second_mass_moment : (1:ℝ)^2+4^2 ≠ 2^2+3^2 := by norm_num
+
+theorem collision_fourth_mass_moment : (1:ℝ)^4+4^4 ≠ 2^4+3^4 := by norm_num
+
+theorem collision_fixed_background (a C K L : ℝ) :
+    C+mixedEnergy 1 1 a+mixedEnergy 4 4 a-K*a^2-L*a^4=
+    C+mixedEnergy 2 2 a+mixedEnergy 3 3 a-K*a^2-L*a^4 := by
+  linarith [global_positive_momentum_collision a]
+
+theorem collision_same_derivative (a : ℝ → ℝ) (t : ℝ) :
+    deriv (fun s => mixedEnergy 1 1 (a s)+mixedEnergy 4 4 (a s)) t =
+    deriv (fun s => mixedEnergy 2 2 (a s)+mixedEnergy 3 3 (a s)) t := by
+  have h : (fun s => mixedEnergy 1 1 (a s)+mixedEnergy 4 4 (a s)) =
+      (fun s => mixedEnergy 2 2 (a s)+mixedEnergy 3 3 (a s)) := by
+    funext s
+    exact global_positive_momentum_collision (a s)
+  rw [h]
+
+-- Independent mass moments can break the exact finite-energy degeneracy.
+theorem collision_log_coefficient_difference (v a : ℝ) :
+    ((1:ℝ)^2+4^2)*v^2+((1:ℝ)^4+4^4)*a^4-
+    (((2:ℝ)^2+3^2)*v^2+((2:ℝ)^4+3^4)*a^4)=4*v^2+160*a^4 := by ring
+
+theorem collision_log_coefficient_positive (v a : ℝ) (hv : v ≠ 0) :
+    0 < 4*v^2+160*a^4 := by
+  have h : 0<v^2 := sq_pos_of_ne_zero hv
+  nlinarith [sq_nonneg (a^2)]
+
+theorem collision_log_channel_excludes (v a : ℝ) (hv : v ≠ 0)
+    (h : ((1:ℝ)^2+4^2)*v^2+((1:ℝ)^4+4^4)*a^4=
+    ((2:ℝ)^2+3^2)*v^2+((2:ℝ)^4+3^4)*a^4) : False := by
+  linarith [collision_log_coefficient_difference v a, collision_log_coefficient_positive v a hv]
+
+-- On a fixed momentum shell the mixed energy is strictly ordered in mass.
+theorem fixed_shell_mass_order (k a m n : ℝ) (ha : a ≠ 0) (hm : 0≤m) (hn : m<n) :
+    mixedEnergy k m a < mixedEnergy k n a := by
+  have hmn : 0<(n-m)*(n+m) := mul_pos (sub_pos.mpr hn) (by linarith)
+  have hsq : 0<(n^2-m^2)*a^2 := mul_pos (by nlinarith only [hmn]) (sq_pos_of_ne_zero ha)
+  by_contra! h
+  have hh := mul_nonneg (sub_nonneg.mpr h)
+    (add_nonneg (mixed_energy_nonnegative k m a) (mixed_energy_nonnegative k n a))
+  nlinarith only [hh, hsq, mixed_energy_square k m a, mixed_energy_square k n a]
+
+theorem fixed_shell_mass_inverse (k a m n : ℝ) (ha : a ≠ 0) (hm : 0≤m) (hn : 0≤n)
+    (h : mixedEnergy k m a=mixedEnergy k n a) : m=n := by
+  rcases lt_trichotomy m n with hl | he | hg
+  · exact False.elim ((ne_of_lt (fixed_shell_mass_order k a m n ha hm hl)) h)
+  · exact he
+  · exact False.elim ((ne_of_lt (fixed_shell_mass_order k a n m ha hn hg)) h.symm)
+
+-- Finite collective order gives an actual injectivity result without zero budget.
+theorem finite_ordered_shell_inverse {ι : Type*} (S : Finset ι) (k m n : ι → ℝ) (a : ℝ)
+    (ha : a ≠ 0) (hm : ∀ i ∈ S, 0≤m i) (ho : ∀ i ∈ S, m i≤n i)
+    (h : ∑ i ∈ S, mixedEnergy (k i) (m i) a = ∑ i ∈ S, mixedEnergy (k i) (n i) a) :
+    ∀ i ∈ S, m i=n i := by
+  classical
+  have hp : ∀ i ∈ S, 0≤mixedEnergy (k i) (n i) a-mixedEnergy (k i) (m i) a := by
+    intro i hi
+    rcases lt_or_eq_of_le (ho i hi) with hl | he
+    · exact sub_nonneg.mpr (fixed_shell_mass_order _ _ _ _ ha (hm i hi) hl).le
+    · rw [he, sub_self]
+  have hz : ∑ i ∈ S, (mixedEnergy (k i) (n i) a-mixedEnergy (k i) (m i) a)=0 := by
+    rw [Finset.sum_sub_distrib, h, sub_self]
+  intro i hi
+  exact fixed_shell_mass_inverse _ _ _ _ ha (hm i hi) (le_trans (hm i hi) (ho i hi))
+    (sub_eq_zero.mp (GRFP.GlobalAttack.finite_zero_budget S _ hp hz i hi)).symm
+
+-- A second independent moment closes the two-species common-ratio fibre.
+theorem common_ratio_two_inverse (p q r s : ℝ) (h : p+q=r+s)
+    (h2 : p^2+q^2=r^2+s^2) : (p=r ∧ q=s) ∨ (p=s ∧ q=r) := by
+  exact GRFP.DynamicSpectral.two_vacuum_jet_rigidity p q r s h h2
+
+theorem common_ratio_energy_inverse (p q r s U : ℝ) (hU : U ≠ 0)
+    (h : (p+q)*U=(r+s)*U) (h2 : p^2+q^2=r^2+s^2) :
+    (p=r ∧ q=s) ∨ (p=s ∧ q=r) := by
+  have hf : (p+q-(r+s))*U=0 := by linear_combination h
+  exact common_ratio_two_inverse p q r s (sub_eq_zero.mp ((mul_eq_zero.mp hf).resolve_right hU)) h2
+
+-- Independent renormalized coefficient extraction must not be assumed from energy alone.
+theorem two_channel_background_inverse (C D E F J H : ℝ)
+    (h : C+E=D+F) (hj : C+J=D+H) : E-F=J-H := by linarith
+
+theorem independent_channel_breaks_background (C D E F J H : ℝ)
+    (h : C+E=D+F) (hj : C+J=D+H) (hs : E-F ≠ J-H) : False := by
+  exact hs (two_channel_background_inverse C D E F J H h hj)
+
+theorem log_remainder_obstruction (A B R S L : ℝ) (h : A*L+R=B*L+S) :
+    (A-B)*L=S-R := by linear_combination h
+
+theorem log_remainder_bound (A B R S L M : ℝ) (h : A*L+R=B*L+S)
+    (hb : |S-R|≤M) : |A-B|*|L|≤M := by
+  rw [← abs_mul, log_remainder_obstruction A B R S L h]
+  exact hb
+
+theorem log_coefficient_separation (A B R S L M : ℝ) (h : A*L+R=B*L+S)
+    (hb : |S-R|≤M) (hs : M<|A-B|*|L|) : False := by
+  exact (not_lt_of_ge (log_remainder_bound A B R S L M h hb)) hs
+
+end GRFP.Closure37
+#print axioms GRFP.Closure37.mixed_state_admissible
+#print axioms GRFP.Closure37.mixed_state_stationary
+#print axioms GRFP.Closure37.mixed_state_derivative
+#print axioms GRFP.Closure37.mixed_energy_square
+#print axioms GRFP.Closure37.mixed_energy_nonnegative
+#print axioms GRFP.Closure37.mixed_energy_positive
+#print axioms GRFP.Closure37.positive_root_unique
+#print axioms GRFP.Closure37.mixed_energy_scale
+#print axioms GRFP.Closure37.mixed_pair_scale
+#print axioms GRFP.Closure37.mixed_pair_collision
+#print axioms GRFP.Closure37.global_positive_momentum_collision
+#print axioms GRFP.Closure37.global_geometry_collision
+#print axioms GRFP.Closure37.collision_not_permutation
+#print axioms GRFP.Closure37.collision_second_mass_moment
+#print axioms GRFP.Closure37.collision_fourth_mass_moment
+#print axioms GRFP.Closure37.collision_fixed_background
+#print axioms GRFP.Closure37.collision_same_derivative
+#print axioms GRFP.Closure37.collision_log_coefficient_difference
+#print axioms GRFP.Closure37.collision_log_coefficient_positive
+#print axioms GRFP.Closure37.collision_log_channel_excludes
+#print axioms GRFP.Closure37.fixed_shell_mass_order
+#print axioms GRFP.Closure37.fixed_shell_mass_inverse
+#print axioms GRFP.Closure37.finite_ordered_shell_inverse
+#print axioms GRFP.Closure37.common_ratio_two_inverse
+#print axioms GRFP.Closure37.common_ratio_energy_inverse
+#print axioms GRFP.Closure37.two_channel_background_inverse
+#print axioms GRFP.Closure37.independent_channel_breaks_background
+#print axioms GRFP.Closure37.log_remainder_obstruction
+#print axioms GRFP.Closure37.log_remainder_bound
+#print axioms GRFP.Closure37.log_coefficient_separation

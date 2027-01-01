@@ -3492,3 +3492,139 @@ theorem regular_reference_contrast_inverse (P Q A B M N : ℝ)
 end GRFP.Closure52
 #print axioms GRFP.Closure52.common_envelope_series
 #print axioms GRFP.Closure52.regular_reference_contrast_inverse
+
+namespace GRFP.Closure53
+open Set
+
+-- Opposite pure covariances evolve under exactly the same generator.
+theorem antipodal_evolution (x y z b : ℝ → ℝ) (k t : ℝ)
+    (hx : HasDerivAt x (-2*k*y t) t)
+    (hy : HasDerivAt y (2*(k*x t-b t*z t)) t)
+    (hz : HasDerivAt z (2*b t*y t) t) :
+    HasDerivAt (fun u => -x u) (-2*k*(-y t)) t ∧
+    HasDerivAt (fun u => -y u) (2*(k*(-x t)-b t*(-z t))) t ∧
+    HasDerivAt (fun u => -z u) (2*b t*(-y t)) t := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [show -2*k*(-y t) = -(-2*k*y t) by ring]
+    exact hx.neg
+  · rw [show 2*(k*(-x t)-b t*(-z t)) = -(2*(k*x t-b t*z t)) by ring]
+    exact hy.neg
+  · rw [show 2*b t*(-y t) = -(2*b t*y t) by ring]
+    exact hz.neg
+
+theorem pure_transport (x y z b : ℝ → ℝ) (k t0 t : ℝ)
+    (h0 : x t0*x t0+y t0*y t0+z t0*z t0=1)
+    (hx : ∀ u, HasDerivAt x (-2*k*y u) u)
+    (hy : ∀ u, HasDerivAt y (2*(k*x u-b u*z u)) u)
+    (hz : ∀ u, HasDerivAt z (2*b u*y u) u) :
+    x t*x t+y t*y t+z t*z t=1 := by
+  rw [GRFP.Transport47.norm_transport x y z b k t0 t hx hy hz, h0]
+
+theorem antipodal_purity (x y z : ℝ) (h : x*x+y*y+z*z=1) :
+    (-x)*(-x)+(-y)*(-y)+(-z)*(-z)=1 := by nlinarith only [h]
+
+-- Purity alone cannot remove a collision when two independent copies are allowed.
+theorem antipodal_energy (u k b x z : ℝ) :
+    (u+k*z+b*x)+(u+k*(-z)+b*(-x))=2*u := by ring
+
+theorem antipodal_work (b1 x : ℝ) : b1*x+b1*(-x)=0 := by ring
+
+theorem doubled_collision (a v : ℝ) :
+    2*GRFP.MainClosure42.energyAValue a=2*GRFP.MainClosure42.energyBValue a ∧
+    2*((GRFP.MainClosure42.moment2A*v^2+GRFP.MainClosure42.moment4A*a^4)*Real.log a)=
+    2*((GRFP.MainClosure42.moment2B*v^2+GRFP.MainClosure42.moment4B*a^4)*Real.log a) ∧
+    2*GRFP.MainClosure42.moment6A ≠ 2*GRFP.MainClosure42.moment6B := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [GRFP.MainClosure42.same_energy]
+  · rw [GRFP.MainClosure42.same_log_channel]
+  · intro h
+    apply GRFP.MainClosure42.moment6_distinct
+    linarith only [h]
+
+-- A transported component envelope controls all actual derivative orders.
+def E0 (k b x z : ℝ) := k*z+b*x
+def E1 (b1 x : ℝ) := b1*x
+def E2 (k b1 b2 x y : ℝ) := b2*x-2*k*b1*y
+def E3 (k b b1 b2 b3 x y z : ℝ) :=
+  b3*x-4*k*b2*y+b1*(-4*k^2*x+4*k*b*z)
+def E4 (k b b1 b2 b3 b4 x y z : ℝ) :=
+  (b4-12*b2*k^2)*x+(-6*b3*k+8*b1*k*(k^2+b^2))*y+
+  (12*b2*k*b+4*k*b1^2)*z
+
+theorem actual_mode_chain (x y z b b1 b2 b3 b4 : ℝ → ℝ) (k t : ℝ)
+    (hx : HasDerivAt x (-2*k*y t) t)
+    (hy : HasDerivAt y (2*(k*x t-b t*z t)) t)
+    (hz : HasDerivAt z (2*b t*y t) t)
+    (hb : HasDerivAt b (b1 t) t)
+    (h1 : HasDerivAt b1 (b2 t) t) (h2 : HasDerivAt b2 (b3 t) t)
+    (h3 : HasDerivAt b3 (b4 t) t) :
+    HasDerivAt (fun u => E0 k (b u) (x u) (z u)) (E1 (b1 t) (x t)) t ∧
+    HasDerivAt (fun u => E1 (b1 u) (x u)) (E2 k (b1 t) (b2 t) (x t) (y t)) t ∧
+    HasDerivAt (fun u => E2 k (b1 u) (b2 u) (x u) (y u))
+      (E3 k (b t) (b1 t) (b2 t) (b3 t) (x t) (y t) (z t)) t ∧
+    HasDerivAt (fun u => E3 k (b u) (b1 u) (b2 u) (b3 u) (x u) (y u) (z u))
+      (E4 k (b t) (b1 t) (b2 t) (b3 t) (b4 t) (x t) (y t) (z t)) t := by
+  exact ⟨GRFP.StateRegularity44.work_derivative x z b t k (y t) (b1 t) hx hz hb,
+    GRFP.Closure47Expanded.energy_derivative_two x y b1 k t (b2 t) hx h1,
+    GRFP.Closure47Expanded.energy_derivative_three x y z b b1 b2 k t (b3 t) hx hy h1 h2,
+    GRFP.Closure47Expanded.energy_derivative_four x y z b b1 b2 b3 k t (b4 t) hx hy hz hb h1 h2 h3⟩
+
+-- The initial slice, rather than the singular endpoint, fixes the envelope.
+theorem transported_fourth_bound (x y z b b1 b2 b3 b4 : ℝ → ℝ) (k t0 t d : ℝ)
+    (hd : 0 ≤ d) (h0 : x t0^2+y t0^2+z t0^2 ≤ d^2)
+    (hx : ∀ u, HasDerivAt x (-2*k*y u) u)
+    (hy : ∀ u, HasDerivAt y (2*(k*x u-b u*z u)) u)
+    (hz : ∀ u, HasDerivAt z (2*b u*y u) u) :
+    |E4 k (b t) (b1 t) (b2 t) (b3 t) (b4 t) (x t) (y t) (z t)| ≤
+    (|b4 t-12*b2 t*k^2|+|(-6*b3 t*k+8*b1 t*k*(k^2+b t^2))|+
+      |12*b2 t*k*b t+4*k*(b1 t)^2|)*d := by
+  obtain ⟨hX,hY,hZ⟩ := GRFP.Transport47.transported_components x y z b k t0 t d hd h0 hx hy hz
+  exact GRFP.StateRegularity44.linear_majorant _ _ _ _ _ _ _ hX hY hZ
+
+-- All four derivatives of the actual state series, with one envelope.
+theorem actual_state_series {ι : Type*} (k w : ι → ℝ)
+    (x y z b b1 b2 b3 b4 : ι → ℝ → ℝ) (l r t : ℝ)
+    (ht : t ∈ Ioo l r) (sw : Summable w)
+    (hx : ∀ i u, HasDerivAt (x i) (-2*k i*y i u) u)
+    (hy : ∀ i u, HasDerivAt (y i) (2*(k i*x i u-b i u*z i u)) u)
+    (hz : ∀ i u, HasDerivAt (z i) (2*b i u*y i u) u)
+    (hb : ∀ i u, HasDerivAt (b i) (b1 i u) u)
+    (h1 : ∀ i u, HasDerivAt (b1 i) (b2 i u) u)
+    (h2 : ∀ i u, HasDerivAt (b2 i) (b3 i u) u)
+    (h3 : ∀ i u, HasDerivAt (b3 i) (b4 i u) u)
+    (B1 : ∀ i u, u ∈ Ioo l r → ‖E1 (b1 i u) (x i u)‖ ≤ w i)
+    (B2 : ∀ i u, u ∈ Ioo l r → ‖E2 (k i) (b1 i u) (b2 i u) (x i u) (y i u)‖ ≤ w i)
+    (B3 : ∀ i u, u ∈ Ioo l r → ‖E3 (k i) (b i u) (b1 i u) (b2 i u) (b3 i u) (x i u) (y i u) (z i u)‖ ≤ w i)
+    (B4 : ∀ i u, u ∈ Ioo l r → ‖E4 (k i) (b i u) (b1 i u) (b2 i u) (b3 i u) (b4 i u) (x i u) (y i u) (z i u)‖ ≤ w i)
+    (sf : Summable (fun i => E0 (k i) (b i t) (x i t) (z i t))) :
+    HasDerivAt (fun u => ∑' i, E0 (k i) (b i u) (x i u) (z i u))
+      (∑' i, E1 (b1 i t) (x i t)) t ∧
+    HasDerivAt (fun u => ∑' i, E1 (b1 i u) (x i u))
+      (∑' i, E2 (k i) (b1 i t) (b2 i t) (x i t) (y i t)) t ∧
+    HasDerivAt (fun u => ∑' i, E2 (k i) (b1 i u) (b2 i u) (x i u) (y i u))
+      (∑' i, E3 (k i) (b i t) (b1 i t) (b2 i t) (b3 i t) (x i t) (y i t) (z i t)) t ∧
+    HasDerivAt (fun u => ∑' i, E3 (k i) (b i u) (b1 i u) (b2 i u) (b3 i u) (x i u) (y i u) (z i u))
+      (∑' i, E4 (k i) (b i t) (b1 i t) (b2 i t) (b3 i t) (b4 i t) (x i t) (y i t) (z i t)) t := by
+  have H := fun i u => actual_mode_chain (x i) (y i) (z i) (b i) (b1 i) (b2 i) (b3 i) (b4 i)
+    (k i) u (hx i u) (hy i u) (hz i u) (hb i u) (h1 i u) (h2 i u) (h3 i u)
+  apply GRFP.Closure52.common_envelope_series _ _ _ _ _ w l r t ht sw
+  · exact fun i u _ => (H i u).1
+  · exact fun i u _ => (H i u).2.1
+  · exact fun i u _ => (H i u).2.2.1
+  · exact fun i u _ => (H i u).2.2.2
+  · exact B1
+  · exact B2
+  · exact B3
+  · exact B4
+  · exact sf
+
+end GRFP.Closure53
+#print axioms GRFP.Closure53.antipodal_evolution
+#print axioms GRFP.Closure53.pure_transport
+#print axioms GRFP.Closure53.antipodal_purity
+#print axioms GRFP.Closure53.antipodal_energy
+#print axioms GRFP.Closure53.antipodal_work
+#print axioms GRFP.Closure53.doubled_collision
+#print axioms GRFP.Closure53.actual_mode_chain
+#print axioms GRFP.Closure53.transported_fourth_bound
+#print axioms GRFP.Closure53.actual_state_series

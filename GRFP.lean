@@ -2112,3 +2112,271 @@ end GRFP.Closure37
 #print axioms GRFP.Closure37.log_remainder_obstruction
 #print axioms GRFP.Closure37.log_remainder_bound
 #print axioms GRFP.Closure37.log_coefficient_separation
+
+namespace GRFP.RenormalizedClosure
+open Filter
+open scoped Topology
+
+-- A normalized two-channel observation. The analytic estimates are hypotheses.
+theorem leading_inverse (l : Filter ℝ) [NeBot l] (f u r s : ℝ → ℝ)
+    (P Q A B : ℝ) (hu : Tendsto u l (𝓝 0))
+    (hr : Tendsto r l (𝓝 0)) (hs : Tendsto s l (𝓝 0))
+    (h : ∀ᶠ x in l, f x = P + (A*u x+r x))
+    (g : ∀ᶠ x in l, f x = Q + (B*u x+s x)) : P=Q := by
+  apply GRFP.SpectralClosure.limit_channel_unique l f _ _ P Q h g
+  · simpa only [mul_zero, add_zero] using (tendsto_const_nhds.mul hu).add hr
+  · simpa only [mul_zero, add_zero] using (tendsto_const_nhds.mul hu).add hs
+
+-- Exact cancellation of a common leading coefficient, with normalized residuals.
+theorem subleading_inverse (l : Filter ℝ) [NeBot l] (u r s : ℝ → ℝ)
+    (A B : ℝ) (hu : ∀ᶠ x in l, u x ≠ 0)
+    (hr : Tendsto (fun x => r x / u x) l (𝓝 0))
+    (hs : Tendsto (fun x => s x / u x) l (𝓝 0))
+    (h : ∀ᶠ x in l, A*u x+r x=B*u x+s x) : A=B := by
+  apply GRFP.SpectralClosure.limit_channel_unique l (fun x => A+r x/u x)
+    (fun x => r x/u x) (fun x => s x/u x) A B (Filter.Eventually.of_forall fun _ => rfl) _ hr hs
+  filter_upwards [hu,h] with x hx he
+  field_simp
+  linarith
+
+-- A bounded or even vanishing remainder alone cannot isolate the second channel.
+theorem vanishing_remainder_collision (l : Filter ℝ) (u : ℝ → ℝ)
+    (hu : Tendsto u l (𝓝 0)) :
+    ∃ r : ℝ → ℝ, Tendsto r l (𝓝 0) ∧ ∀ x, (1:ℝ)*u x=2*u x+r x := by
+  refine ⟨fun x => -u x, ?_, ?_⟩
+  · simpa only [neg_zero] using hu.neg
+  · intro x
+    ring
+
+-- Smooth polynomial backgrounds can be removed by an exact fourth difference.
+theorem fourth_difference_polynomial (A B C D E t : ℝ) :
+    (A+B*(4*t)+C*(4*t)^2+D*(4*t)^3+E*(4*t)^4)
+    -4*(A+B*(3*t)+C*(3*t)^2+D*(3*t)^3+E*(3*t)^4)
+    +6*(A+B*(2*t)+C*(2*t)^2+D*(2*t)^3+E*(2*t)^4)
+    -4*(A+B*t+C*t^2+D*t^3+E*t^4)+A=24*E*t^4 := by ring
+
+-- Exact scale contrast removes the fourth-order Taylor coefficient.
+theorem scale_contrast (Q C L H t : ℝ) :
+    Q*(2*t)^4*(L+H)+C*(2*t)^4-16*(Q*t^4*L+C*t^4)=16*Q*t^4*H := by ring
+
+theorem scale_contrast_inverse (Q R C D L H t : ℝ) (ht : t ≠ 0) (hh : H ≠ 0)
+    (h : Q*(2*t)^4*(L+H)+C*(2*t)^4-16*(Q*t^4*L+C*t^4)=
+         R*(2*t)^4*(L+H)+D*(2*t)^4-16*(R*t^4*L+D*t^4)) : Q=R := by
+  rw [scale_contrast, scale_contrast] at h
+  have hf : (Q-R)*(16*t^4*H)=0 := by linear_combination h
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hf).resolve_right (mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero 4 ht)) hh))
+
+-- Two physical mass moments do not determine even three positive integer masses.
+theorem integer_spectrum_collision :
+    (1:ℤ)^2+11^2+12^2=4^2+9^2+13^2 ∧
+    (1:ℤ)^4+11^4+12^4=4^4+9^4+13^4 ∧
+    (1:ℤ)^6+11^6+12^6 ≠ 4^6+9^6+13^6 := by norm_num
+
+-- Conditional main theorem for two positive masses, modulo permutation.
+theorem two_species_closure (m n p q : ℝ) (hm : 0 < m) (hn : 0 < n) (hp : 0 < p) (hq : 0 < q)
+    (h2 : m^2+n^2=p^2+q^2) (h4 : m^4+n^4=p^4+q^4) :
+    (m=p ∧ n=q) ∨ (m=q ∧ n=p) := by
+  have h : (m^2)^2+(n^2)^2=(p^2)^2+(q^2)^2 := by nlinarith only [h4]
+  rcases GRFP.DynamicSpectral.two_vacuum_jet_rigidity (m^2) (n^2) (p^2) (q^2) h2 h with ha | hb
+  · exact Or.inl ⟨GRFP.DynamicSpectral.positive_mass_from_square m p hm hp ha.1, GRFP.DynamicSpectral.positive_mass_from_square n q hn hq ha.2⟩
+  · exact Or.inr ⟨GRFP.DynamicSpectral.positive_mass_from_square m q hm hq hb.1, GRFP.DynamicSpectral.positive_mass_from_square n p hn hp hb.2⟩
+
+end GRFP.RenormalizedClosure
+#print axioms GRFP.RenormalizedClosure.leading_inverse
+#print axioms GRFP.RenormalizedClosure.subleading_inverse
+#print axioms GRFP.RenormalizedClosure.vanishing_remainder_collision
+#print axioms GRFP.RenormalizedClosure.fourth_difference_polynomial
+#print axioms GRFP.RenormalizedClosure.scale_contrast
+#print axioms GRFP.RenormalizedClosure.scale_contrast_inverse
+#print axioms GRFP.RenormalizedClosure.integer_spectrum_collision
+#print axioms GRFP.RenormalizedClosure.two_species_closure
+
+namespace GRFP.Closure39Expanded
+open Filter
+open scoped Topology
+
+-- Fifth difference at positive arguments annihilates all Taylor terms through degree four.
+def contrast (f : ℝ → ℝ) (t : ℝ) : ℝ :=
+  f (6*t) - 5*f (5*t) + 10*f (4*t) - 10*f (3*t) + 5*f (2*t) - f t
+
+theorem contrast_add (f g : ℝ → ℝ) (t : ℝ) :
+    contrast (fun x => f x + g x) t = contrast f t + contrast g t := by
+  unfold contrast
+  ring
+
+theorem contrast_scale (f : ℝ → ℝ) (q t : ℝ) :
+    contrast (fun x => q*f x) t = q*contrast f t := by
+  unfold contrast
+  ring
+
+theorem contrast_taylor (A B C D E t : ℝ) :
+    contrast (fun x => A+B*x+C*x^2+D*x^3+E*x^4) t = 0 := by
+  unfold contrast
+  ring
+
+-- The logarithmic coefficient of log(t) cancels; only the dilation constants remain.
+theorem contrast_log_jet (Q L l2 l3 l4 l5 l6 t : ℝ) :
+    Q*((6*t)^4*(L+l6)-5*(5*t)^4*(L+l5)+10*(4*t)^4*(L+l4)
+       -10*(3*t)^4*(L+l3)+5*(2*t)^4*(L+l2)-t^4*L) =
+    Q*t^4*(1296*l6-3125*l5+2560*l4-810*l3+80*l2) := by ring
+
+-- Exact finite-difference remainder bound, without a sign assumption on the errors.
+theorem contrast_error (e1 e2 e3 e4 e5 e6 b : ℝ)
+    (h1 : |e1| ≤ b) (h2 : |e2| ≤ b) (h3 : |e3| ≤ b)
+    (h4 : |e4| ≤ b) (h5 : |e5| ≤ b) (h6 : |e6| ≤ b) :
+    |e6-5*e5+10*e4-10*e3+5*e2-e1| ≤ 32*b := by
+  rw [abs_le] at h1 h2 h3 h4 h5 h6 ⊢
+  constructor <;> linarith
+
+theorem contrast_inverse (Q R K e f b : ℝ) (hK : 0 < K)
+    (he : |e| ≤ b) (hf : |f| ≤ b) (h : Q*K+e=R*K+f) :
+    |Q-R|*K ≤ 2*b := by
+  rw [← abs_of_pos hK, ← abs_mul]
+  rw [abs_le] at he hf ⊢
+  constructor <;> linarith [show (Q-R)*K = f-e by linear_combination h]
+
+-- Smooth remainder of order five is sufficient after normalization by order four.
+theorem fifth_order_normalized (l : Filter ℝ) (t r : ℝ → ℝ) (C : ℝ)
+    (ht : Tendsto t l (𝓝 0)) (hr : ∀ᶠ x in l, r x = C*t x) :
+    Tendsto r l (𝓝 0) := by
+  have h : Tendsto (fun x => C*t x) l (𝓝 0) := by
+    simpa only [mul_zero] using tendsto_const_nhds.mul ht
+  exact h.congr' hr.symm
+
+-- Two channels are not enough if the finite counterterm is itself logarithmic.
+theorem logarithmic_counterterm_collision (P Q L : ℝ) :
+    P*L = Q*L+(P-Q)*L := by ring
+
+-- Exact separation of two moments from two distinct geometric ratios.
+theorem two_geometry_inverse (P Q R S u v x y : ℝ)
+    (h : P*u+Q*v=R*u+S*v) (g : P*x+Q*y=R*x+S*y)
+    (hd : u*y-v*x ≠ 0) : P=R ∧ Q=S := by
+  have h1 : (P-R)*(u*y-v*x)=0 := by linear_combination y*h-v*g
+  have h2 : (Q-S)*(u*y-v*x)=0 := by linear_combination u*g-x*h
+  exact ⟨sub_eq_zero.mp ((mul_eq_zero.mp h1).resolve_right hd), sub_eq_zero.mp ((mul_eq_zero.mp h2).resolve_right hd)⟩
+
+-- Three squared masses: the first three power sums determine the cubic.
+theorem cubic_product (a b c : ℝ) :
+    (a+b+c)^3-3*(a+b+c)*(a^2+b^2+c^2)+2*(a^3+b^3+c^3)=6*a*b*c := by ring
+
+theorem cubic_pair (a b c : ℝ) :
+    (a+b+c)^2-(a^2+b^2+c^2)=2*(a*b+a*c+b*c) := by ring
+
+theorem cubic_coefficients (a b c d e f : ℝ)
+    (h1 : a+b+c=d+e+f) (h2 : a^2+b^2+c^2=d^2+e^2+f^2)
+    (h3 : a^3+b^3+c^3=d^3+e^3+f^3) :
+    a*b+a*c+b*c=d*e+d*f+e*f ∧ a*b*c=d*e*f := by
+  have hp := cubic_pair a b c
+  have hq := cubic_pair d e f
+  rw [h1,h2] at hp
+  have hr := cubic_product a b c
+  have hs := cubic_product d e f
+  rw [h1,h2,h3] at hr
+  constructor <;> linarith
+
+theorem cubic_root_transport (a b c d e f x : ℝ)
+    (h1 : a+b+c=d+e+f) (h2 : a*b+a*c+b*c=d*e+d*f+e*f)
+    (h3 : a*b*c=d*e*f) :
+    (x-a)*(x-b)*(x-c)=(x-d)*(x-e)*(x-f) := by
+  linear_combination -x^2*h1+x*h2-h3
+
+theorem cubic_member (a b c d e f : ℝ)
+    (h1 : a+b+c=d+e+f) (h2 : a^2+b^2+c^2=d^2+e^2+f^2)
+    (h3 : a^3+b^3+c^3=d^3+e^3+f^3) : a=d ∨ a=e ∨ a=f := by
+  obtain ⟨hp,hq⟩ := cubic_coefficients a b c d e f h1 h2 h3
+  have h := cubic_root_transport a b c d e f a h1 hp hq
+  have hz : (a-d)*(a-e)*(a-f)=0 := by simpa using h.symm
+  rcases mul_eq_zero.mp hz with hab | hc
+  · rcases mul_eq_zero.mp hab with ha | hb
+    · exact Or.inl (sub_eq_zero.mp ha)
+    · exact Or.inr (Or.inl (sub_eq_zero.mp hb))
+  · exact Or.inr (Or.inr (sub_eq_zero.mp hc))
+
+-- Ordered triples remove permutation ambiguity.
+theorem ordered_cubic_inverse (a b c d e f : ℝ)
+    (hab : a ≤ b) (hbc : b ≤ c) (hde : d ≤ e) (hef : e ≤ f)
+    (h1 : a+b+c=d+e+f) (h2 : a^2+b^2+c^2=d^2+e^2+f^2)
+    (h3 : a^3+b^3+c^3=d^3+e^3+f^3) : a=d ∧ b=e ∧ c=f := by
+  have ha := cubic_member a b c d e f h1 h2 h3
+  have hd := cubic_member d e f a b c h1.symm h2.symm h3.symm
+  have had : a=d := by
+    rcases ha with h | h | h <;> rcases hd with j | j | j <;> linarith
+  have hs : b+c=e+f := by linarith
+  have hsq : b^2+c^2=e^2+f^2 := by rw [had] at h2; linarith
+  rcases GRFP.DynamicSpectral.two_vacuum_jet_rigidity b c e f hs hsq with h | h
+  · exact ⟨had,h.1,h.2⟩
+  · exact ⟨had,by linarith [h.1,h.2],by linarith [h.1,h.2]⟩
+
+-- State-independent subtraction cannot distinguish equal total bare energy.
+theorem common_subtraction (E F C : ℝ) (h : E=F) : E-C=F-C := by rw [h]
+
+-- Distinct subtraction coefficients can break the bare-energy collision.
+theorem distinct_subtraction (E F C D : ℝ) (h : E=F) (hc : C ≠ D) : E-C ≠ F-D := by
+  intro he
+  apply hc
+  linarith
+
+-- The two counterterm moments of the positive-momentum collision.
+theorem collision_moment_gap (v a : ℝ) :
+    (17*v^2+257*a^4)-(13*v^2+97*a^4)=4*v^2+160*a^4 := by ring
+
+theorem collision_gap_nonzero (v a : ℝ) (hv : v ≠ 0) : 0 < 4*v^2+160*a^4 := by
+  have h := sq_pos_of_ne_zero hv
+  nlinarith [sq_nonneg (a^2)]
+
+-- Unknown finite terms can compensate a single observation, not necessarily a function.
+theorem single_observation_counterterm (P Q R S u v C : ℝ) :
+    P*u+Q*v+C=R*u+S*v+(C+(P-R)*u+(Q-S)*v) := by ring
+
+-- Two different observations with the same unknown constant leave one linear constraint.
+theorem background_difference (P Q R S u v x y C D : ℝ)
+    (h : P*u+Q*v+C=R*u+S*v+D) (g : P*x+Q*y+C=R*x+S*y+D) :
+    (P-R)*(u-x)+(Q-S)*(v-y)=0 := by linear_combination h-g
+
+-- Three observations eliminate a common unknown finite background.
+theorem three_geometry_inverse (P Q R S u v x y z w C D : ℝ)
+    (h : P*u+Q*v+C=R*u+S*v+D) (g : P*x+Q*y+C=R*x+S*y+D)
+    (j : P*z+Q*w+C=R*z+S*w+D)
+    (hd : (u-x)*(v-w)-(v-y)*(u-z) ≠ 0) : P=R ∧ Q=S ∧ C=D := by
+  have h1 : P*(u-x)+Q*(v-y)=R*(u-x)+S*(v-y) := by linear_combination h-g
+  have h2 : P*(u-z)+Q*(v-w)=R*(u-z)+S*(v-w) := by linear_combination h-j
+  obtain ⟨hp,hq⟩ := two_geometry_inverse P Q R S (u-x) (v-y) (u-z) (v-w) h1 h2 hd
+  rw [hp,hq] at h
+  exact ⟨hp,hq,by linarith⟩
+
+-- A common nonzero renormalization factor preserves the two-channel inverse.
+theorem common_factor_inverse (G P Q : ℝ) (hG : G ≠ 0) (h : G*P=G*Q) : P=Q := by
+  have hz : G*(P-Q)=0 := by linear_combination h
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left hG)
+
+-- If the factor is free, even both mass moments can be rescaled independently of geometry.
+theorem free_factor_collision (G P Q s : ℝ) (hs : s ≠ 0) :
+    (G/s)*(s*P)=G*P ∧ (G/s)*(s*Q)=G*Q := by
+  constructor <;> field_simp
+
+end GRFP.Closure39Expanded
+
+#print axioms GRFP.Closure39Expanded.contrast_add
+#print axioms GRFP.Closure39Expanded.contrast_scale
+#print axioms GRFP.Closure39Expanded.contrast_taylor
+#print axioms GRFP.Closure39Expanded.contrast_log_jet
+#print axioms GRFP.Closure39Expanded.contrast_error
+#print axioms GRFP.Closure39Expanded.contrast_inverse
+#print axioms GRFP.Closure39Expanded.fifth_order_normalized
+#print axioms GRFP.Closure39Expanded.logarithmic_counterterm_collision
+#print axioms GRFP.Closure39Expanded.two_geometry_inverse
+#print axioms GRFP.Closure39Expanded.cubic_product
+#print axioms GRFP.Closure39Expanded.cubic_pair
+#print axioms GRFP.Closure39Expanded.cubic_coefficients
+#print axioms GRFP.Closure39Expanded.cubic_root_transport
+#print axioms GRFP.Closure39Expanded.cubic_member
+#print axioms GRFP.Closure39Expanded.ordered_cubic_inverse
+#print axioms GRFP.Closure39Expanded.common_subtraction
+#print axioms GRFP.Closure39Expanded.distinct_subtraction
+#print axioms GRFP.Closure39Expanded.collision_moment_gap
+#print axioms GRFP.Closure39Expanded.collision_gap_nonzero
+#print axioms GRFP.Closure39Expanded.single_observation_counterterm
+#print axioms GRFP.Closure39Expanded.background_difference
+#print axioms GRFP.Closure39Expanded.three_geometry_inverse
+#print axioms GRFP.Closure39Expanded.common_factor_inverse
+#print axioms GRFP.Closure39Expanded.free_factor_collision

@@ -4269,9 +4269,12 @@ theorem finite_tail_separation {ι : Type*} [Fintype ι]
     apply Finset.sum_le_sum
     intro i _
     linarith [(cubic_error (v i) (g0 i) (g1 i)).2]
-  simp only [Finset.sum_add_distrib, div_eq_mul_inv, Finset.sum_mul] at A B
-  have C : (∑ i, 5*(v i)^4) = 5*(∑ i, (v i)^4) := by rw [Finset.mul_sum]
-  rw [C] at B
+  have C : (∑ i, ((u i)^2/8+(u i)^3/16)) =
+      (∑ i, (u i)^2)/8+(∑ i, (u i)^3)/16 := by
+    simp [Finset.sum_add_distrib, div_eq_mul_inv, Finset.sum_mul]
+  have D : (∑ i, ((v i)^2/8+(v i)^3/16+5*(v i)^4/16)) =
+      (∑ i, (v i)^2)/8+(∑ i, (v i)^3)/16+5*(∑ i, (v i)^4)/16 := by
+    simp [Finset.sum_add_distrib, div_eq_mul_inv, Finset.sum_mul, Finset.mul_sum]
   linarith
 
 end GRFP.Reference61
@@ -4282,3 +4285,50 @@ end GRFP.Reference61
 #print axioms GRFP.Reference61.quadratic_error
 #print axioms GRFP.Reference61.cubic_error
 #print axioms GRFP.Reference61.finite_tail_separation
+
+namespace GRFP.Reference62
+open GRFP.Reference60 GRFP.Reference61
+
+-- Scaling the spectral argument gives a quantitative separation threshold.
+theorem scaled_gap (t A B C : ℝ) (ht : 0 < t)
+    (h : 5*t*C < A-B) : t^3*B+5*t^4*C < t^3*A := by
+  have H := mul_lt_mul_of_pos_left h (pow_pos ht 3)
+  nlinarith
+
+-- Exact compensation budget required to hide a reference gap.
+theorem compensation_cost (R S x y : ℝ) (h : R+x=S+y) :
+    |R-S| ≤ |x|+|y| := by
+  have H : R-S=y-x := by linarith
+  rw [H, sub_eq_add_neg]
+  simpa [abs_neg, add_comm] using abs_add_le y (-x)
+
+theorem compensation_excluded (R S x y B : ℝ)
+    (hx : |x| ≤ B) (hy : |y| ≤ B) (hg : 2*B < |R-S|) :
+    R+x ≠ S+y := by
+  intro h
+  have H := compensation_cost R S x y h
+  linarith
+
+-- A finite spectral gap survives any common positive normalization.
+theorem normalized_gap (R S k : ℝ) (hk : 0 < k) (h : S < R) :
+    k*S < k*R := mul_lt_mul_of_pos_left h hk
+
+-- A nonzero sixth moment cannot be hidden by a uniformly fourth-order error
+-- in the scaled spectral argument.
+theorem asymptotic_gap (A B C : ℝ) (h : B < A) (hC : 0 ≤ C) :
+    ∃ t : ℝ, 0 < t ∧ t ≤ 1 ∧ t^3*B+5*t^4*C < t^3*A := by
+  let t := min 1 ((A-B)/(10*(C+1)))
+  have hd : 0 < 10*(C+1) := by linarith
+  have ht : 0 < t := lt_min (by norm_num) (div_pos (sub_pos.mpr h) hd)
+  have h1 : t ≤ 1 := min_le_left _ _
+  have h2 : t ≤ (A-B)/(10*(C+1)) := min_le_right _ _
+  have h3 := (le_div_iff₀ hd).mp h2
+  have h4 : 5*t*C < A-B := by nlinarith
+  exact ⟨t,ht, h1, scaled_gap t A B C ht h4⟩
+
+end GRFP.Reference62
+#print axioms GRFP.Reference62.scaled_gap
+#print axioms GRFP.Reference62.compensation_cost
+#print axioms GRFP.Reference62.compensation_excluded
+#print axioms GRFP.Reference62.normalized_gap
+#print axioms GRFP.Reference62.asymptotic_gap
